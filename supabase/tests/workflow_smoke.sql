@@ -1166,4 +1166,7 @@ do $$ declare v uuid; begin
 end $$;
 select admin_set_discord('', null, null) ->> 'connected' as removed_expect_false;
 reset role;
+select (private.discord_campaign_payload(c) -> 'components' -> 0 -> 'components' -> 0 ->> 'label') = 'Lihat Campaign' as button_ok,
+  (private.discord_campaign_payload(c) -> 'embeds' -> 0 ->> 'description') like '%Detail Campaign%Pembayaran%tersisa%' as format_ok
+from campaigns c where id = '20000000-0000-0000-0000-000000000001';
 select 'discord_ok' as result;
