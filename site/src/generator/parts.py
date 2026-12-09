@@ -55,6 +55,8 @@ def art(kind, c1, c2):
         body = '<path d="M180 150 C 240 60, 290 60, 330 120 S 390 150, 420 90 L420 190 L180 190 Z" fill="#FFFFFF" fill-opacity="0.18"></path><path d="M200 170 C 250 110, 300 110, 340 150 S 400 170, 420 130" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="3" fill="none"></path>'
     return f'<svg width="100%" height="100%" viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0">{g}{body}</svg>'
 
+COVERS = {'tapp': 'assets/banners/tapp-mega-v4.jpg'}   # campaign cover images (same as the campaign's banner)
+
 CAMPAIGNS = [
   # the real first campaign: Rp3.000 / 1K views, claim from 5.000 views, paid up to 100K views per clip
   ('tapp', '#092A4E', '#0C65C4', 'TAPP<br>Campaign', '', 'TAPP', '#0C65C4', 'Clipping', 'TAPP MEGA CAMPAIGN', 'Rp3.000', ['tt', 'ig', 'yt'], 'SEMUA KREATOR', None, None),
@@ -65,10 +67,8 @@ def campaign_card(c):
     ini = ''.join(w[0] for w in brand.split()[:2]).upper()
     icons = ''.join(f'<span style="color: #D4D4D8; display: inline-flex">{ICON[p]}</span>' for p in plats)
     return f'''<article class="ccard cglow" style="border-radius: 18px; overflow: hidden; {CARD}; display: flex; flex-direction: column">
-      <div style="position: relative; height: 190px; overflow: hidden">
-        {art(kind, c1, c2)}
-        <div style="position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0,0,0,0) 30%, rgba(0,0,0,0.55))"></div>
-        <span style="position: absolute; left: 20px; bottom: 16px; font-size: 34px; line-height: 34px; font-weight: 600; letter-spacing: -0.8px; text-shadow: 0 4px 20px rgba(0,0,0,0.4)">{htitle}</span>
+      <div style="position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: #03050B">
+        {f'<img src="{COVERS[kind]}" alt="" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">' if kind in COVERS else art(kind, c1, c2)}
       </div>
       <div style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
@@ -107,7 +107,7 @@ def soon_card(title, body):
 # (public_finished_campaigns); add new ones here when they finish. No spend or result numbers.
 FINISHED = [
   # (brand, logo, banner, title, category, rate, platforms, ended, min views)
-  ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium-v3.jpg', 'Paradium Launch Clipping', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], 'Nov 2026', '5.000 views'),
+  ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium-v3.jpg', 'Paradium Launch Clipping', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], 'Sep 2026', '5.000 views'),
   ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi-v3.jpg', 'Halte Kopi: Ngopi di Halte', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], 'Nov 2026', '3.000 views'),
 ]
 
@@ -118,7 +118,6 @@ def done_card(c):
       <div style="position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: #0B0B10">
         <img src="{banner}" alt="" loading="lazy" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
         <span style="position: absolute; left: 14px; top: 14px; padding: 5px 10px; border-radius: 999px; background: rgba(5,10,20,0.78); border: 1px solid rgba(255,255,255,0.12); font-size: 12px; font-weight: 600; color: #D4D4D8">{cat}</span>
-        <span style="position: absolute; right: 14px; top: 14px; padding: 5px 10px; border-radius: 999px; background: rgba(5,10,20,0.82); border: 1px solid rgba(52,208,122,0.55); font-size: 12px; font-weight: 700; color: #34D07A">✓ Selesai</span>
       </div>
       <div style="padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1">
         <span style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: #D4D4D8"><img src="{logo}" alt="" style="width: 24px; height: 24px; border-radius: 7px; background: #FFFFFF; object-fit: cover">{brand}</span>
