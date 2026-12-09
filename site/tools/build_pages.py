@@ -648,8 +648,9 @@ def tgl(iso):
 POSTS = sorted(POSTS, key=lambda p: p['date'], reverse=True)
 url = lambda p: f"blog-{p['slug']}.html"
 meta = lambda p: f'<span class="bl-meta"><b>{p["cat"]}</b> · {tgl(p["date"])}</span>'
+ART_V = 2   # bump when the covers are re-rendered, so browsers drop the cached images
 # Covers: 1600px for the wide slides and the article header, 800px for cards (assets/blog/<id>-800.webp).
-art = lambda p, i: (f'<div class="bl-art"><img src="assets/blog/{p["cover"]}.webp" srcset="assets/blog/{p["cover"]}-800.webp 800w, assets/blog/{p["cover"]}.webp 1600w" '
+art = lambda p, i: (f'<div class="bl-art"><img src="assets/blog/{p["cover"]}.webp?v={ART_V}" srcset="assets/blog/{p["cover"]}-800.webp?v={ART_V} 800w, assets/blog/{p["cover"]}.webp?v={ART_V} 1600w" '
                     f'sizes="{"(max-width: 900px) 100vw, 1100px" if str(i)[0] in "fc" else "(max-width: 700px) 100vw, 400px"}" alt="" '
                     f'loading="{"eager" if str(i)[0] in "fc" else "lazy"}" width="1600" height="900"></div>')
 
