@@ -341,18 +341,12 @@ a{{color:inherit;text-decoration:none}}
     {head("Campaign Terbuka", "Campaign Siap Diambil,", "Tinggal Kamu Eksekusi", "Tarif, target views, dan aturan setiap brief terbuka sejak awal. Kamu tahu nilai karyamu sebelum mulai berkarya.")}
     <div class="g3" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px">
       {campaign_card(CAMPAIGNS[0])}
-      {soon_card("Brand Berikutnya Segera Hadir", "Campaign dari brand partner baru akan muncul di sini.")}
-      {soon_card("Kamu Yang Pertama Tahu", "Begitu campaign baru dibuka, notifikasinya langsung masuk ke akunmu.")}
+      {''.join(done_card(c) for c in FINISHED[:2])}
     </div>
     <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 40px">
       {pill_btn("Jelajahi Semua Campaign", "campaigns.html")}
       <span style="display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: #8A8A93; font-weight: 500">Gratis untuk creator. Tanpa syarat follower.</span>
     </div>
-  </section>
-
-  <section id="selesai" class="sec pad" style="max-width: 1280px; margin: 0 auto; padding: 24px 64px 72px">
-    {head("Campaign Selesai", "Brand Yang Sudah", "Jalan Bareng TAPP", "Campaign yang sudah selesai dikerjakan creator TAPP.")}
-    <div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 860px; margin: 0 auto">{''.join(done_card(c) for c in FINISHED)}</div>
   </section>
 
   <section id="alur" class="sec pad" style="max-width: 1180px; margin: 0 auto; padding: 72px 64px">
