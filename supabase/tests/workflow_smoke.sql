@@ -1145,3 +1145,25 @@ select count(*) >= 0 as export_ok from admin_finance_export(date_trunc('month', 
 select count(*) as export_prev_rows from admin_finance_export((date_trunc('month', now()) - interval '1 month')::date);
 reset role;
 select 'top_presets_export_ok' as result;
+
+-- ── 0080 · Discord campaign posts ──
+select pg_temp.act('00000000-0000-0000-0000-0000000000c1');
+select pg_temp.expect_error($$select admin_discord_status()$$, 'forbidden');
+select pg_temp.act('00000000-0000-0000-0000-00000000000a');
+select (admin_discord_status() ->> 'connected')::boolean = false as not_connected;
+select pg_temp.expect_error($$select admin_discord_test()$$, 'discord_not_connected');
+select pg_temp.expect_error($$select admin_set_discord('https://evil.example.com/api/webhooks/1/x', null, null)$$, 'discord_webhook_invalid');
+select (admin_set_discord('https://discord.com/api/webhooks/123456/abcDEF_-xyz', true, false) ->> 'webhook_hint') as hint_expect_tail;
+select admin_discord_test() is not null as test_ok;
+select (private.discord_campaign_payload(c) -> 'embeds' -> 0 ->> 'title') = c.title as payload_ok,
+  jsonb_array_length(private.discord_campaign_payload(c) -> 'embeds' -> 0 -> 'fields') >= 2 as fields_ok
+from campaigns c where id = '20000000-0000-0000-0000-000000000001';
+do $$ declare v uuid; begin
+  -- a campaign that becomes active is posted once
+  update campaigns set status = 'paused', discord_posted_at = null where id = '20000000-0000-0000-0000-000000000001';
+  update campaigns set status = 'active' where id = '20000000-0000-0000-0000-000000000001';
+  if (select discord_posted_at from campaigns where id = '20000000-0000-0000-0000-000000000001') is null then raise exception 'not posted on activation'; end if;
+end $$;
+select admin_set_discord('', null, null) ->> 'connected' as removed_expect_false;
+reset role;
+select 'discord_ok' as result;

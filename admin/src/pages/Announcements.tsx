@@ -3,6 +3,7 @@ import { deleteAnnouncement, listAnnouncements, saveAnnouncement, type Announcem
 import { adminError } from '../lib/errors';
 import { dt, toLocalInput } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
+import { DiscordCard } from './DiscordCard';
 
 const AUD: Record<Announcement['audience'], string> = { creator: 'Kreator', brand: 'Brand', all: 'Semua' };
 const TONE: Record<Announcement['tone'], { label: string; cls: string }> = { info: { label: 'Info', cls: '' }, success: { label: 'Kabar baik', cls: 'success' }, warning: { label: 'Penting', cls: 'warning' } };
@@ -44,7 +45,8 @@ export function Announcements() {
 
   return (
     <>
-      <div className="page-head"><div><h1>Pengumuman</h1><p className="sub">Banner di atas beranda kreator dan/atau brand. Maksimal 3 tampil sekaligus (terbaru dulu). Tiap orang bisa menutupnya.</p></div></div>
+      <div className="page-head"><div><h1>Pengumuman</h1><p className="sub">Discord untuk campaign baru, dan banner di atas beranda kreator dan/atau brand. Maksimal 3 tampil sekaligus (terbaru dulu). Tiap orang bisa menutupnya.</p></div></div>
+      <DiscordCard />
       <form className="card section" onSubmit={save} style={{ display: 'grid', gap: 12 }}>
         <h3 style={{ margin: 0 }}>{f.id ? 'Ubah pengumuman' : 'Pengumuman baru'}</h3>
         <label className="field">Judul (maks 80)<input value={f.title} maxLength={80} onChange={(e) => set('title', e.target.value)} placeholder="Campaign baru: TAPP Mega minggu ini" /></label>
