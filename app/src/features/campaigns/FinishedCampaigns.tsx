@@ -27,7 +27,6 @@ export function FinishedCampaigns() {
           <View key={k.id} style={styles.card} accessibilityLabel={`${k.title} oleh ${k.brand_name}, selesai`}>
             <View style={styles.media}>
               {k.banner_url ? <Image source={{ uri: k.banner_url }} style={StyleSheet.absoluteFill} resizeMode="cover" /> : null}
-              <View style={styles.done}><Text style={styles.doneText}>✓ Selesai</Text></View>
             </View>
             <View style={styles.body}>
               <View style={styles.brandRow}>
@@ -52,9 +51,6 @@ const styles = StyleSheet.create({
   sub: { ...type.caption, color: color.textMuted, marginBottom: space.sm },
   card: { width: 260, borderRadius: radius.lg, overflow: 'hidden', ...card },
   media: { height: 130, backgroundColor: color.surfaceRaised },
-  done: { position: 'absolute', right: 10, top: 10, paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999,
-    backgroundColor: 'rgba(5,10,20,.75)', borderWidth: 1, borderColor: 'rgba(52,208,122,.5)' },
-  doneText: { ...type.caption, fontSize: 12, color: color.success, fontWeight: '700' },
   body: { padding: space.md, gap: 4 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   logo: { width: 18, height: 18, borderRadius: 5, backgroundColor: '#fff' },

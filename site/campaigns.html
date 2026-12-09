@@ -24,7 +24,7 @@
 <meta property="og:url" content="https://tappcreators.com/campaigns">
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
-<style>.explore.done{margin-top:56px}.cc-done .cc-media .bn{filter:saturate(.85)}.cc-done .done-tag{background:rgba(5,10,20,.82);color:#34D07A;border-color:rgba(52,208,122,.55)}</style>
+<style>.explore.done{margin-top:56px}.cc-done .cc-media .bn{filter:saturate(.85)}</style>
 </head>
 <body>
 <div class="wrap">
@@ -185,7 +185,7 @@
     var logo = /^https:\/\//.test(k.brand_logo || '') ? '<img src="' + esc(k.brand_logo) + '" alt="" style="background:#fff;padding:0" onerror="this.src=\'assets/tapp-mark-white.svg\'">' : '<img src="assets/tapp-mark-white.svg" alt="">';
     var ended = k.ended_at ? new Date(k.ended_at).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }) : '';
     return '<article class="cc cc-done" aria-label="' + esc(k.title) + ' oleh ' + esc(k.brand_name) + ' (selesai)">'
-      + '<div class="cc-media">' + art(k) + '<span class="tag">' + esc(typeLabel(k.category)) + '</span><span class="tag r done-tag">✓ Selesai</span></div>'
+      + '<div class="cc-media">' + art(k) + '<span class="tag">' + esc(typeLabel(k.category)) + '</span></div>'
       + '<div class="cc-body">'
       + '<span class="cc-brand">' + logo + esc(k.brand_name) + '</span>'
       + '<h3 class="cc-t">' + esc(k.title) + '</h3>'

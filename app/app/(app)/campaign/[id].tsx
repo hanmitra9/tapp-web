@@ -12,7 +12,7 @@ import { LoadState } from '@/components/LoadState';
 import { Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
 import { errorMessage } from '@/lib/errors';
-import { cpmLabel, dateLabel, deadlineLabel, idr, idrCompact, num } from '@/lib/format';
+import { compact, cpmLabel, dateLabel, deadlineLabel, idr, num } from '@/lib/format';
 import { useQuery } from '@/lib/useQuery';
 import { web } from '@/theme/web';
 import { card, color, radius, space, type } from '@/theme/tokens';
@@ -23,6 +23,10 @@ import { CAMPAIGN_STATUS, categoryLabel, joinBlockCopy, platformsLabel, rateLabe
 import { ChallengePrizes, ChallengeStandings } from '@/features/campaigns/Challenge';
 import { TopClips } from '@/features/campaigns/TopClips';
 import { track } from '@/lib/analytics';
+
+// Per-clip cap shown as views, never as money.
+const maxViews = (c: { cpm: number; max_earning_per_submission: number | null }) =>
+  c.max_earning_per_submission && c.cpm > 0 ? Math.round((c.max_earning_per_submission * 1000) / c.cpm) : null;
 
 const RULE_TITLES = { requirement: 'Syarat konten', submission: 'Aturan submission', performance: 'Aturan performa' } as const;
 
@@ -83,7 +87,7 @@ export default function CampaignDetailScreen() {
     </>
   ) : (
     <>
-      <Text style={styles.blockNote}>{cpmLabel(c.cpm)} · {c.max_earning_per_submission ? `maks ${idrCompact(c.max_earning_per_submission)} per klip` : 'tanpa batas per klip'}</Text>
+      <Text style={styles.blockNote}>{cpmLabel(c.cpm)} · {maxViews(c) ? `dibayar sampai ${compact(maxViews(c)!)} views per klip` : 'tanpa batas per klip'}</Text>
       <Button label="Ambil Campaign" onPress={startTake} loading={busy} />
     </>
   );
@@ -166,9 +170,8 @@ export default function CampaignDetailScreen() {
       ) : <Section title="Bayaran">
         <Bullets items={[
           `${cpmLabel(c.cpm)} (qualified views).`,
-          `100rb views = ${idr(c.cpm * 100)}${c.max_earning_per_submission && c.cpm * 100 > c.max_earning_per_submission ? ` (dibatasi ${idr(c.max_earning_per_submission)})` : ''}.`,
           c.min_views_to_qualify > 0 ? `Min. ${num(c.min_views_to_qualify)} views per klip.` : 'Tanpa minimum views.',
-          c.max_earning_per_submission ? `Maks. ${idr(c.max_earning_per_submission)} per klip.` : 'Tanpa batas per klip.',
+          maxViews(c) ? `Dibayar sampai ${compact(maxViews(c)!)} views per klip.` : 'Tanpa batas per klip.',
           ...(c.max_submissions_per_creator ? [`Maks. ${c.max_submissions_per_creator} video per kreator.`] : []),
           'Tarif sudah bersih, fee platform sudah dipotong.',
           'Views iklan, bot & repost tidak dihitung.',
