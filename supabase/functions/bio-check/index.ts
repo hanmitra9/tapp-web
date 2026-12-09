@@ -1,6 +1,9 @@
-// bio-check — "Cek bio": is the creator's TAPP code in the bio of their TikTok / Instagram account?
+// bio-check — "Cek bio": is the creator's TAPP code in the bio of their TikTok / Instagram account, or in the
+// description of their YouTube channel?
 //   POST { platform_id } with the creator's session JWT.
-// Reads the public profile (no login): TikTok profile page, Instagram web profile API with a page fallback.
+// Reads the public profile (no login): TikTok profile page, then its embed page (the profile page often returns a
+// bot challenge to servers; the embed page still carries the bio), Instagram web profile API with a page fallback,
+// YouTube channel page (channel description).
 // found → bio_code_result('found') verifies the account · page read but no code → 'missing' (creator retries)
 // · profile not readable (blocked, private, login wall) → 'unreadable' (goes to the admin queue for a manual check).
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -23,12 +26,27 @@ async function get(url: string, headers: Record<string, string> = {}) {
 const norm = (s: string) => s.toUpperCase().replace(/\\u002d|\\u2010|\\u2011|\\u2012|\\u2013/gi, '-').replace(/[^A-Z0-9]/g, '');
 
 // Returns the bio-ish text we could read, or null when the profile can't be read at all.
+const sameHandle = (a: string, b: string) => a.replace(/^@/, '').toLowerCase() === b.replace(/^@/, '').toLowerCase();
 async function readTikTok(handle: string): Promise<string | null> {
-  const r = await get(`https://www.tiktok.com/@${encodeURIComponent(handle)}`);
+  for (const url of [`https://www.tiktok.com/@${encodeURIComponent(handle)}`, `https://www.tiktok.com/embed/@${encodeURIComponent(handle)}`]) {
+    const r = await get(url);
+    if (!r.ok) continue;
+    const uid = r.text.match(/"uniqueId":"([^"]+)"/)?.[1];
+    if (!uid || !sameHandle(uid, handle)) continue;                  // challenge page, or someone else's data
+    const m = r.text.match(/"signature":"((?:\\.|[^"\\])*)"/);
+    return m ? m[1] : '';                                            // user found; empty bio counts as "missing"
+  }
+  return null;
+}
+async function readYouTube(handle: string): Promise<string | null> {
+  const h = handle.replace(/^@/, '');
+  const r = await get(`https://www.youtube.com/@${encodeURIComponent(h)}/about`, { 'Accept-Language': 'en' });
   if (!r.ok) return null;
-  const m = r.text.match(/"signature":"((?:\\.|[^"\\])*)"/);
-  if (m) return m[1];
-  return /"uniqueId":"/.test(r.text) ? '' : null;     // page loaded with the user but an empty bio
+  const vanity = r.text.match(/"vanityChannelUrl":"[^"]*\/@([^"]+)"/)?.[1];
+  if (vanity && !sameHandle(decodeURIComponent(vanity), h)) return null;
+  const m = r.text.match(/"channelMetadataRenderer":\{"title":"(?:\\.|[^"\\])*","description":"((?:\\.|[^"\\])*)"/)
+    ?? r.text.match(/<meta property="og:description" content="([^"]*)"/);
+  return m ? m[1] : (vanity ? '' : null);
 }
 async function readInstagram(handle: string): Promise<string | null> {
   const api = await get(`https://i.instagram.com/api/v1/users/web_profile_info/?username=${encodeURIComponent(handle)}`, { 'x-ig-app-id': '936619743392459' });
@@ -57,7 +75,8 @@ Deno.serve(async (req) => {
   if (!row.bio_code) return json(400, { error: 'bio_code_missing' });
   if (row.bio_checked_at && Date.now() - new Date(row.bio_checked_at).getTime() < 20_000) return json(429, { error: 'too_fast' });
 
-  const bio = row.platform === 'tiktok' ? await readTikTok(row.handle) : row.platform === 'instagram' ? await readInstagram(row.handle) : null;
+  const bio = row.platform === 'tiktok' ? await readTikTok(row.handle) : row.platform === 'instagram' ? await readInstagram(row.handle)
+    : row.platform === 'youtube' ? await readYouTube(row.handle) : null;
   const result = bio === null ? 'unreadable' : norm(bio).includes(norm(row.bio_code)) ? 'found' : 'missing';
   const note = result === 'unreadable' ? 'Profil tidak bisa dibaca otomatis' : result === 'missing' ? 'Kode belum ada di bio' : null;
   const { data: status, error } = await sb.rpc('bio_code_result', { p_platform_id: row.id, p_result: result, p_note: note });
