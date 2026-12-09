@@ -10,6 +10,8 @@ const COPY: Record<string, string> = {
   decrease_requires_flag: 'Qualified views lebih kecil dari sebelumnya. Centang "izinkan penurunan" dan isi alasan.',
   metric_not_found: 'Snapshot metrik tidak ditemukan untuk submission ini.',
   discord_webhook_invalid: 'Link webhook Discord tidak valid. Salin dari Discord → Integrations → Webhooks → Copy Webhook URL.',
+  campaign_has_earnings: 'Sudah ada penghasilan kreator di campaign ini. Batalkan lalu arsipkan, jangan dihapus.',
+  campaign_has_subscription: 'Campaign terhubung ke langganan brand. Batalkan langganannya dulu.',
   campaign_not_active: 'Campaign belum aktif.',
   discord_not_connected: 'Discord belum terhubung. Simpan webhook dulu.',
   presets_invalid: 'Format template tidak valid.',

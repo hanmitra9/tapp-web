@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import {
-  addAssetLink, adjustBudget, BANNER_RULES, deleteCampaign, setSubmissionCap, setUgcBrief, type UgcBrief, checkBanner, deleteAsset, ensureBrand, removeBanner, uploadBanner, getCampaignFull, listBrands, listCampaigns, platformBreakdown, setCampaignStatus,
+  addAssetLink, adjustBudget, BANNER_RULES, deleteCampaign, deleteCampaignPreview, setSubmissionCap, setUgcBrief, type UgcBrief, checkBanner, deleteAsset, ensureBrand, removeBanner, uploadBanner, getCampaignFull, listBrands, listCampaigns, platformBreakdown, setCampaignStatus,
   submitForApproval, updateCampaignCopy, uploadAsset, upsertCampaignDraft, type AdminCampaign, type CampaignFull, type CampaignStatus,
   fetchHashtagStats, refreshHashtag, setCampaignHashtag, refundCampaign, refundPreview, setChallenge, settleChallenge, challengeRanking, challengeInfo,
 } from '../lib/api';
@@ -273,24 +273,37 @@ function CapCard({ f, onDone }: { f: CampaignFull; onDone: () => Promise<void> }
   );
 }
 
-// Hard delete for campaigns with no submissions (tests, duplicates). Anything with history is cancelled/archived instead.
-function DeleteCard({ f, c, onDeleted }: { f: CampaignFull; c: AdminCampaign | null; onDeleted: () => Promise<void> }) {
+// Hard delete (0083): allowed while no money moved (no creator earnings, withdrawal or subscription). Submissions,
+// readings and joins go with it; joined creators get a notification. With earnings: cancel, then archive.
+function DeleteCard({ f, onDeleted }: { f: CampaignFull; c: AdminCampaign | null; onDeleted: () => Promise<void> }) {
+  const pv = useLoad(() => deleteCampaignPreview(f.id), [f.id]);
+  const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  if (c && c.submissions > 0) return null;
-  const live = ['active', 'paused', 'ending'].includes(f.status) && (c?.creators_joined ?? 0) > 0;
+  const p = pv.data;
+  const blocked = !!p && (p.has_earnings || p.has_subscription);
   async function del() {
-    if (!confirm(`Hapus campaign "${f.title}" permanen? Tidak bisa dibatalkan.`)) return;
+    const parts = p ? [p.submissions ? `${p.submissions} submission` : null, p.creators ? `${p.creators} kreator bergabung (akan dikabari)` : null].filter(Boolean) : [];
+    if (!confirm(`Hapus campaign "${f.title}" permanen?${parts.length ? `\nIkut terhapus: ${parts.join(', ')}.` : ''}\nTidak bisa dibatalkan.`)) return;
     setBusy(true); setError(null);
-    try { await deleteCampaign(f.id); await onDeleted(); } catch (e) { setError(adminError(e)); setBusy(false); }
+    try { await deleteCampaign(f.id, reason.trim() || null); await onDeleted(); } catch (e) { setError(adminError(e)); setBusy(false); }
   }
   return (
     <div className="section card">
       <h2>Hapus campaign</h2>
-      <p className="sub" style={{ margin: 0 }}>{live ? 'Ada kreator yang sudah bergabung. Batalkan campaign dulu, baru bisa dihapus.'
-        : 'Belum ada submission, jadi campaign ini bisa dihapus permanen beserta platform, aturan, dan materinya.'}</p>
+      {pv.error ? <div className="notice error">{pv.error}</div> : null}
+      {!p ? null : blocked ? (
+        <p className="sub" style={{ margin: 0 }}>{p.has_subscription ? 'Campaign ini terhubung ke langganan brand, jadi tidak bisa dihapus. Batalkan langganannya dulu.'
+          : 'Sudah ada penghasilan kreator di campaign ini, jadi riwayatnya harus disimpan. Batalkan campaign (Status → Batalkan), lalu Arsipkan supaya tidak tampil lagi.'}</p>
+      ) : (
+        <>
+          <p className="sub" style={{ margin: 0 }}>Belum ada uang keluar, jadi campaign ini bisa dihapus permanen beserta platform, aturan, materi
+            {p.submissions ? `, ${p.submissions} submission` : ''}{p.creators ? `, dan ${p.creators} kreator yang bergabung (mereka dapat notifikasi)` : ''}. Pesan Discord-nya juga dihapus.</p>
+          {p.creators ? <label className="field">Alasan untuk kreator (opsional)<input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="mis. campaign dobel / salah input" /></label> : null}
+        </>
+      )}
       {error ? <div className="notice error">{error}</div> : null}
-      <div className="actions"><button className="btn danger" disabled={busy || live} onClick={del}>{busy ? 'Menghapus…' : 'Hapus permanen'}</button></div>
+      {!blocked ? <div className="actions"><button className="btn danger" disabled={busy || !p} onClick={del}>{busy ? 'Menghapus…' : 'Hapus permanen'}</button></div> : null}
     </div>
   );
 }

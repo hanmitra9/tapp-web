@@ -239,7 +239,7 @@ select title from admin_update_campaign_copy(:'draft_id', '{"title":"Draft v3 (c
 select id as del_id from upsert_campaign_draft(null, jsonb_build_object('brand_id','10000000-0000-0000-0000-000000000001','title','Delete me','cpm',1000,'budget',100000,'platforms',jsonb_build_array('tiktok'))) \gset
 select admin_delete_campaign(:'del_id');
 do $$ begin if exists (select 1 from campaigns where title = 'Delete me') then raise exception 'campaign should be deleted'; end if; end $$;
-select pg_temp.expect_error($$select admin_delete_campaign('20000000-0000-0000-0000-000000000001')$$, 'campaign_has_submissions');
+select (admin_delete_campaign_preview('20000000-0000-0000-0000-000000000001') ->> 'submissions')::int > 0 as preview_counts_subs;
 select campaigns_pending, disputes_open, tickets_open from admin_queue_counts;
 -- creator raises a ticket + dispute
 select pg_temp.act('00000000-0000-0000-0000-0000000000c1');
@@ -1174,3 +1174,21 @@ do $$ declare j jsonb; begin
   if discord_sync_payload('20000000-0000-0000-0000-000000000001') -> 'payload' ? 'components' then raise exception 'finished campaign still has a button'; end if;
 end $$;
 select 'discord_ok' as result;
+
+-- ── 0083 · delete campaigns with joins/submissions while no money moved ──
+select pg_temp.act('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect_error($$select admin_delete_campaign('20000000-0000-0000-0000-000000000001')$$, 'campaign_has_earnings');
+do $$ declare c uuid; s uuid; m uuid; k uuid := '00000000-0000-0000-0000-0000000000c1'; begin
+  select id into c from upsert_campaign_draft(null, jsonb_build_object('brand_id','10000000-0000-0000-0000-000000000001','title','Delete with clips',
+    'cpm',1000,'budget',100000,'platforms',jsonb_build_array('tiktok')));
+  update campaigns set status = 'active' where id = c;
+  insert into campaign_creators (campaign_id, creator_id, status) values (c, k, 'joined') returning id into m;
+  insert into submissions (campaign_id, creator_id, membership_id, platform, post_url, normalized_url, status, published_at)
+  values (c, k, m, 'tiktok', 'https://www.tiktok.com/@x/video/777', 'tiktok.com/@x/video/777', 'tracking', now()) returning id into s;
+  insert into content_metrics (submission_id, captured_at, views) values (s, now(), 100);
+  perform admin_delete_campaign(c, 'salah input');
+  if exists (select 1 from campaigns where id = c) or exists (select 1 from submissions where id = s) then raise exception 'not deleted'; end if;
+  if not exists (select 1 from notifications where user_id = k and type = 'campaign_removed' and body like '%salah input%') then raise exception 'creator not told'; end if;
+end $$;
+reset role;
+select 'delete_campaign_ok' as result;
