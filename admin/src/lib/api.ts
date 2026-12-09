@@ -341,7 +341,9 @@ export const removeBanner = (campaignId: string) => rpc('admin_set_campaign_bann
 export const upsertCampaignDraft = (id: string | null, p: Record<string, unknown>) => rpc<{ id: string }>('upsert_campaign_draft', { p_id: id, p });
 export const setUgcBrief = (id: string, brief: Record<string, unknown>) => rpc('set_campaign_ugc_brief', { p_id: id, p: brief });
 export const setSubmissionCap = (id: string, max: number) => rpc('admin_set_submission_cap', { p_campaign_id: id, p_max: max });
-export const deleteCampaign = (id: string) => rpc('admin_delete_campaign', { p_campaign_id: id });
+export const deleteCampaign = (id: string, reason: string | null) => rpc('admin_delete_campaign', { p_campaign_id: id, p_reason: reason });
+export type DeletePreview = { submissions: number; creators: number; has_earnings: boolean; has_subscription: boolean };
+export const deleteCampaignPreview = (id: string) => rpc<DeletePreview>('admin_delete_campaign_preview', { p_campaign_id: id });
 export const updateCampaignCopy = (id: string, p: Record<string, unknown>) => rpc('admin_update_campaign_copy', { p_id: id, p });
 export const submitForApproval = (id: string) => rpc('submit_campaign_for_approval', { p_campaign_id: id });
 export const setCampaignStatus = (id: string, status: CampaignStatus, reason: string | null) => rpc('admin_set_campaign_status', { p_campaign_id: id, p_status: status, p_reason: reason });
