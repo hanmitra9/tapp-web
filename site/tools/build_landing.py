@@ -70,6 +70,8 @@ def page(root_html=''):
 <meta property="og:title" content="TAPP | Klipmu jadi cuan">
 <meta property="og:description" content="Ambil campaign brand, posting di akunmu, dibayar per 1.000 views.">
 <link rel="icon" href="assets/tapp-mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-48.png" sizes="48x48" type="image/png">
+<link rel="icon" href="assets/icons/icon-192.png" sizes="192x192" type="image/png">
 <link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
 <link rel="manifest" href="site.webmanifest">
