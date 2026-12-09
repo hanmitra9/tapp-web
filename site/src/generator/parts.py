@@ -109,8 +109,8 @@ def soon_card(title, body):
 # (public_finished_campaigns); add new ones here when they finish. No spend or result numbers.
 FINISHED = [
   # (brand, logo, banner, title, category, rate, platforms, ended, min views)
-  ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium.jpg', 'Paradium Launch Clipping', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], 'Nov 2026', '5.000 views'),
-  ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi.jpg', 'Halte Kopi: Ngopi di Halte', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], 'Nov 2026', '3.000 views'),
+  ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium-v2.jpg', 'Paradium Launch Clipping', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], 'Nov 2026', '5.000 views'),
+  ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi-v2.jpg', 'Halte Kopi: Ngopi di Halte', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], 'Nov 2026', '3.000 views'),
 ]
 
 def done_card(c):
