@@ -44,7 +44,8 @@ export default function CampaignDetailScreen() {
   const challenge = c.content_type === 'challenge' ? c.challenge ?? null : null;
   const block = joinBlockCopy(c.join_block);
   // The bar shows what's left, matching its label (and the website's "Budget Tersisa" bars).
-  const pct = c.budget ? Math.min(Math.max(c.remaining, 0) / c.budget, 1) : 0;
+  // A finished campaign always reads 0% left.
+  const pct = ['completed', 'archived', 'cancelled'].includes(c.status) ? 0 : c.budget ? Math.min(Math.max(c.remaining, 0) / c.budget, 1) : 0;
   const deadline = c.submission_deadline ?? c.ends_at;
   const rulesBy = (k: keyof typeof RULE_TITLES) => c.rules.filter((r) => r.kind === k);
 

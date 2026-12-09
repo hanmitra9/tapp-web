@@ -86,6 +86,10 @@ def campaign_card(c):
           <span style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 500; color: #8A8A93">Minimal klaim</span><b style="font-size: 15px">5.000 views</b></span>
           <span style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 500; color: #8A8A93">Maks. per clip</span><b style="font-size: 15px">100K views</b></span>
         </div>
+        <div data-budget="{title}" style="display: flex; flex-direction: column; gap: 6px">
+          <span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: #8A8A93"><span>Budget tersisa</span><b data-budget-pct style="color: #FFFFFF">100%</b></span>
+          <span style="height: 5px; border-radius: 3px; background: #1C1D26; overflow: hidden"><i data-budget-bar style="display: block; height: 5px; width: 100%; border-radius: 3px; background: linear-gradient(90deg, #0C65C4, #75B2F4)"></i></span>
+        </div>
         <span class="jn" data-joined="{title}"><span class="jn-t">Jadi creator pertama yang ikut</span></span>
         <a class="btn-p" href="#app:/register" data-campaign="{title}" style="display: flex; align-items: center; justify-content: center; height: 44px; border-radius: 12px; font-weight: 600; font-size: 15px; background: linear-gradient(180deg, #4296F0, #12569F)">Ambil campaign</a>
       </div>
@@ -129,6 +133,10 @@ def done_card(c):
         <div class="tabular" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 4px">
           <span style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 500; color: #8A8A93">Minimal klaim</span><b style="font-size: 15px">{minv}</b></span>
           <span style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 500; color: #8A8A93">Berakhir</span><b style="font-size: 15px">{ended}</b></span>
+        </div>
+        <div style="display: flex; flex-direction: column; gap: 6px">
+          <span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: #8A8A93"><span>Budget tersisa</span><b data-budget-pct style="color: #FFFFFF">0%</b></span>
+          <span style="height: 5px; border-radius: 3px; background: #1C1D26; overflow: hidden"><i data-budget-bar style="display: block; height: 5px; width: 0%; border-radius: 3px; background: linear-gradient(90deg, #0C65C4, #75B2F4)"></i></span>
         </div>
         <span aria-disabled="true" style="margin-top: auto; display: flex; align-items: center; justify-content: center; gap: 8px; height: 44px; border-radius: 12px; font-weight: 600; font-size: 15px; color: #8A8A93; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08)">✓ Campaign selesai</span>
       </div>

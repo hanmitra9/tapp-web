@@ -91,7 +91,7 @@ def page(root_html=''):
 <div id="root">{root_html}</div>
 <template id="tpl">{tpl}</template>
 <script src="assets/config.js"></script>
-<script src="assets/links.js"></script>
+<script src="assets/links.js?v=3"></script>
 <script src="assets/landing.js"></script>
 </body>
 </html>
