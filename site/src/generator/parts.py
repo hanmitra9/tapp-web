@@ -106,31 +106,32 @@ def soon_card(title, body):
 # Finished campaigns shown on the landing (portfolio). Same campaigns as the "Campaign Selesai" section of campaigns.html
 # (public_finished_campaigns); add new ones here when they finish. No spend or result numbers.
 FINISHED = [
-  # (brand, logo, banner, title, category, rate, platforms, ended, min views)
-  ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium-v3.jpg', 'Paradium Launch Clipping', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], 'Sep 2026', '5.000 views'),
-  ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi-v3.jpg', 'Halte Kopi: Ngopi di Halte', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], 'Nov 2026', '3.000 views'),
+  # (brand, logo, banner, title, category, rate, platforms, max per clip, min views)
+  ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium-v3.jpg', 'PARADIUM LAUNCH CAMPAIGN', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views'),
+  ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi-v3.jpg', 'HALTE KOPI CAMPAIGN', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], '80K views', '3.000 views'),
 ]
 
 def done_card(c):
-    brand, logo, banner, title, cat, rate, plats, ended, minv = c
+    # Same layout as campaign_card (the open TAPP card): brand + type, title, rate, platform icons, two facts, budget.
+    brand, logo, banner, title, cat, rate, plats, maxv, minv = c
     icons = ''.join(f'<span style="color: #D4D4D8; display: inline-flex">{ICON[p]}</span>' for p in plats)
+    tile = lambda k, v: f'<span style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 500; color: #8A8A93">{k}</span><b style="font-size: 15px">{v}</b></span>'
     return f'''<article class="ccard" style="border-radius: 18px; overflow: hidden; {CARD}; display: flex; flex-direction: column">
       <div style="position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: #0B0B10">
         <img src="{banner}" alt="" loading="lazy" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
-        <span style="position: absolute; left: 14px; top: 14px; padding: 5px 10px; border-radius: 999px; background: rgba(5,10,20,0.78); border: 1px solid rgba(255,255,255,0.12); font-size: 12px; font-weight: 600; color: #D4D4D8">{cat}</span>
       </div>
-      <div style="padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1">
-        <span style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: #D4D4D8"><img src="{logo}" alt="" style="width: 24px; height: 24px; border-radius: 7px; background: #FFFFFF; object-fit: cover">{brand}</span>
-        <h3 style="font-size: 18px; line-height: 24px; font-weight: 600">{title}</h3>
+      <div style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
-          <span class="tabular"><span style="font-size: 18px; font-weight: 600">{rate}</span><span style="font-size: 13px; color: #8A8A93; font-weight: 500"> /1K Views</span></span>
+          <span style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px"><img src="{logo}" alt="" style="width: 24px; height: 24px; border-radius: 8px; background: #FFFFFF; object-fit: cover">{brand}</span>
+          <span style="padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); font-size: 12px; font-weight: 600; color: #D4D4D8">Clipping</span>
+        </div>
+        <h3 style="font-size: 18px; line-height: 24px; font-weight: 600">{title}</h3>
+        <span class="tabular"><span style="font-size: 20px; font-weight: 600">{rate}</span><span style="font-size: 13px; color: #8A8A93; font-weight: 500"> /1K Views</span></span>
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap">
           <span style="display: inline-flex; gap: 8px">{icons}</span>
+          <span style="padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); font-size: 10px; font-weight: 600; letter-spacing: 0.4px; color: #B4B4BD">{cat.upper()}</span>
         </div>
-        <span style="padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); font-size: 10px; font-weight: 600; letter-spacing: 0.4px; color: #B4B4BD; align-self: flex-start">CLIPPING</span>
-        <div class="tabular" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 4px">
-          <span style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 500; color: #8A8A93">Minimal klaim</span><b style="font-size: 15px">{minv}</b></span>
-          <span style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 500; color: #8A8A93">Berakhir</span><b style="font-size: 15px">{ended}</b></span>
-        </div>
+        <div class="tabular" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 4px">{tile('Minimal klaim', minv)}{tile('Maks. per clip', maxv)}</div>
         <div style="display: flex; flex-direction: column; gap: 6px; margin-top: auto">
           <span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: #8A8A93"><span>Budget tersisa</span><b data-budget-pct style="color: #FFFFFF">0%</b></span>
           <span style="height: 5px; border-radius: 3px; background: #1C1D26; overflow: hidden"><i data-budget-bar style="display: block; height: 5px; width: 0%; border-radius: 3px; background: linear-gradient(90deg, #0C65C4, #75B2F4)"></i></span>
