@@ -350,6 +350,11 @@ a{{color:inherit;text-decoration:none}}
     </div>
   </section>
 
+  <section id="selesai" class="sec pad" style="max-width: 1280px; margin: 0 auto; padding: 24px 64px 72px">
+    {head("Campaign Selesai", "Brand Yang Sudah", "Jalan Bareng TAPP", "Campaign yang sudah selesai dikerjakan creator TAPP.")}
+    <div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 860px; margin: 0 auto">{''.join(done_card(c) for c in FINISHED)}</div>
+  </section>
+
   <section id="alur" class="sec pad" style="max-width: 1180px; margin: 0 auto; padding: 72px 64px">
     {head("Cara Kerja", "Dari Daftar", "Sampai Dibayar", "Empat langkah, tanpa ribet. Status clip-mu selalu kelihatan: direview, diterima, atau sudah ditransfer.")}
     <div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px">{''.join(step_card(i, t) for i, t in enumerate(STEPS_C))}</div>
@@ -372,6 +377,11 @@ a{{color:inherit;text-decoration:none}}
   <section id="campaign" class="sec pad" style="max-width: 1280px; margin: 0 auto; padding: 96px 64px">
     {head("Kenapa TAPP", "Semua Terkendali,", "Dari Brief Sampai Laporan", "Satu account manager, satu sistem penyaring views, dan satu dashboard untuk membaca hasilnya.", True, 860)}
 {FX3}
+  </section>
+
+  <section id="selesai-brand" class="sec pad" style="max-width: 1280px; margin: 0 auto; padding: 24px 64px 72px">
+    {head("Campaign Selesai", "Brand Yang Sudah", "Jalan Bareng TAPP", "Brand yang sudah menjalankan campaign clipping bersama creator TAPP.")}
+    <div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 860px; margin: 0 auto">{''.join(done_card(c) for c in FINISHED)}</div>
   </section>
 
   {steps_tabs(VIS_B[3])}
