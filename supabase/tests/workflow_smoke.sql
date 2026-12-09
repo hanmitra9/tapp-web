@@ -1158,15 +1158,19 @@ select admin_discord_test() is not null as test_ok;
 select (private.discord_campaign_payload(c) -> 'embeds' -> 0 ->> 'title') = c.title as payload_ok,
   jsonb_array_length(private.discord_campaign_payload(c) -> 'embeds' -> 0 -> 'fields') >= 2 as fields_ok
 from campaigns c where id = '20000000-0000-0000-0000-000000000001';
-do $$ declare v uuid; begin
-  -- a campaign that becomes active is posted once
-  update campaigns set status = 'paused', discord_posted_at = null where id = '20000000-0000-0000-0000-000000000001';
-  update campaigns set status = 'active' where id = '20000000-0000-0000-0000-000000000001';
-  if (select discord_posted_at from campaigns where id = '20000000-0000-0000-0000-000000000001') is null then raise exception 'not posted on activation'; end if;
-end $$;
 select admin_set_discord('', null, null) ->> 'connected' as removed_expect_false;
 reset role;
 select (private.discord_campaign_payload(c) -> 'components' -> 0 -> 'components' -> 0 ->> 'label') = 'Lihat Campaign' as button_ok,
   (private.discord_campaign_payload(c) -> 'embeds' -> 0 ->> 'description') like '%Detail Campaign%Pembayaran%tersisa%' as format_ok
 from campaigns c where id = '20000000-0000-0000-0000-000000000001';
+-- 0082: status-aware message for the Edge Function, message id stored back
+select (discord_sync_payload('20000000-0000-0000-0000-000000000001') -> 'payload' -> 'embeds' -> 0 ->> 'title') is not null as sync_payload_ok;
+do $$ declare j jsonb; begin
+  perform discord_set_message('20000000-0000-0000-0000-000000000001', '999');
+  update campaigns set status = 'paused' where id = '20000000-0000-0000-0000-000000000001';
+  j := discord_sync_payload('20000000-0000-0000-0000-000000000001');
+  if j ->> 'message_id' <> '999' or j -> 'payload' ->> 'content' not like '%dijeda%' then raise exception 'sync payload wrong: %', j; end if;
+  update campaigns set status = 'completed' where id = '20000000-0000-0000-0000-000000000001';
+  if discord_sync_payload('20000000-0000-0000-0000-000000000001') -> 'payload' ? 'components' then raise exception 'finished campaign still has a button'; end if;
+end $$;
 select 'discord_ok' as result;
