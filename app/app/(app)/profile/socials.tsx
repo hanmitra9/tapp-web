@@ -72,7 +72,7 @@ export default function Socials() {
               onPress={() => connect(p)} />
           ))}
           <PlatformManager uid={uid} platforms={platforms} onPlatforms={setPlatforms} mainPlatform={main} onMainPlatform={changeMain} />
-          {platforms.filter((p) => !p.verified_at && (p.platform === 'tiktok' || p.platform === 'instagram')).map((p) => (
+          {platforms.filter((p) => !p.verified_at && (p.platform === 'tiktok' || p.platform === 'instagram' || p.platform === 'youtube')).map((p) => (
             <BioVerify key={p.id} p={p} onVerified={load} />
           ))}
         </>

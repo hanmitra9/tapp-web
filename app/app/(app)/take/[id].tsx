@@ -30,7 +30,7 @@ import { fetchMyVideos, previewVideo, type Video, type VideoList } from '@/featu
 
 const STEPS = ['Akun', 'Verifikasi', 'Video'];
 const GRACE_MS = 60 * 60 * 1000;   // publish_grace_minutes: a post may predate joining by an hour
-const BIO_PLATFORMS: Platform[] = ['tiktok', 'instagram'];
+const BIO_PLATFORMS: Platform[] = ['tiktok', 'instagram', 'youtube'];
 const ICON: Partial<Record<Platform, string>> = { tiktok: 'tiktok', instagram: 'instagram', youtube: 'youtube', x: 'x-twitter', facebook: 'facebook' };
 const MAX_PICK = 5;
 
