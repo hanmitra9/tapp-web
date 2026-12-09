@@ -37,6 +37,8 @@ export function FinishedCampaigns() {
               <Text style={styles.name} numberOfLines={2}>{k.title}</Text>
               <Text style={styles.meta} numberOfLines={1}>{cpmLabel(k.cpm)} · {categoryLabel(k.category)}</Text>
               <Text style={styles.meta} numberOfLines={1}>{k.platforms.map((p) => platformLabel(p as Platform)).join(', ')}</Text>
+              <View style={styles.budRow}><Text style={styles.meta}>Budget tersisa</Text><Text style={styles.budVal}>0%</Text></View>
+              <View style={styles.track} />
             </View>
           </View>
         ))}
@@ -59,4 +61,7 @@ const styles = StyleSheet.create({
   brand: { ...type.caption, color: color.textSecondary, flex: 1 },
   name: { ...type.label, color: color.text },
   meta: { ...type.caption, color: color.textMuted },
+  budRow: { flexDirection: 'row', justifyContent: 'space-between', marginTop: space.xs },
+  budVal: { ...type.caption, color: color.text, fontWeight: '600' },
+  track: { height: 4, borderRadius: 2, backgroundColor: color.surfaceRaised },
 });

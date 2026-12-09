@@ -51,7 +51,7 @@ def header(active):
 FOOT = footer('assets/tapp-mark.svg', 'index.html') + '''
 </div>
 <script src="assets/config.js"></script>
-<script src="assets/links.js"></script>'''
+<script src="assets/links.js?v=3"></script>'''
 
 # ───────────────────────────── Campaigns (live) ─────────────────────────────
 CAMPAIGNS = head('Campaign TAPP: yang sedang dibuka', 'Daftar campaign yang sedang dibuka di TAPP: tarif per 1.000 views, minimal views, dan platform.', 'campaigns', '<style>.explore.done{margin-top:56px}.cc-done .cc-media .bn{filter:saturate(.85)}.cc-done .done-tag{background:rgba(5,10,20,.82);color:#34D07A;border-color:rgba(52,208,122,.55)}</style>\n') + header('campaigns') + '''
@@ -195,6 +195,7 @@ CAMPAIGNS = head('Campaign TAPP: yang sedang dibuka', 'Daftar campaign yang seda
       + '<h3 class="cc-t">' + esc(k.title) + '</h3>'
       + '<div class="cc-rate tab"><b>' + rateHtml(k, '/ 1K views').replace('<small>', '</b><small>') + '<span class="pl">' + plats(k) + '</span></div>'
       + (ended ? '<div class="cc-bud tab"><span>Berakhir</span><b>' + esc(ended) + '</b></div>' : '')
+      + '<div class="cc-bud tab"><span>Budget tersisa</span><b>0%</b></div><div class="bar"><i style="width: 0%"></i></div>'
       + '</div></article>';
   }
   function loadDone() {

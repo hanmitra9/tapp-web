@@ -80,7 +80,7 @@
 </footer>
 </div>
 <script src="assets/config.js"></script>
-<script src="assets/links.js"></script>
+<script src="assets/links.js?v=3"></script>
 <script>
 (function () {
   var c = window.TAPP_CONFIG || {};
@@ -191,6 +191,7 @@
       + '<h3 class="cc-t">' + esc(k.title) + '</h3>'
       + '<div class="cc-rate tab"><b>' + rateHtml(k, '/ 1K views').replace('<small>', '</b><small>') + '<span class="pl">' + plats(k) + '</span></div>'
       + (ended ? '<div class="cc-bud tab"><span>Berakhir</span><b>' + esc(ended) + '</b></div>' : '')
+      + '<div class="cc-bud tab"><span>Budget tersisa</span><b>0%</b></div><div class="bar"><i style="width: 0%"></i></div>'
       + '</div></article>';
   }
   function loadDone() {

@@ -63,6 +63,22 @@
         });
       });
     }
+    // "Budget tersisa" on landing campaign cards: the live share of budget not yet paid out (same as campaigns.html).
+    var bud = (root || document).querySelectorAll('[data-budget]');
+    if (bud.length && c.SUPABASE_URL && c.SUPABASE_ANON_KEY) {
+      if (!window.__tappJoined) window.__tappJoined = fetch(c.SUPABASE_URL + '/rest/v1/rpc/public_campaigns', { method: 'POST', headers: { apikey: c.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r.ok ? r.json() : []; }).catch(function () { return []; });
+      window.__tappJoined.then(function (list) {
+        var by = {}; (list || []).forEach(function (k) { by[String(k.title).toLowerCase()] = k; });
+        bud.forEach(function (el) {
+          var k = by[el.getAttribute('data-budget').toLowerCase()];
+          var pct = k ? Math.max(0, Math.min(100, Number(k.budget_left_pct) || 0)) : 0;   // not open any more → 0%
+          var t = el.querySelector('[data-budget-pct]'), b = el.querySelector('[data-budget-bar]');
+          if (t) t.textContent = pct + '%';
+          if (b) b.style.width = pct + '%';
+        });
+      });
+    }
     // Hide a group (e.g. the footer "Social" column) when none of its links are configured.
     (root || document).querySelectorAll('[data-hide-empty]').forEach(function (g) {
       var visible = Array.prototype.some.call(g.querySelectorAll('a'), function (a) { return a.style.display !== 'none'; });
