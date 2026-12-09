@@ -99,3 +99,32 @@ def soon_card(title, body):
       <h3 style="font-size: 18px; font-weight: 600">{title}</h3>
       <p style="font-size: 14px; line-height: 22px; color: #8A8A93; font-weight: 400; max-width: 240px">{body}</p>
     </article>'''
+
+
+# Finished campaigns shown on the landing (portfolio). Same campaigns as the "Campaign Selesai" section of campaigns.html
+# (public_finished_campaigns); add new ones here when they finish. No spend or result numbers.
+FINISHED = [
+  # (brand, logo, banner, title, category, rate, platforms, ended)
+  ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium.jpg', 'Paradium Launch Clipping', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], 'Nov 2026'),
+  ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi.jpg', 'Halte Kopi: Ngopi di Halte', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], 'Nov 2026'),
+]
+
+def done_card(c):
+    brand, logo, banner, title, cat, rate, plats, ended = c
+    icons = ''.join(f'<span style="color: #D4D4D8; display: inline-flex">{ICON[p]}</span>' for p in plats)
+    return f'''<article class="ccard" style="border-radius: 18px; overflow: hidden; {CARD}; display: flex; flex-direction: column">
+      <div style="position: relative; aspect-ratio: 2 / 1; overflow: hidden; background: #0B0B10">
+        <img src="{banner}" alt="" loading="lazy" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">
+        <span style="position: absolute; left: 14px; top: 14px; padding: 5px 10px; border-radius: 999px; background: rgba(5,10,20,0.78); border: 1px solid rgba(255,255,255,0.12); font-size: 12px; font-weight: 600; color: #D4D4D8">{cat}</span>
+        <span style="position: absolute; right: 14px; top: 14px; padding: 5px 10px; border-radius: 999px; background: rgba(5,10,20,0.82); border: 1px solid rgba(52,208,122,0.55); font-size: 12px; font-weight: 700; color: #34D07A">✓ Selesai</span>
+      </div>
+      <div style="padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px">
+        <span style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; color: #D4D4D8"><img src="{logo}" alt="" style="width: 24px; height: 24px; border-radius: 7px; background: #FFFFFF; object-fit: cover">{brand}</span>
+        <h3 style="font-size: 18px; line-height: 24px; font-weight: 600">{title}</h3>
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
+          <span class="tabular"><span style="font-size: 18px; font-weight: 600">{rate}</span><span style="font-size: 13px; color: #8A8A93; font-weight: 500"> /1K Views</span></span>
+          <span style="display: inline-flex; gap: 8px">{icons}</span>
+        </div>
+        <span style="font-size: 13px; color: #8A8A93; font-weight: 500">Berakhir {ended}</span>
+      </div>
+    </article>'''
