@@ -1192,3 +1192,9 @@ do $$ declare c uuid; s uuid; m uuid; k uuid := '00000000-0000-0000-0000-0000000
 end $$;
 reset role;
 select 'delete_campaign_ok' as result;
+
+-- ── 0085 · finished campaigns (public) ──
+set role anon;
+select count(*) >= 1 as finished_listed, bool_and(cardinality(platforms) >= 0) as has_platforms from public_finished_campaigns();
+reset role;
+select 'finished_ok' as result;

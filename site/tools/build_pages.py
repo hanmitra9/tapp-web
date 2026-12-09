@@ -54,7 +54,7 @@ FOOT = footer('assets/tapp-mark.svg', 'index.html') + '''
 <script src="assets/links.js"></script>'''
 
 # ───────────────────────────── Campaigns (live) ─────────────────────────────
-CAMPAIGNS = head('Campaign TAPP: yang sedang dibuka', 'Daftar campaign yang sedang dibuka di TAPP: tarif per 1.000 views, minimal views, dan platform.', 'campaigns') + header('campaigns') + '''
+CAMPAIGNS = head('Campaign TAPP: yang sedang dibuka', 'Daftar campaign yang sedang dibuka di TAPP: tarif per 1.000 views, minimal views, dan platform.', 'campaigns', '<style>.explore.done{margin-top:56px}.cc-done .cc-media .bn{filter:saturate(.85)}.cc-done .done-tag{background:rgba(5,10,20,.82);color:#34D07A;border-color:rgba(52,208,122,.55)}</style>\n') + header('campaigns') + '''
 <main class="cp">
   <section class="feat" id="feat" aria-roledescription="carousel" aria-label="Campaign unggulan">
     <div class="feat-track" id="featTrack"><div class="feat-slide sk"></div></div>
@@ -77,6 +77,11 @@ CAMPAIGNS = head('Campaign TAPP: yang sedang dibuka', 'Daftar campaign yang seda
       <div class="ex-plat" role="group" aria-label="Filter platform" id="plat"></div>
     </div>
     <div id="list" class="grid" aria-live="polite"></div>
+  </section>
+
+  <section class="explore done" id="doneSec" aria-labelledby="doneTitle" hidden>
+    <div class="ex-head"><div><h2 id="doneTitle">Campaign Selesai</h2><p class="ex-sub">Brand yang sudah menjalankan campaign bersama creator TAPP.</p></div></div>
+    <div id="doneList" class="grid"></div>
   </section>
 </main>
 ''' + FOOT + r'''
@@ -179,6 +184,26 @@ CAMPAIGNS = head('Campaign TAPP: yang sedang dibuka', 'Daftar campaign yang seda
       + '<span class="cc-go">Ambil Campaign<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'
       + '</div></a>';
   }
+  // Finished campaigns (0085): portfolio cards, no spend or result numbers.
+  function doneCard(k) {
+    var logo = /^https:\/\//.test(k.brand_logo || '') ? '<img src="' + esc(k.brand_logo) + '" alt="" style="background:#fff;padding:0" onerror="this.src=\'assets/tapp-mark-white.svg\'">' : '<img src="assets/tapp-mark-white.svg" alt="">';
+    var ended = k.ended_at ? new Date(k.ended_at).toLocaleDateString('id-ID', { month: 'short', year: 'numeric' }) : '';
+    return '<article class="cc cc-done" aria-label="' + esc(k.title) + ' oleh ' + esc(k.brand_name) + ' (selesai)">'
+      + '<div class="cc-media">' + art(k) + '<span class="tag">' + esc(typeLabel(k.category)) + '</span><span class="tag r done-tag">✓ Selesai</span></div>'
+      + '<div class="cc-body">'
+      + '<span class="cc-brand">' + logo + esc(k.brand_name) + '</span>'
+      + '<h3 class="cc-t">' + esc(k.title) + '</h3>'
+      + '<div class="cc-rate tab"><b>' + rateHtml(k, '/ 1K views').replace('<small>', '</b><small>') + '<span class="pl">' + plats(k) + '</span></div>'
+      + (ended ? '<div class="cc-bud tab"><span>Berakhir</span><b>' + esc(ended) + '</b></div>' : '')
+      + '</div></article>';
+  }
+  function loadDone() {
+    fetch(c.SUPABASE_URL + '/rest/v1/rpc/public_finished_campaigns', { method: 'POST', headers: { apikey: c.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) { if (!rows || !rows.length) return; $('doneList').innerHTML = rows.map(doneCard).join(''); $('doneSec').hidden = false; })
+      .catch(function () {});
+  }
+  loadDone();
   function empty(t, b) { return '<div class="empty"><img src="assets/tapp-mark.svg" alt=""><h3>' + t + '</h3><p>' + b + '</p></div>'; }
   function drawList() {
     var q = state.q.trim().toLowerCase();

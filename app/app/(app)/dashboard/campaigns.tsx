@@ -13,6 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Button } from '@/components/Button';
 import { Chips } from '@/components/Chips';
 import { EmptyState } from '@/components/EmptyState';
+import { FinishedCampaigns } from '@/features/campaigns/FinishedCampaigns';
 import { Field } from '@/components/Field';
 import { Notice } from '@/components/Notice';
 import { CardSkeleton } from '@/components/Skeleton';
@@ -122,7 +123,7 @@ export default function Campaigns() {
           <EmptyState title="Belum ada campaign untukmu" body="Sesuai platform yang kamu hubungkan."
             action={{ label: 'Kelola akun sosial', onPress: () => router.push('/profile/socials') }} />
         )}
-        ListFooterComponent={loadingMore ? <ActivityIndicator color={color.blue} style={{ marginVertical: space.xl }} /> : null}
+        ListFooterComponent={loadingMore ? <ActivityIndicator color={color.blue} style={{ marginVertical: space.xl }} /> : done || shown?.length === 0 ? <FinishedCampaigns /> : null}
       />
 
       <FilterSheet visible={sheet} initial={filters} onClose={() => setSheet(false)}
