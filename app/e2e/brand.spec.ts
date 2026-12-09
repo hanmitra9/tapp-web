@@ -79,30 +79,11 @@ test('brand account: daily report toggle and account manager links (Supabase moc
   await expect.poll(() => toggled).toMatchObject({ p_brand_id: 'b1', p_on: false });
 });
 
-test('brand sees its monthly subscription progress (Supabase mocked)', async ({ page }) => {
-  await brand(page);
-  await page.route('**/rest/v1/rpc/brand_subscriptions_summary', (r) => r.fulfill({ json: [{
-    id: 'sub1', brand_id: 'b1', campaign_id: CID, campaign_title: 'Kopi Susu Launch', plan_name: 'Growth', monthly_price: 2500000, price_per_1k: 1500,
-    status: 'active', next_bill_at: '2026-11-29',
-    progress: { delivered: 900000, target_total: 1666666, period_start: '2026-10-30', period_end: '2026-11-29', period_target: 1666666, period_delivered: 900000, bonus_pct: 20 },
-  }] }));
-  await page.goto('/brand');
-  await expect(page.getByText(/Langganan Growth · Kopi Susu Launch/)).toBeVisible();
-  await expect(page.getByText(/views dijamin/)).toBeVisible();
-  await expect(page.getByText(/^54% · periode .* termasuk bonus \+20% views/)).toBeVisible();
-  await expect(page.getByText(/Tagihan berikut 29 Nov/)).toBeVisible();
-});
-
-test('brand without a subscription sees the plans and picks one via WhatsApp (Supabase mocked)', async ({ page }) => {
+test('brand home shows no monthly subscription offer (Supabase mocked)', async ({ page }) => {
   await brand(page);
   await page.route('**/rest/v1/subscription_plans*', (r) => r.fulfill({ json: [
-    { id: 'p1', name: 'Starter', monthly_price: 500000, price_per_1k: 1500, bonus_pct: 20 },
-    { id: 'p2', name: 'Growth', monthly_price: 2500000, price_per_1k: 1500, bonus_pct: 20 }] }));
+    { id: 'p1', name: 'Starter', monthly_price: 500000, price_per_1k: 1500, bonus_pct: 20 }] }));
   await page.goto('/brand');
-  await expect(page.getByText('Langganan bulanan')).toBeVisible();
-  await expect(page.getByText('400 rb')).toBeVisible();
-  let wa = '';
-  await page.context().route('https://wa.me/**', (r) => { wa = r.request().url(); return r.fulfill({ body: 'ok' }); });
-  await page.getByRole('button', { name: 'Langganan Growth' }).click();
-  await expect.poll(() => decodeURIComponent(wa)).toContain('paket Growth (Rp2.500.000/bulan)');
+  await expect(page.getByText('Views terverifikasi')).toBeVisible();
+  await expect(page.getByText('Langganan bulanan')).toHaveCount(0);
 });

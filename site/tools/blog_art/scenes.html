@@ -1,278 +1,82 @@
 <!doctype html>
 <html><head><meta charset="utf-8">
-<!-- Blog cover scenes. Rendered to assets/blog/<id>.webp by tools/render_blog_art.py (1600x900). -->
+<!-- Blog cover scenes. Rendered to assets/blog/<id>.webp by tools/render_blog_art.py (1600x900).
+     Same language as the TAPP campaign cover: an outlined word behind, a glass tile with a white glyph in front. No numbers. -->
 <style>
 @font-face{font-family:'InterTight';src:url('../../assets/fonts/InterTight-Variable.woff2') format('woff2');font-weight:100 900}
-@font-face{font-family:'Geist';src:url('../../assets/fonts/Geist-Variable.woff2') format('woff2');font-weight:100 900}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:#000;font-family:'Geist',sans-serif;color:#fff}
-.stage{width:1600px;height:900px;position:relative;overflow:hidden;margin-bottom:20px;
-  background:radial-gradient(90% 80% at 50% 8%,#0f4a8c 0%,#08254a 30%,#04101f 62%,#020509 100%)}
-.stage::after{content:'';position:absolute;inset:0;pointer-events:none;
-  background:radial-gradient(60% 50% at 50% 50%,transparent 60%,rgba(0,0,0,.55) 100%)}
-.beam{position:absolute;top:-200px;width:260px;height:1400px;filter:blur(38px);opacity:.55;mix-blend-mode:screen;
-  background:linear-gradient(180deg,rgba(170,214,255,.95),rgba(47,134,232,.35) 45%,rgba(12,101,196,0) 80%)}
-.beam.l{left:260px;transform:rotate(28deg)}.beam.r{right:260px;transform:rotate(-28deg)}
-.beam.thin{width:90px;opacity:.7;filter:blur(18px)}
-.floor{position:absolute;left:-10%;right:-10%;bottom:-120px;height:420px;
-  background:radial-gradient(50% 60% at 50% 30%,rgba(47,134,232,.45),rgba(12,101,196,.12) 45%,transparent 70%)}
-.grid{position:absolute;left:-20%;right:-20%;bottom:-40px;height:380px;transform:perspective(600px) rotateX(64deg);transform-origin:bottom;opacity:.35;
-  background-image:linear-gradient(rgba(117,178,244,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(117,178,244,.35) 1px,transparent 1px);background-size:70px 70px;
-  -webkit-mask-image:linear-gradient(0deg,#000 10%,transparent 85%)}
-.dust{position:absolute;inset:0;background-image:radial-gradient(#9cc8ff 1.2px,transparent 1.6px),radial-gradient(#9cc8ff 1px,transparent 1.4px);
-  background-size:180px 160px,260px 230px;background-position:20px 30px,90px 120px;opacity:.28}
-.glass{position:absolute;border-radius:28px;border:1px solid rgba(255,255,255,.16);
-  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.035));backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);
-  box-shadow:0 50px 120px -30px rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.22)}
-.dark{background:linear-gradient(180deg,#141a24,#0a0d13);border:1px solid rgba(255,255,255,.1)}
-.pill{display:inline-flex;align-items:center;gap:12px;padding:14px 22px;border-radius:999px;font-weight:500;font-size:22px}
-.btn{background:linear-gradient(180deg,#5aa6f5,#0c65c4 50%,#0f4c8d);box-shadow:0 18px 40px -14px rgba(12,101,196,.95),inset 0 1px 0 rgba(255,255,255,.35);border-radius:16px;text-align:center;font-weight:600}
-.ok{width:34px;height:34px;border-radius:50%;background:#34d07a;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 0 22px rgba(52,208,122,.7)}
-.ok::after{content:'';width:12px;height:7px;border-left:3px solid #04210f;border-bottom:3px solid #04210f;transform:rotate(-45deg) translate(1px,-2px)}
-.muted{color:#8fa3bd}.h{font-family:'InterTight',sans-serif;font-weight:500;letter-spacing:-.01em}
-/* phone */
-.phone{position:absolute;width:420px;height:860px;border-radius:70px;padding:16px;
-  background:linear-gradient(145deg,#4a5566,#1a202b 30%,#0c1018 60%,#3a4352);box-shadow:0 80px 160px -40px rgba(0,0,0,1),0 0 0 2px rgba(255,255,255,.08),0 0 120px -10px rgba(47,134,232,.45)}
-.screen{width:100%;height:100%;border-radius:56px;overflow:hidden;position:relative;background:linear-gradient(180deg,#0c1626,#05080e)}
-.island{position:absolute;left:50%;top:18px;width:120px;height:34px;margin-left:-60px;border-radius:20px;background:#000;z-index:3}
-/* video tiles */
-.vt{position:relative;border-radius:18px;overflow:hidden}
-.vt .ph{position:absolute;inset:0}
-.vt .who{position:absolute;left:50%;bottom:-6%;width:62%;height:62%;margin-left:-31%;border-radius:50% 50% 12% 12%/60% 60% 10% 10%;background:rgba(0,0,0,.45);filter:blur(1px)}
-.vt .who::before{content:'';position:absolute;left:50%;top:-38%;width:46%;height:52%;margin-left:-23%;border-radius:50%;background:rgba(0,0,0,.5)}
-.vt .play{position:absolute;left:50%;top:44%;width:52px;height:52px;margin:-26px;border-radius:50%;background:rgba(255,255,255,.85)}
-.vt .play::after{content:'';position:absolute;left:21px;top:16px;border-left:16px solid #0b1b30;border-top:10px solid transparent;border-bottom:10px solid transparent}
-.vt .cap{position:absolute;left:12px;right:12px;bottom:12px;font-size:15px;font-weight:600;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+body{background:#000}
+.stage{width:1600px;height:900px;position:relative;overflow:hidden;margin-bottom:20px;background:#03050b}
+.glow{position:absolute;border-radius:50%;filter:blur(90px)}
+.beam{position:absolute;top:-300px;width:150px;height:1600px;filter:blur(22px);opacity:.55;mix-blend-mode:screen;
+  background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.28) 45%,rgba(255,255,255,0))}
+.word{position:absolute;top:50%;transform:translateY(-50%);font-family:'InterTight';font-weight:800;font-size:330px;letter-spacing:-8px;line-height:1;white-space:nowrap;
+  color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.13)}
+.word.fill{-webkit-text-stroke:0;background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,0) 85%);-webkit-background-clip:text;background-clip:text}
+.tile{position:absolute;top:50%;width:470px;height:470px;border-radius:120px;display:flex;align-items:center;justify-content:center;
+  border:1.5px solid rgba(255,255,255,.28);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);
+  box-shadow:0 70px 140px -30px rgba(0,0,0,.95),inset 0 2px 0 rgba(255,255,255,.28),inset 0 -40px 80px rgba(0,0,0,.25)}
+.tile::before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(145deg,rgba(255,255,255,.22),rgba(255,255,255,0) 45%)}
+.tile svg{width:230px;height:230px;position:relative;filter:drop-shadow(0 0 30px rgba(255,255,255,.55)) drop-shadow(0 0 80px var(--c))}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.5px);background-size:46px 46px;opacity:.08;
+  -webkit-mask-image:radial-gradient(60% 70% at 50% 50%,#000,transparent)}
+.ring{position:absolute;border-radius:50%;border:1.5px solid rgba(255,255,255,.08)}
+.vig{position:absolute;inset:0;background:radial-gradient(75% 75% at 50% 50%,transparent 55%,rgba(0,0,0,.7))}
 </style></head><body>
-
-<!-- 1 · Ambil Campaign wizard -->
-<div class="stage" id="wizard">
-  <div class="beam l"></div><div class="beam r"></div><div class="beam thin" style="left:760px;transform:rotate(4deg)"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div class="phone" style="left:590px;top:20px;transform:perspective(2000px) rotateY(-16deg) rotateX(6deg) rotateZ(-2deg) scale(.95)"><div class="screen"><div class="island"></div>
-    <div style="padding:80px 30px 0">
-      <div class="muted" style="font-size:16px">TAPP · TAPP Mega Campaign</div>
-      <div style="display:flex;align-items:center;margin:26px 0 24px">
-        <span style="width:44px;height:44px;border-radius:50%;background:#0c65c4;display:inline-flex;align-items:center;justify-content:center">✓</span><span style="flex:1;height:2px;background:#2f86e8"></span>
-        <span style="width:44px;height:44px;border-radius:50%;background:#0c65c4;display:inline-flex;align-items:center;justify-content:center">✓</span><span style="flex:1;border-top:2px dashed #2f86e8"></span>
-        <span style="width:44px;height:44px;border-radius:50%;border:2px solid #2f86e8;background:rgba(12,101,196,.25);display:inline-flex;align-items:center;justify-content:center;font-weight:600">3</span>
-      </div>
-      <div class="h" style="font-size:34px">Pilih Video</div>
-      <div class="muted" style="font-size:16px;margin:6px 0 20px">Dari @rani.clips</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
-        <div class="vt" style="height:250px;outline:3px solid #2f86e8"><div class="ph" style="background:radial-gradient(70% 60% at 30% 25%,#ffb47a,transparent 60%),linear-gradient(160deg,#c2553a,#3b1530)"></div><div class="who"></div><div class="play"></div><div class="cap">Cara dapat cuan dari clip</div>
-          <span style="position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:#0c65c4;border:2px solid #fff;text-align:center;line-height:30px;font-weight:600">1</span></div>
-        <div class="vt" style="height:250px;outline:3px solid #2f86e8"><div class="ph" style="background:radial-gradient(70% 60% at 70% 20%,#7fe3d0,transparent 60%),linear-gradient(160deg,#127a73,#0a2238)"></div><div class="who"></div><div class="play"></div><div class="cap">Podcast eps. 12 highlight</div>
-          <span style="position:absolute;top:10px;right:10px;width:34px;height:34px;border-radius:50%;background:#0c65c4;border:2px solid #fff;text-align:center;line-height:30px;font-weight:600">2</span></div>
-        <div class="vt" style="height:150px;opacity:.6"><div class="ph" style="background:linear-gradient(160deg,#4b3a8a,#14112b)"></div><div class="who"></div></div>
-        <div class="vt" style="height:150px;opacity:.6"><div class="ph" style="background:linear-gradient(160deg,#8a6a2a,#24180a)"></div><div class="who"></div></div>
-      </div>
-      <div class="btn" style="margin-top:22px;padding:20px;font-size:22px">Submit 2 Video</div>
-    </div></div></div>
-  <div class="glass" style="left:200px;top:250px;width:380px;padding:26px 28px;transform:perspective(1600px) rotateY(12deg)">
-    <div class="muted" style="font-size:18px">Akun</div>
-    <div style="display:flex;align-items:center;gap:14px;margin-top:12px"><span style="font-size:26px;font-weight:600">@rani.clips</span><span class="ok"></span></div>
-    <div style="color:#34d07a;font-size:17px;margin-top:6px">Terverifikasi</div></div>
-  <div class="glass" style="left:1080px;top:520px;width:330px;padding:24px 28px;transform:perspective(1600px) rotateY(-12deg)">
-    <div class="muted" style="font-size:18px">Cek otomatis</div>
-    <div class="h" style="font-size:40px;margin-top:6px">18.240 <span style="font-size:20px" class="muted">views</span></div>
-    <div style="color:#88bdf5;font-size:17px;margin-top:4px">Link terverifikasi</div></div>
-</div>
-
-<!-- 2 · Verifikasi kode bio -->
-<div class="stage" id="verify">
-  <div class="beam l"></div><div class="beam r"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div class="glass" style="left:330px;top:170px;width:780px;height:520px;padding:52px;transform:perspective(2200px) rotateY(-10deg) rotateX(6deg)">
-    <div style="display:flex;align-items:center;gap:28px">
-      <div style="width:130px;height:130px;border-radius:50%;padding:5px;background:conic-gradient(#5aa6f5,#0c65c4,#9cc8ff,#5aa6f5)"><div style="width:100%;height:100%;border-radius:50%;background:radial-gradient(60% 60% at 40% 35%,#f2b28c,#9a5634);border:5px solid #0b1424"></div></div>
-      <div><div class="h" style="font-size:44px">@rani.clips</div><div class="muted" style="font-size:22px;margin-top:6px">12,4 rb pengikut · 214 video</div></div></div>
-    <div class="muted" style="font-size:20px;margin-top:40px">Bio</div>
-    <div style="font-size:24px;line-height:36px;margin-top:8px;color:#d6dbe3">Clipper harian ✂️ podcast &amp; film<br>
-      <span style="display:inline-block;margin-top:14px;padding:12px 22px;border-radius:14px;background:rgba(12,101,196,.25);border:1.5px solid #2f86e8;font-family:Menlo,monospace;font-size:30px;letter-spacing:5px;box-shadow:0 0 40px -6px rgba(47,134,232,.9)">TAPP-482913</span></div>
-    <div class="btn" style="position:absolute;left:52px;right:52px;bottom:44px;padding:22px;font-size:24px">Cek bio sekarang</div>
-  </div>
-  <div style="position:absolute;left:1070px;top:120px;width:260px;height:300px;transform:perspective(1600px) rotateY(-18deg)">
-    <div style="position:absolute;inset:0;clip-path:path('M130 0 L255 46 V150 C255 230 200 278 130 300 C60 278 5 230 5 150 V46 Z');background:linear-gradient(160deg,#9cc8ff,#2f86e8 40%,#0c4d96);box-shadow:0 0 80px rgba(47,134,232,.8)"></div>
-    <div style="position:absolute;left:78px;top:118px;width:104px;height:56px;border-left:16px solid #fff;border-bottom:16px solid #fff;transform:rotate(-45deg);border-radius:4px"></div></div>
-  <div class="glass pill" style="left:180px;top:610px"><span style="font-size:26px">♪</span> TikTok · Terverifikasi <span class="ok"></span></div>
-</div>
-
-<!-- 3 · Qualified views -->
-<div class="stage" id="views">
-  <div class="beam l"></div><div class="beam r"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div class="glass" style="left:300px;top:150px;width:1000px;height:560px;padding:48px 54px;transform:perspective(2400px) rotateX(10deg)">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start">
-      <div><div class="muted" style="font-size:22px">Qualified views</div><div class="h" style="font-size:76px;margin-top:4px">1,4 jt</div></div>
-      <div style="text-align:right"><div class="muted" style="font-size:22px">Views mentah</div><div class="h" style="font-size:40px;margin-top:10px;color:#9aa8bb">1,61 jt</div></div></div>
-    <svg viewBox="0 0 900 260" style="width:100%;height:280px;margin-top:20px">
-      <defs><linearGradient id="va" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2f86e8" stop-opacity=".6"/><stop offset="1" stop-color="#2f86e8" stop-opacity="0"/></linearGradient>
-      <filter id="vg"><feGaussianBlur stdDeviation="6"/></filter></defs>
-      <path d="M0 230 C90 220 140 200 210 196 S330 150 400 140 S520 120 600 84 S760 50 900 18 L900 260 L0 260Z" fill="url(#va)"/>
-      <path d="M0 230 C90 220 140 200 210 196 S330 150 400 140 S520 120 600 84 S760 50 900 18" stroke="#9cc8ff" stroke-width="10" fill="none" filter="url(#vg)" opacity=".7"/>
-      <path d="M0 230 C90 220 140 200 210 196 S330 150 400 140 S520 120 600 84 S760 50 900 18" stroke="#cfe5ff" stroke-width="4" fill="none"/>
-      <path d="M0 236 C120 232 200 222 300 214 S480 196 560 170 S760 120 900 96" stroke="#5c6b80" stroke-width="3" fill="none" stroke-dasharray="8 8"/>
-      <circle cx="900" cy="18" r="10" fill="#fff"/></svg></div>
-  <div class="glass pill" style="left:1150px;top:110px"><span class="ok"></span> Bot tersaring</div>
-  <div class="glass pill" style="left:200px;top:650px">Dicek tiap 6 jam · 30 hari</div>
-</div>
-
-<!-- 4 · Level -->
-<div class="stage" id="level">
-  <div class="beam l"></div><div class="beam r"></div><div class="beam thin" style="left:770px;transform:rotate(0deg);opacity:.9"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div style="position:absolute;left:560px;top:110px;width:480px;height:540px">
-    <div style="position:absolute;inset:0;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:linear-gradient(150deg,#e3f0ff,#7fb3ee 20%,#1d5fa8 52%,#0a2a52 80%,#5aa6f5);filter:drop-shadow(0 0 60px rgba(47,134,232,.9))"></div>
-    <div style="position:absolute;inset:34px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);background:radial-gradient(70% 60% at 35% 25%,#3c8ee6,#0c4d96 55%,#06264a)"></div>
-    <img src="../../assets/tapp-mark-white.svg" style="position:absolute;left:140px;top:170px;width:200px;height:200px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.6))"></div>
-  <div style="position:absolute;left:520px;top:690px;width:560px;height:70px;border-radius:50%;background:radial-gradient(closest-side,rgba(156,200,255,.55),transparent)"></div>
-  <div style="position:absolute;left:0;right:0;top:770px;display:flex;justify-content:center;gap:34px">
-    <span class="glass pill" style="position:relative">New</span><span class="glass pill" style="position:relative;color:#34d07a">Rising</span><span class="glass pill" style="position:relative;color:#88bdf5;border-color:#2f86e8">Verified</span><span class="glass pill" style="position:relative;color:#c0a8ff">Proven</span><span class="glass pill" style="position:relative;color:#f0c45a">Elite</span></div>
-</div>
-
-<!-- 5 · Payout -->
-<div class="stage" id="payout">
-  <div class="beam l"></div><div class="beam r"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div class="phone" style="left:300px;top:20px;transform:perspective(2000px) rotateY(16deg) rotateX(6deg) rotateZ(2deg) scale(.95)"><div class="screen"><div class="island"></div>
-    <div style="padding:90px 30px 0">
-      <div class="muted" style="font-size:18px">Total payout diterima</div>
-      <div class="h" style="font-size:58px;margin-top:6px">Rp4.250.000</div>
-      <div style="margin-top:28px;height:190px;border-radius:26px;padding:24px;background:radial-gradient(80% 120% at 90% -10%,rgba(125,178,244,.6),transparent 55%),linear-gradient(135deg,#061a33,#0c4d96 60%,#2f86e8)">
-        <div style="font-size:17px;opacity:.8">TAPP Creators</div><div class="h" style="font-size:32px;margin-top:46px;white-space:nowrap">GoPay •••• 7890</div></div>
-      <div style="margin-top:22px;display:grid;gap:12px">
-        <div style="display:flex;justify-content:space-between;padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.05);font-size:19px"><span>Clip TikTok · 3 Okt</span><span style="color:#34d07a">+Rp300.000</span></div>
-        <div style="display:flex;justify-content:space-between;padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.05);font-size:19px"><span>Clip Reels · 1 Okt</span><span style="color:#34d07a">+Rp186.000</span></div>
-        <div style="display:flex;justify-content:space-between;padding:18px 20px;border-radius:18px;background:rgba(255,255,255,.05);font-size:19px"><span>Clip Shorts · 28 Sep</span><span style="color:#34d07a">+Rp92.000</span></div></div>
-    </div></div></div>
-  <div class="glass" style="left:840px;top:230px;width:480px;padding:30px 34px;display:flex;gap:22px;align-items:center;transform:perspective(1600px) rotateY(-10deg)">
-    <span class="ok" style="width:64px;height:64px;flex-shrink:0"></span>
-    <div><div class="h" style="font-size:34px">Rp300.000 ditransfer</div><div class="muted" style="font-size:20px;margin-top:6px">Clip-mu diterima · ke GoPay</div></div></div>
-  <div class="glass pill" style="left:900px;top:470px">BCA · BRI · BNI · Mandiri</div>
-  <div class="glass pill" style="left:960px;top:560px">GoPay · OVO · DANA</div>
-</div>
-
-<!-- 6 · Brand dashboard -->
-<div class="stage" id="brand">
-  <div class="beam l"></div><div class="beam r"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div class="glass" style="left:190px;top:110px;width:1220px;height:640px;padding:40px 46px;transform:perspective(2600px) rotateX(12deg)">
-    <div style="display:flex;justify-content:space-between;align-items:center"><div class="h" style="font-size:34px">Laporan Campaign</div><span class="pill" style="background:rgba(12,101,196,.25);border:1px solid #2f86e8;font-size:18px;padding:10px 18px">Live</span></div>
-    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-top:28px">
-      <div class="dark" style="border-radius:20px;padding:22px"><div class="muted" style="font-size:17px">Qualified views</div><div class="h" style="font-size:40px;color:#34d07a;margin-top:6px">25 jt</div></div>
-      <div class="dark" style="border-radius:20px;padding:22px"><div class="muted" style="font-size:17px">Views mentah</div><div class="h" style="font-size:40px;margin-top:6px">28,4 jt</div></div>
-      <div class="dark" style="border-radius:20px;padding:22px"><div class="muted" style="font-size:17px">Video #hashtag</div><div class="h" style="font-size:40px;margin-top:6px">1.240</div></div>
-      <div class="dark" style="border-radius:20px;padding:22px"><div class="muted" style="font-size:17px">Sisa budget</div><div class="h" style="font-size:40px;margin-top:6px;color:#88bdf5">62%</div></div></div>
-    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-top:24px">
-      <div class="vt" style="height:290px"><div class="ph" style="background:radial-gradient(70% 60% at 30% 25%,#ffb47a,transparent 60%),linear-gradient(160deg,#c2553a,#3b1530)"></div><div class="who"></div><div class="cap">▶ 412K</div></div>
-      <div class="vt" style="height:290px"><div class="ph" style="background:radial-gradient(70% 60% at 70% 20%,#7fe3d0,transparent 60%),linear-gradient(160deg,#127a73,#0a2238)"></div><div class="who"></div><div class="cap">▶ 286K</div></div>
-      <div class="vt" style="height:290px"><div class="ph" style="background:radial-gradient(70% 60% at 50% 20%,#b9a2ff,transparent 60%),linear-gradient(160deg,#4b3a8a,#14112b)"></div><div class="who"></div><div class="cap">▶ 198K</div></div>
-      <div class="vt" style="height:290px"><div class="ph" style="background:radial-gradient(70% 60% at 40% 20%,#ffd98a,transparent 60%),linear-gradient(160deg,#8a6a2a,#24180a)"></div><div class="who"></div><div class="cap">▶ 154K</div></div>
-      <div class="vt" style="height:290px"><div class="ph" style="background:radial-gradient(70% 60% at 60% 20%,#9cc8ff,transparent 60%),linear-gradient(160deg,#1d5fa8,#071a33)"></div><div class="who"></div><div class="cap">▶ 131K</div></div>
-      <div class="vt" style="height:290px"><div class="ph" style="background:radial-gradient(70% 60% at 30% 20%,#ff9fb8,transparent 60%),linear-gradient(160deg,#a33a5c,#2a0d1a)"></div><div class="who"></div><div class="cap">▶ 97K</div></div></div>
-  </div>
-</div>
-
-<!-- 7 · Materi video -->
-<div class="stage" id="assets">
-  <div class="beam l"></div><div class="beam r"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div style="position:absolute;left:330px;top:170px;width:940px;height:520px;transform:perspective(2200px) rotateX(10deg)">
-    <div class="vt" style="position:absolute;left:0;top:70px;width:300px;height:420px;transform:rotate(-10deg);box-shadow:0 40px 90px -20px #000"><div class="ph" style="background:radial-gradient(70% 60% at 30% 25%,#ffb47a,transparent 60%),linear-gradient(160deg,#c2553a,#3b1530)"></div><div class="who"></div><div class="play"></div></div>
-    <div class="vt" style="position:absolute;left:640px;top:70px;width:300px;height:420px;transform:rotate(10deg);box-shadow:0 40px 90px -20px #000"><div class="ph" style="background:radial-gradient(70% 60% at 70% 20%,#7fe3d0,transparent 60%),linear-gradient(160deg,#127a73,#0a2238)"></div><div class="who"></div><div class="play"></div></div>
-    <div class="vt" style="position:absolute;left:300px;top:0;width:340px;height:500px;box-shadow:0 50px 120px -20px #000,0 0 80px -10px rgba(47,134,232,.7);outline:2px solid rgba(156,200,255,.5)"><div class="ph" style="background:radial-gradient(70% 60% at 50% 20%,#9cc8ff,transparent 60%),linear-gradient(160deg,#1d5fa8,#071a33)"></div><div class="who"></div><div class="play"></div><div class="cap" style="font-size:20px">Konten sumber · 4K</div></div>
-  </div>
-  <div class="glass" style="left:70px;top:60px;width:380px;padding:28px 30px;z-index:2;transform:perspective(1600px) rotateY(12deg)">
-    <div class="h" style="font-size:28px">Brief</div>
-    <div style="font-size:19px;line-height:32px;margin-top:10px;color:#d6dbe3"><span style="color:#34d07a">✓</span> Sebut brand di 3 detik pertama<br><span style="color:#34d07a">✓</span> Pakai #TAPPMega<br><span style="color:#ff6b70">✕</span> Musik berhak cipta</div></div>
-  <div class="btn" style="position:absolute;left:1120px;top:620px;padding:22px 34px;font-size:24px">⬇ Unduh materi</div>
-</div>
-
-<!-- 8 · Mega Campaign -->
-<div class="stage" id="mega">
-  <div class="beam l"></div><div class="beam r"></div><div class="beam thin" style="left:520px;transform:rotate(14deg)"></div><div class="beam thin" style="right:520px;transform:rotate(-14deg)"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div style="position:absolute;left:640px;top:90px;width:320px;height:320px;border-radius:80px;background:linear-gradient(160deg,#9cc8ff,#2f86e8 30%,#0c4d96 70%,#06264a);box-shadow:0 0 140px rgba(47,134,232,.9),inset 0 2px 0 rgba(255,255,255,.6),inset 0 -20px 60px rgba(0,0,0,.4)">
-    <img src="../../assets/tapp-mark-white.svg" style="position:absolute;left:60px;top:60px;width:200px;height:200px;filter:drop-shadow(0 10px 30px rgba(0,0,0,.5))"></div>
-  <div class="h" style="position:absolute;left:0;right:0;top:470px;text-align:center;font-size:120px;font-weight:700;letter-spacing:4px;
-    background:linear-gradient(180deg,#ffffff,#cfe5ff 45%,#5aa6f5);-webkit-background-clip:text;color:transparent;filter:drop-shadow(0 10px 40px rgba(47,134,232,.6))">MEGA CAMPAIGN</div>
-  <div style="position:absolute;left:0;right:0;top:640px;display:flex;justify-content:center;gap:22px">
-    <span class="glass pill" style="position:relative">Rp3.000 / 1K views</span><span class="glass pill" style="position:relative">Min. 5.000 views</span><span class="glass pill" style="position:relative">Maks Rp300.000 / clip</span></div>
-</div>
-
-<!-- 9 · Biaya campaign brand -->
-<div class="stage" id="fee"><div class="beam l"></div><div class="beam r"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div class="glass" style="left:470px;top:130px;width:660px;padding:46px 52px;transform:perspective(2200px) rotateX(10deg)">
-    <div class="h" style="font-size:34px">Satu Harga All-in</div>
-    <div style="margin-top:30px;display:grid;gap:18px;font-size:24px">
-      <div style="display:flex;justify-content:space-between"><span class="muted">Qualified views</span><span>2.000.000</span></div>
-      <div style="display:flex;justify-content:space-between"><span class="muted">Harga per 1.000 views</span><span>Rp1.500</span></div>
-      <div style="display:flex;justify-content:space-between"><span class="muted">Fee tambahan</span><span style="color:#88bdf5">Rp0</span></div>
-      <div style="height:1px;background:rgba(255,255,255,.14)"></div>
-      <div style="display:flex;justify-content:space-between;align-items:baseline"><span>Total biaya</span><span class="h" style="font-size:52px">Rp3 jt</span></div></div>
-    <div class="btn" style="margin-top:30px;padding:20px;font-size:22px">Bayar hanya views terverifikasi</div></div>
-  <div style="position:absolute;left:1110px;top:110px;width:200px;height:200px;border-radius:50%;background:linear-gradient(160deg,#9cc8ff,#2f86e8 40%,#0c4d96);box-shadow:0 0 90px rgba(47,134,232,.85),inset 0 2px 0 rgba(255,255,255,.5);display:flex;align-items:center;justify-content:center" class="h"><span style="font-size:46px;font-weight:600">All-in</span></div>
-  <div class="glass pill" style="left:230px;top:600px"><span class="ok"></span> Bot disaring sebelum dibayar</div>
-</div>
-
-<!-- 10 · Tips clip lolos -->
-<div class="stage" id="tips"><div class="beam l"></div><div class="beam r"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div class="phone" style="left:300px;top:30px;transform:perspective(2000px) rotateY(16deg) rotateX(6deg) scale(.95)"><div class="screen"><div class="island"></div>
-    <div class="vt" style="height:860px;border-radius:0;position:absolute;inset:0"><div class="ph" style="background:radial-gradient(70% 60% at 30% 25%,#ffb47a,transparent 60%),linear-gradient(160deg,#c2553a,#0a1222)"></div><div class="who"></div><div class="play"></div><div class="cap">Hook di 3 detik pertama 🔥</div></div>
-    <div style="position:absolute;left:24px;right:24px;bottom:140px;padding:12px 16px;border-radius:12px;background:rgba(0,0,0,.55);font-size:22px;font-weight:600;text-align:center;z-index:3">"Ini cara aku dapat 100K views…"</div></div></div>
-  <div class="glass" style="left:860px;top:170px;width:470px;padding:34px 38px;transform:perspective(1600px) rotateY(-10deg)">
-    <div class="h" style="font-size:32px">Checklist Clip</div>
-    <div style="display:grid;gap:18px;margin-top:22px;font-size:22px">
-      <div style="display:flex;gap:14px;align-items:center"><span class="ok"></span>Ikuti brief</div>
-      <div style="display:flex;gap:14px;align-items:center"><span class="ok"></span>Hook 3 detik pertama</div>
-      <div style="display:flex;gap:14px;align-items:center"><span class="ok"></span>Subtitle</div>
-      <div style="display:flex;gap:14px;align-items:center"><span class="ok"></span>#HashtagCampaign</div>
-      <div style="display:flex;gap:14px;align-items:center"><span class="ok"></span>Akun terverifikasi</div></div></div>
-</div>
-
-<!-- 11 · Review status -->
-<div class="stage" id="review"><div class="beam l"></div><div class="beam r"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div style="position:absolute;left:420px;top:120px;width:760px;transform:perspective(2200px) rotateX(12deg);display:grid;gap:22px">
-    <div class="glass" style="position:relative;padding:28px 34px;display:flex;align-items:center;gap:24px"><div class="vt" style="height:120px;width:90px;flex-shrink:0"><div class="ph" style="background:radial-gradient(70% 60% at 30% 25%,#7fe3d0,transparent 60%),linear-gradient(160deg,#127a73,#0a1222)"></div><div class="who"></div><div class="play"></div><div class="cap"></div></div><div style="flex:1"><div style="font-size:24px;font-weight:600">Clip TikTok · 3 Okt</div><div class="muted" style="font-size:19px;margin-top:4px">Qualified 86K · Rp258.000</div></div><span class="pill" style="background:rgba(52,208,122,.18);color:#34d07a;font-size:20px;padding:10px 18px">Diterima</span></div>
-    <div class="glass" style="position:relative;padding:28px 34px;display:flex;align-items:center;gap:24px;border-color:rgba(255,176,32,.5)"><div class="vt" style="height:120px;width:90px;flex-shrink:0"><div class="ph" style="background:radial-gradient(70% 60% at 30% 25%,#ffd98a,transparent 60%),linear-gradient(160deg,#8a6a2a,#0a1222)"></div><div class="who"></div><div class="play"></div><div class="cap"></div></div><div style="flex:1"><div style="font-size:24px;font-weight:600">Clip Reels · 2 Okt</div><div style="font-size:19px;margin-top:4px;color:#ffcf7a">Catatan: tambahkan hashtag campaign</div></div><span class="pill" style="background:rgba(255,176,32,.16);color:#ffb020;font-size:20px;padding:10px 18px">Perlu revisi</span></div>
-    <div class="glass" style="position:relative;padding:28px 34px;display:flex;align-items:center;gap:24px"><div class="vt" style="height:120px;width:90px;flex-shrink:0"><div class="ph" style="background:radial-gradient(70% 60% at 30% 25%,#ff9fb8,transparent 60%),linear-gradient(160deg,#a33a5c,#0a1222)"></div><div class="who"></div><div class="play"></div><div class="cap"></div></div><div style="flex:1"><div style="font-size:24px;font-weight:600">Clip Shorts · 1 Okt</div><div class="muted" style="font-size:19px;margin-top:4px">Diposting sebelum bergabung</div></div><span class="pill" style="background:rgba(255,90,95,.16);color:#ff6b70;font-size:20px;padding:10px 18px">Ditolak</span></div></div>
-  <div class="btn" style="position:absolute;left:1180px;top:430px;padding:20px 30px;font-size:22px">Kirim ulang</div>
-</div>
-
-<!-- 12 · Per views vs endorse -->
-<div class="stage" id="compare"><div class="beam l"></div><div class="beam r"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div class="glass" style="left:250px;top:170px;width:480px;height:520px;padding:40px;transform:perspective(2000px) rotateY(12deg);opacity:.85">
-    <div class="muted" style="font-size:22px">Endorse</div><div class="h" style="font-size:44px;margin-top:6px">1 akun</div>
-    <div class="muted" style="font-size:20px;margin-top:8px">Bayar di depan, hasil belum pasti</div>
-    <div style="display:flex;align-items:flex-end;gap:14px;height:220px;margin-top:40px"><div style="flex:1;height:40%;border-radius:10px;background:#2a3446"></div><div style="flex:1;height:22%;border-radius:10px;background:#2a3446"></div><div style="flex:1;height:30%;border-radius:10px;background:#2a3446"></div><div style="flex:1;height:18%;border-radius:10px;background:#2a3446"></div><div style="flex:1;height:26%;border-radius:10px;background:#2a3446"></div></div></div>
-  <div class="glass" style="left:840px;top:120px;width:520px;height:600px;padding:44px;transform:perspective(2000px) rotateY(-12deg);border-color:rgba(156,200,255,.5);box-shadow:0 50px 120px -30px #000,0 0 90px -10px rgba(47,134,232,.7),inset 0 1px 0 rgba(255,255,255,.25)">
-    <div style="color:#88bdf5;font-size:22px">Clipping di TAPP</div><div class="h" style="font-size:52px;margin-top:6px">Banyak creator</div>
-    <div class="muted" style="font-size:20px;margin-top:8px">Bayar hanya views terverifikasi</div>
-    <div style="display:flex;align-items:flex-end;gap:12px;height:280px;margin-top:40px"><div style="flex:1;height:30%;border-radius:10px" class="btn"></div><div style="flex:1;height:42%;border-radius:10px" class="btn"></div><div style="flex:1;height:55%;border-radius:10px" class="btn"></div><div style="flex:1;height:64%;border-radius:10px" class="btn"></div><div style="flex:1;height:78%;border-radius:10px" class="btn"></div><div style="flex:1;height:92%;border-radius:10px" class="btn"></div></div></div>
-  <div class="h" style="position:absolute;left:760px;top:400px;font-size:40px;color:#88bdf5">vs</div>
-</div>
-
-<!-- 13 · Mulai di TAPP -->
-<div class="stage" id="start"><div class="beam l"></div><div class="beam r"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div style="position:absolute;left:200px;right:200px;top:260px;height:2px;background:linear-gradient(90deg,transparent,#2f86e8,transparent)"></div>
-  <div style="position:absolute;left:170px;right:170px;top:170px;display:flex;justify-content:space-between">
-    <div class="glass" style="position:relative;width:230px;height:300px;padding:28px;transform:translateY(0px)">
-      <div class="btn" style="width:64px;height:64px;border-radius:50%;line-height:64px;font-size:28px">1</div>
-      <div class="h" style="font-size:28px;margin-top:26px">Daftar</div><div class="muted" style="font-size:18px;margin-top:8px;line-height:26px">Email + kode verifikasi</div></div><div class="glass" style="position:relative;width:230px;height:300px;padding:28px;transform:translateY(40px)">
-      <div class="btn" style="width:64px;height:64px;border-radius:50%;line-height:64px;font-size:28px">2</div>
-      <div class="h" style="font-size:28px;margin-top:26px">Profil</div><div class="muted" style="font-size:18px;margin-top:8px;line-height:26px">Akun sosial & pembayaran</div></div><div class="glass" style="position:relative;width:230px;height:300px;padding:28px;transform:translateY(0px)">
-      <div class="btn" style="width:64px;height:64px;border-radius:50%;line-height:64px;font-size:28px">3</div>
-      <div class="h" style="font-size:28px;margin-top:26px">Disetujui</div><div class="muted" style="font-size:18px;margin-top:8px;line-height:26px">Ditinjau tim TAPP</div></div><div class="glass" style="position:relative;width:230px;height:300px;padding:28px;transform:translateY(40px)">
-      <div class="btn" style="width:64px;height:64px;border-radius:50%;line-height:64px;font-size:28px">4</div>
-      <div class="h" style="font-size:28px;margin-top:26px">Ambil</div><div class="muted" style="font-size:18px;margin-top:8px;line-height:26px">Pilih campaign</div></div><div class="glass" style="position:relative;width:230px;height:300px;padding:28px;transform:translateY(0px)">
-      <div class="btn" style="width:64px;height:64px;border-radius:50%;line-height:64px;font-size:28px">5</div>
-      <div class="h" style="font-size:28px;margin-top:26px">Submit</div><div class="muted" style="font-size:18px;margin-top:8px;line-height:26px">Pilih videomu</div></div>
-  </div>
-</div>
-
-<!-- 14 · Deteksi bot -->
-<div class="stage" id="shield"><div class="beam l"></div><div class="beam r"></div><div class="floor"></div><div class="grid"></div><div class="dust"></div>
-  <div style="position:absolute;left:640px;top:110px;width:320px;height:380px">
-    <div style="position:absolute;inset:0;clip-path:path('M160 0 L315 56 V185 C315 285 248 345 160 380 C72 345 5 285 5 185 V56 Z');background:linear-gradient(160deg,#e3f0ff,#7fb3ee 18%,#2f86e8 45%,#0c4d96 80%);filter:drop-shadow(0 0 70px rgba(47,134,232,.95))"></div>
-    <div style="position:absolute;inset:26px;clip-path:path('M134 0 L263 46 V155 C263 238 207 288 134 318 C61 288 5 238 5 155 V46 Z');background:radial-gradient(70% 60% at 35% 25%,#3c8ee6,#0c4d96 55%,#06264a)"></div>
-    <div style="position:absolute;left:96px;top:140px;width:130px;height:70px;border-left:22px solid #fff;border-bottom:22px solid #fff;transform:rotate(-45deg);border-radius:4px"></div></div>
-  <div class="glass pill" style="left:230px;top:200px">Lonjakan views tidak wajar <span style="color:#ff6b70">✕</span></div>
-  <div class="glass pill" style="left:200px;top:330px">Engagement terlalu rendah <span style="color:#ff6b70">✕</span></div>
-  <div class="glass pill" style="left:1050px;top:220px"><span class="ok"></span> Akun terverifikasi</div>
-  <div class="glass pill" style="left:1080px;top:350px"><span class="ok"></span> Dicek tiap 6 jam</div>
-  <div class="glass pill" style="left:620px;top:640px;font-size:24px"><span class="ok"></span> Direview tim TAPP sebelum dibayar</div>
-</div>
+<div id="root"></div>
+<script>
+// glyphs: white, 24x24 viewBox
+const S = 'fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"';
+const G = {
+  play: `<svg viewBox="0 0 24 24" ${S}><rect x="3" y="4" width="18" height="16" rx="4"/><path d="M10 9.2v5.6l4.6-2.8z" fill="#fff"/></svg>`,
+  at: `<svg viewBox="0 0 24 24" ${S}><circle cx="12" cy="12" r="3.6"/><path d="M15.6 12v1.4a2.5 2.5 0 0 0 5 0V12a8.6 8.6 0 1 0-3.4 6.9"/></svg>`,
+  eye: `<svg viewBox="0 0 24 24" ${S}><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2" fill="#fff"/></svg>`,
+  level: `<svg viewBox="0 0 24 24" ${S}><path d="M6 13l6-6 6 6"/><path d="M6 19l6-6 6 6"/></svg>`,
+  wallet: `<svg viewBox="0 0 24 24" ${S}><path d="M4 7.5h14a2.5 2.5 0 0 1 2.5 2.5v7.5A2.5 2.5 0 0 1 18 20H6a2.5 2.5 0 0 1-2.5-2.5V7"/><path d="M3.5 7A2.5 2.5 0 0 1 6 4.5h10.5V7.5"/><circle cx="16.3" cy="13.8" r="1.2" fill="#fff"/></svg>`,
+  chart: `<svg viewBox="0 0 24 24" ${S}><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
+  film: `<svg viewBox="0 0 24 24" ${S}><rect x="3" y="3.5" width="18" height="17" rx="3"/><path d="M8 3.5v17M16 3.5v17M3 9h5M3 15h5M16 9h5M16 15h5"/></svg>`,
+  bolt: `<svg viewBox="0 0 24 24" ${S}><path d="M13 2.5L4.5 13.5H12L11 21.5l8.5-11H12z" fill="#fff"/></svg>`,
+  tag: `<svg viewBox="0 0 24 24" ${S}><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.4 6.4a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8.2" cy="8.2" r="1.5" fill="#fff"/></svg>`,
+  bulb: `<svg viewBox="0 0 24 24" ${S}><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.6V16h6v-.1c0-.6.3-1.2.8-1.6A6.5 6.5 0 0 0 12 2.5z"/></svg>`,
+  check: `<svg viewBox="0 0 24 24" ${S}><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M8 12.3l2.8 2.8L16.2 9.5"/></svg>`,
+  scale: `<svg viewBox="0 0 24 24" ${S}><path d="M12 3.5v17M7 20.5h10M5 7.5h14"/><path d="M5 7.5l-3 6.5a3 3 0 0 0 6 0zM19 7.5l-3 6.5a3 3 0 0 0 6 0z"/></svg>`,
+  rocket: `<svg viewBox="0 0 24 24" ${S}><path d="M14.5 4.2c2.4-1.2 4.8-1.4 6-.7.7 1.2.5 3.6-.7 6l-7.3 7.3-4.3-4.3z"/><path d="M8.2 12.5L5 12.2 7.8 9.4h3.6M11.5 15.8l.3 3.2 2.8-2.8v-3.6"/><path d="M6.2 16.2c-1.6.6-2.4 2.7-2.6 4.2 1.5-.2 3.6-1 4.2-2.6"/><circle cx="15.6" cy="8.4" r="1.4" fill="#fff"/></svg>`,
+  shield: `<svg viewBox="0 0 24 24" ${S}><path d="M12 2.8l7.5 2.9v5.8c0 4.8-3.2 8.4-7.5 9.9-4.3-1.5-7.5-5.1-7.5-9.9V5.7z"/><path d="M8.6 12.2l2.4 2.4 4.4-4.6"/></svg>`,
+};
+// id, word, glyph, accent A, accent B, layout (r = tile right, l = tile left, c = centered), tilt
+const SCENES = [
+  ['wizard', 'CAMPAIGN', 'play', '#2f86e8', '#7a3cff', 'r', -7],
+  ['verify', 'VERIFY', 'at', '#18c2a4', '#1f6fff', 'l', 6],
+  ['views', 'VIEWS', 'eye', '#3aa0ff', '#00d4ff', 'c', -5],
+  ['level', 'LEVEL', 'level', '#f5a524', '#ff5a3c', 'r', 7],
+  ['payout', 'PAYOUT', 'wallet', '#22c55e', '#14b8a6', 'l', -6],
+  ['brand', 'REPORT', 'chart', '#6366f1', '#2f86e8', 'r', 5],
+  ['assets', 'ASSETS', 'film', '#ec4899', '#8b5cf6', 'l', 7],
+  ['mega', 'MEGA', 'bolt', '#2f86e8', '#a855f7', 'c', 6],
+  ['fee', 'PRICING', 'tag', '#06b6d4', '#3b82f6', 'r', -6],
+  ['tips', 'TIPS', 'bulb', '#facc15', '#f97316', 'l', -7],
+  ['review', 'REVIEW', 'check', '#10b981', '#2f86e8', 'r', 6],
+  ['compare', 'VERSUS', 'scale', '#a78bfa', '#f472b6', 'c', -6],
+  ['start', 'START', 'rocket', '#fb7185', '#7c3aed', 'l', 6],
+  ['shield', 'SECURE', 'shield', '#2f86e8', '#22d3ee', 'r', -5],
+];
+const hex = (h, a) => { const n = parseInt(h.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
+document.getElementById('root').innerHTML = SCENES.map(([id, word, g, a, b, lay, tilt]) => {
+  const tileX = lay === 'r' ? 930 : lay === 'l' ? 200 : 565;
+  const wordPos = lay === 'r' ? 'left:90px' : lay === 'l' ? 'right:70px' : 'left:50%;transform:translate(-50%,-50%)';
+  const cx = tileX + 235;
+  return `<div class="stage" id="${id}" style="--c:${hex(a, .9)}">
+    <div class="glow" style="left:${cx - 420}px;top:-60px;width:840px;height:840px;background:${hex(a, .38)}"></div>
+    <div class="glow" style="left:${lay === 'l' ? 1050 : 80}px;top:420px;width:620px;height:620px;background:${hex(b, .28)}"></div>
+    <div class="dots"></div>
+    <div class="ring" style="left:${cx - 520}px;top:-70px;width:1040px;height:1040px"></div>
+    <div class="ring" style="left:${cx - 380}px;top:70px;width:760px;height:760px;border-color:rgba(255,255,255,.06)"></div>
+    <div class="word fill" style="${wordPos}">${word}</div>
+    <div class="word" style="${wordPos}">${word}</div>
+    <div class="beam" style="left:${cx + 60}px;transform:rotate(22deg)"></div>
+    <div class="tile" style="left:${tileX}px;transform:translateY(-50%) rotate(${tilt}deg);background:linear-gradient(160deg,${hex(a, .55)},${hex(b, .32)} 60%,rgba(10,14,30,.55))">${G[g]}</div>
+    <div class="vig"></div>
+  </div>`;
+}).join('');
+</script>
 </body></html>
