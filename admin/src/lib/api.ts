@@ -592,3 +592,12 @@ export const setReviewPresets = (p: ReviewPresets) => rpc<ReviewPresets>('admin_
 export type FinanceRow = { at: string; kind: string; party: string; campaign: string | null; invoice: string | null; amount: number; fee: number; net: number;
   reference: string | null; note: string | null };
 export const financeExport = (month: string) => rpc<FinanceRow[]>('admin_finance_export', { p_month: month });
+
+// Discord (0080): new active campaigns are posted to a channel webhook.
+export type DiscordStatus = { connected: boolean; enabled: boolean; mention_all: boolean; webhook_hint: string | null; last_sent_at: string | null;
+  last_status: number | null; last_error: string | null; campaigns: { id: string; title: string; posted_at: string | null }[] };
+export const discordStatus = () => rpc<DiscordStatus>('admin_discord_status', {});
+export const setDiscord = (url: string | null, enabled: boolean | null, mentionAll: boolean | null) =>
+  rpc<DiscordStatus>('admin_set_discord', { p_url: url, p_enabled: enabled, p_mention_all: mentionAll });
+export const discordTest = () => rpc<number>('admin_discord_test', {});
+export const discordPostCampaign = (id: string) => rpc<number>('admin_discord_post_campaign', { p_campaign_id: id });
