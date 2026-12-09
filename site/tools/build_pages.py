@@ -600,8 +600,17 @@ NOTFOUND = head('Halaman tidak ditemukan | TAPP', 'Halaman ini tidak ada di TAPP
 (ROOT / 'robots.txt').write_text(f"User-agent: *\nAllow: /\nDisallow: /src/\nDisallow: /tools/\n\nSitemap: {SITE_URL}/sitemap.xml\n")
 from blog_posts import POSTS as _BP
 urls = ['', 'campaigns', 'privacy', 'terms', 'meeting', 'contact', 'blog'] + [f"blog-{b['slug']}" for b in _BP]
+# lastmod = last commit that touched the page (helps search engines re-crawl changed pages, e.g. the favicon)
+import subprocess, datetime
+def _lastmod(u):
+    f = ROOT / ('index.html' if u == '' else f'{u}.html')
+    try:
+        d = subprocess.run(['git', 'log', '-1', '--format=%cs', '--', str(f)], cwd=ROOT, capture_output=True, text=True, timeout=10).stdout.strip()
+    except Exception:
+        d = ''
+    return d or datetime.date.today().isoformat()
 (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-  + ''.join(f'  <url><loc>{SITE_URL}/{u}</loc><changefreq>{"daily" if u == "campaigns" else "weekly"}</changefreq></url>\n' for u in urls) + '</urlset>\n')
+  + ''.join(f'  <url><loc>{SITE_URL}/{u}</loc><lastmod>{_lastmod(u)}</lastmod><changefreq>{"daily" if u == "campaigns" else "weekly"}</changefreq></url>\n' for u in urls) + '</urlset>\n')
 print('pages built for', SITE_URL)
 
 # ───────────────────────────── Blog ─────────────────────────────
