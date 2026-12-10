@@ -1198,3 +1198,15 @@ set role anon;
 select count(*) >= 1 as finished_listed, bool_and(cardinality(platforms) >= 0) as has_platforms from public_finished_campaigns();
 reset role;
 select 'finished_ok' as result;
+
+-- ─── 0087: reminders + submit-failure log ───
+select public.send_first_clip_reminders();
+select public.send_verify_reminders();
+select public.send_verify_reminders();
+do $$ begin
+  if exists (select 1 from public.notifications where type = 'verify_reminder' group by user_id having count(*) > 1) then
+    raise exception 'verify reminder sent twice within a week';
+  end if;
+end $$;
+select private.admin_digest_data() ? 'submit_failures' as has_failures;
+select account_verified from public.admin_creator_funnel;

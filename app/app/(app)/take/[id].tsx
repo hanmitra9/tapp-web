@@ -26,7 +26,7 @@ import { platformLabel, type Platform } from '@/features/creator/options';
 import { checkSubmission, fetchMySubmissions, submitContent, type SubmissionCheck } from '@/features/submissions/api';
 import { CheckResult } from '@/features/submissions/CheckResult';
 import { detectPlatform, publishDays } from '@/features/submissions/postUrl';
-import { fetchMyVideos, isShortTikTok, previewVideo, type Video, type VideoList } from '@/features/submissions/videos';
+import { fetchMyVideos, isShortTikTok, logSubmitFailure, previewVideo, type Video, type VideoList } from '@/features/submissions/videos';
 
 const STEPS = ['Akun', 'Verifikasi', 'Video'];
 const GRACE_MS = 60 * 60 * 1000;   // publish_grace_minutes: a post may predate joining by an hour
@@ -235,7 +235,7 @@ function VideoStep({ c, account, submitted, onBack, onLater, onDone }: {
   useEffect(() => { writeDraft(dKey, picks); }, [dKey, picks]);
   const [link, setLink] = useState('');
   const [linkBusy, setLinkBusy] = useState(false);
-  const [linkErr, setLinkErr] = useState<string | null>(null);
+  const [linkErr, setLinkErrState] = useState<string | null>(null);
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -265,7 +265,9 @@ function VideoStep({ c, account, submitted, onBack, onLater, onDone }: {
 
   async function addLink() {
     let url = link.trim();
-    setLinkErr(null);
+    const raw = url;
+    setLinkErrState(null);
+    const setLinkErr = (m: string) => { logSubmitFailure(c.id, 'link', m, raw); setLinkErrState(m); };
     // Short share link from the TikTok app: open it to get the full video link first.
     if (isShortTikTok(url)) {
       setLinkBusy(true);
@@ -304,7 +306,7 @@ function VideoStep({ c, account, submitted, onBack, onLater, onDone }: {
       try {
         const saved = await submitContent(c.id, { platform: account.platform, postUrl: p.url, publishedAt, caption: p.caption ?? '', screenshotPath: null });
         ids.push(saved.id);
-      } catch (e) { errs.push(errorMessage(e)); }
+      } catch (e) { const m = errorMessage(e); errs.push(m); logSubmitFailure(c.id, 'submit', m, p.url); }
     }
     setBusy(false);
     const ok = ids.filter(Boolean) as string[];
@@ -372,7 +374,7 @@ function VideoStep({ c, account, submitted, onBack, onLater, onDone }: {
 
       <View style={styles.linkRow}>
         <View style={{ flex: 1 }}>
-          <TextField label={list?.supported ? 'Atau tempel link' : 'Link video'} value={link} onChangeText={(t) => { setLink(t); setLinkErr(null); }}
+          <TextField label={list?.supported ? 'Atau tempel link' : 'Link video'} value={link} onChangeText={(t) => { setLink(t); setLinkErrState(null); }}
             autoCapitalize="none" autoCorrect={false} keyboardType="url" placeholder={account.platform === 'tiktok' ? 'https://www.tiktok.com/@nama/video/…' : 'https://…'} error={linkErr} />
         </View>
         <View style={styles.linkBtn}><Button variant="secondary" label="Cek" onPress={addLink} loading={linkBusy} disabled={!link.trim()} /></View>
