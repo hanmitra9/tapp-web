@@ -13,13 +13,27 @@ export function captureReferral() {
   if (code && /^[A-Za-z0-9]{6,12}$/.test(code)) { try { store()?.setItem(KEY, code.toUpperCase()); } catch { /* storage off */ } }
 }
 
-// Runs once a creator account is loaded.
+// Code waiting to be claimed (sent along with sign-up, so it survives opening the email link in another browser).
+export function pendingReferral(): string | null {
+  try { return store()?.getItem(KEY) ?? null; } catch { return null; }
+}
+
+// Runs once a creator account is loaded: the code kept in this browser, else the one saved on the account at sign-up.
 export async function claimPendingReferral() {
-  let code: string | null = null;
-  try { code = store()?.getItem(KEY) ?? null; } catch { code = null; }
-  if (!code) return;
+  const local = pendingReferral();
+  let code = local;
+  let uid: string | null = null;
+  if (!code) {
+    const { data } = await supabase.auth.getUser();
+    uid = data.user?.id ?? null;
+    const meta = data.user?.user_metadata?.ref;
+    if (typeof meta !== 'string' || !/^[A-Za-z0-9]{6,12}$/.test(meta)) return;
+    try { if (uid && store()?.getItem(`${KEY}:done:${uid}`)) return; } catch { /* storage off */ }
+    code = meta.toUpperCase();
+  }
   const { error } = await supabase.rpc('claim_referral', { p_code: code });
-  if (!error) { try { store()?.removeItem(KEY); } catch { /* storage off */ } }
+  if (error) return;
+  try { if (local) store()?.removeItem(KEY); if (uid) store()?.setItem(`${KEY}:done:${uid}`, '1'); } catch { /* storage off */ }
 }
 
 export type Referral = {
