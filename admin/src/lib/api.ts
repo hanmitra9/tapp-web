@@ -417,11 +417,18 @@ export async function listAudit(f: { entity: string; action: string; before?: nu
 
 // ── Growth ──
 export type Funnel = { signed_up: number; onboarded: number; approved: number; joined_campaign: number; submitted: number;
-  approved_submission: number; earned: number; paid_out: number };
+  approved_submission: number; earned: number; paid_out: number; account_verified: number };
 export async function fetchFunnel(): Promise<Funnel> {
   const { data, error } = await supabase.from('admin_creator_funnel').select('*').single();
   if (error) throw error;
   return Object.fromEntries(Object.entries(data).map(([k, v]) => [k, Number(v)])) as Funnel;
+}
+export type SubmitFailure = { id: number; created_at: string; stage: 'link' | 'submit'; reason: string; url: string | null;
+  user_id: string | null; username: string | null; full_name: string | null; campaign_id: string | null; campaign: string | null };
+export async function fetchSubmitFailures(): Promise<SubmitFailure[]> {
+  const { data, error } = await supabase.from('admin_submit_failures').select('*').order('created_at', { ascending: false }).limit(50);
+  if (error) throw error;
+  return (data ?? []) as SubmitFailure[];
 }
 export type WeeklyRow = { week: string; event: string; events: number; users: number };
 export async function fetchWeekly(): Promise<WeeklyRow[]> {

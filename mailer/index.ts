@@ -225,6 +225,34 @@ function appEmail(type: string, d: Record<string, any>): { subject: string; bloc
       },
     };
   }
+  if (type === "first_clip_reminder") {
+    const hi = esc(String(d.name ?? "").trim().split(/\s+/)[0] || "kreator");
+    return {
+      subject: `Klip pertamamu ditunggu: ${d.campaign ?? "campaign"}`,
+      block: {
+        eyebrow: "Campaign",
+        title: "Klip pertamamu ditunggu",
+        intro: `Halo ${hi}, kamu sudah gabung ${esc(d.campaign ?? "campaign")} tapi belum mengirim klip. Posting videonya di akunmu, lalu pilih dari Ambil Campaign supaya views-mu mulai dihitung.`,
+        rows: [["Campaign", d.campaign ?? "-"], ["Langkah", "Posting video → Ambil Campaign → pilih video → Submit"]],
+        button: APP() && d.campaign_id ? { label: "Ambil Campaign", url: `${APP()}/take/${d.campaign_id}` } : undefined,
+        outro: "Butuh bantuan? Balas email ini.",
+      },
+    };
+  }
+  if (type === "verify_reminder") {
+    const hi = esc(String(d.name ?? "").trim().split(/\s+/)[0] || "kreator");
+    return {
+      subject: Number(d.step) > 1 ? "Akunmu belum terverifikasi" : "Satu langkah lagi: verifikasi akunmu",
+      block: {
+        eyebrow: "Verifikasi akun",
+        title: "Verifikasi akun sosialmu",
+        intro: `Halo ${hi}, akun TikTok, Instagram, atau YouTube-mu belum terverifikasi. Tanpa ini kamu belum bisa mengambil campaign.`,
+        rows: [["1", "Buka Profil → Akun sosial, salin kode TAPP"], ["2", "Tempel kode di bio akunmu"], ["3", "Kembali ke TAPP, tekan Cek"]],
+        button: APP() ? { label: "Verifikasi sekarang", url: `${APP()}/profile/socials` } : undefined,
+        outro: "Kode boleh dihapus dari bio setelah terverifikasi.",
+      },
+    };
+  }
   if (type === "admin_daily_digest") {
     const nf = (n: unknown) => Math.round(Number(n ?? 0)).toLocaleString("id-ID");
     const low = (Array.isArray(d.low_budget) ? d.low_budget : []) as Record<string, any>[];
@@ -234,6 +262,8 @@ function appEmail(type: string, d: Record<string, any>): { subject: string; bloc
       ["Ditandai", nf(d.flagged)],
       ["Penarikan menunggu", `${nf(d.payouts)} · ${idr(Number(d.payouts_total))}`],
       ["Kreator perlu dicek", nf(d.creators_to_review)],
+      ...(Number(d.submit_failures) > 0 ? ([["Gagal submit (24 jam)", `${nf(d.submit_failures)} percobaan · ${nf(d.submit_failure_users)} kreator`]] as [string, string][]) : []),
+      ...((Array.isArray(d.submit_failure_top) ? d.submit_failure_top : []) as Record<string, any>[]).map((f): [string, string] => ["Alasan gagal", `${f.reason ?? "-"} · ${nf(f.n)}x`]),
       ...low.slice(0, 5).map((c): [string, string] => [`Budget hampir habis`, `${c.title ?? "-"} · sisa ${nf(c.left_pct)}%`]),
     ];
     return {

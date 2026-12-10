@@ -1,12 +1,12 @@
 import { Link } from 'react-router-dom';
-import { countPayable, fetchCounts, fetchFunnel, fetchWeekly, type Funnel } from '../lib/api';
+import { countPayable, fetchCounts, fetchFunnel, fetchSubmitFailures, fetchWeekly, type Funnel } from '../lib/api';
 import { num } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
 
 const STEPS: { k: keyof Funnel; l: string }[] = [
-  { k: 'signed_up', l: 'Daftar' }, { k: 'onboarded', l: 'Selesai onboarding' }, { k: 'approved', l: 'Disetujui' },
+  { k: 'signed_up', l: 'Daftar' }, { k: 'onboarded', l: 'Selesai onboarding' }, { k: 'account_verified', l: 'Akun terverifikasi' }, { k: 'approved', l: 'Disetujui' },
   { k: 'joined_campaign', l: 'Gabung campaign' }, { k: 'submitted', l: 'Submit konten' }, { k: 'approved_submission', l: 'Submission disetujui' },
-  { k: 'paid_out', l: 'Sudah dibayar' },
+  { k: 'earned', l: 'Dapat saldo' }, { k: 'paid_out', l: 'Sudah dicairkan' },
 ];
 const KEY_EVENTS = ['signup_completed', 'onboarding_completed', 'campaign_joined', 'submission_submitted', 'submission_approved', 'payout_completed'];
 
@@ -15,6 +15,7 @@ export function Dashboard() {
   const funnel = useLoad(fetchFunnel, []);
   const weekly = useLoad(fetchWeekly, []);
   const payable = useLoad(countPayable, []);
+  const fails = useLoad(fetchSubmitFailures, []);
   const d = counts.data;
   const items = d ? [
     { v: d.pending_review, l: 'Submission menunggu review', to: '/submissions?q=review' },
@@ -57,6 +58,27 @@ export function Dashboard() {
             })}</tbody>
           </table>
         ) : null}
+      </div>
+
+      <div className="section panel">
+        <h2>Gagal submit</h2>
+        <p className="sub" style={{ margin: 0 }}>Percobaan tempel link atau submit klip yang ditolak, 30 hari terakhir (50 terbaru).</p>
+        {fails.error ? <div className="notice error">{fails.error}</div> : null}
+        {fails.data?.length ? (
+          <table>
+            <thead><tr><th>Waktu</th><th>Kreator</th><th>Campaign</th><th>Tahap</th><th>Alasan</th><th>Link</th></tr></thead>
+            <tbody>{fails.data.map((r) => (
+              <tr key={r.id}>
+                <td className="sub">{new Date(r.created_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</td>
+                <td>{r.username ? `@${r.username}` : r.full_name ?? '-'}</td>
+                <td>{r.campaign ?? '-'}</td>
+                <td>{r.stage === 'link' ? 'Tempel link' : 'Submit'}</td>
+                <td>{r.reason}</td>
+                <td>{r.url && /^https:\/\//i.test(r.url) ? <a href={r.url} target="_blank" rel="noreferrer">buka</a> : '-'}</td>
+              </tr>
+            ))}</tbody>
+          </table>
+        ) : fails.data ? <p className="sub">Belum ada percobaan gagal.</p> : null}
       </div>
 
       <div className="section panel">

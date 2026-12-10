@@ -46,6 +46,8 @@ const LOOK: Record<string, Look> = {
   submission_rejected: { icon: 'x', fg: color.danger, bg: color.dangerSoft },
   submission_needs_changes: { icon: 'edit-3', fg: color.warning, bg: color.warningSoft },
   campaign_deadline: { icon: 'clock', fg: color.warning, bg: color.warningSoft },
+  first_clip_reminder: { icon: 'film', fg: color.warning, bg: color.warningSoft },
+  verify_reminder: { icon: 'shield', fg: color.link, bg: color.accentSoft },
   referral: { icon: 'gift', fg: '#F5C451', bg: 'rgba(245,196,81,0.14)' },
   performance_milestone: { icon: 'trending-up', fg: color.link, bg: color.accentSoft },
 };

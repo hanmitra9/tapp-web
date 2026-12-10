@@ -23,3 +23,8 @@ export async function previewVideo(url: string): Promise<{ video: Video | null; 
   return { video: data.video ?? null, url: data.resolved === undefined ? url : data.resolved };
 }
 export const isShortTikTok = (url: string) => /^https?:\/\/(vm|vt)\.tiktok\.com\//i.test(url.trim());
+
+// Records why adding or submitting a clip failed, so admins can see where creators get stuck. Never throws.
+export function logSubmitFailure(campaignId: string, stage: 'link' | 'submit', reason: string, url?: string | null) {
+  void Promise.resolve(supabase.rpc('log_submit_failure', { p_campaign: campaignId, p_stage: stage, p_reason: reason, p_url: url ?? null })).catch(() => {});
+}
