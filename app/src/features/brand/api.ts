@@ -90,7 +90,7 @@ export function totals(cs: BrandCampaign[]): Totals {
 }
 
 export const BRAND_STATUS: Record<BrandCampaign['status'], { label: string; tone: 'neutral' | 'blue' | 'success' | 'warning' | 'danger' }> = {
-  pending_approval: { label: 'Menunggu persetujuan', tone: 'warning' }, active: { label: 'Aktif', tone: 'success' },
+  pending_approval: { label: 'Menunggu persetujuan', tone: 'warning' }, active: { label: 'Live', tone: 'success' },
   paused: { label: 'Dijeda', tone: 'warning' }, ending: { label: 'Segera berakhir', tone: 'warning' },
   completed: { label: 'Selesai', tone: 'blue' }, archived: { label: 'Diarsipkan', tone: 'neutral' }, cancelled: { label: 'Dibatalkan', tone: 'danger' },
 };
