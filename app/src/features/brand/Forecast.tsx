@@ -10,7 +10,7 @@ import { fetchForecast } from './api';
 export function ForecastCard({ campaignId }: { campaignId: string }) {
   const q = useQuery(() => fetchForecast(campaignId), [campaignId]);
   const f = q.data;
-  if (!f) return null;
+  if (!f || !f.enough_data) return null;   // nothing to predict yet: no empty card
   const gain = Math.max(0, f.projected_views - f.qualified_views);
   const until = f.budget_runout_at ? `budget habis ±${dateLabel(f.budget_runout_at)}` : f.ends_at ? `sampai ${dateLabel(f.ends_at)}` : `${f.horizon_days} hari ke depan`;
   return (

@@ -15,7 +15,7 @@ import { useQuery } from '@/lib/useQuery';
 import { CostCard, Freshness, HashtagReach, ViewsBreakdown } from '@/features/brand/ReportParts';
 import { ShareReport } from '@/features/brand/ShareReport';
 import { ForecastCard } from '@/features/brand/Forecast';
-import { BudgetHero, HashtagTile, Kpi, KpiGrid, Section, canExport, downloadCsv, printReport } from '@/features/brand/ui';
+import { BudgetHero, Kpi, KpiGrid, Section, canExport, downloadCsv, printReport } from '@/features/brand/ui';
 import { web } from '@/theme/web';
 import { color, radius, space, type, card } from '@/theme/tokens';
 import { BRAND_STATUS, CLIP_STATUS, fetchBrandCampaigns, fetchBrandDaily, fetchBrandSubmissions, fetchHashtagStats, fetchPlatformBreakdown,
@@ -52,7 +52,6 @@ export default function BrandCampaignReport() {
   const top = [...q.data.subs].filter((k) => CLIP_STATUS[k.status]?.group === 'ok').sort((a, b) => b.qualified_views - a.qualified_views);
   const funnel = [{ l: 'Kreator', v: c.creators_joined }, { l: 'Video masuk', v: c.submissions }, { l: 'Disetujui', v: c.approved }];
   const fmax = Math.max(1, ...funnel.map((f) => f.v));
-  const saving = c.effective_cpm != null && c.cpm ? Math.round((1 - c.effective_cpm / c.cpm) * 100) : null;
 
   function exportPdf() {
     const all = q.data!.subs;
@@ -105,19 +104,16 @@ export default function BrandCampaignReport() {
 
       {tab === 'detail' ? (
         <>
-          <BudgetHero budget={c.budget} spent={c.spent}
-            primary={{ label: 'Submission', icon: 'film', onPress: () => setTab('subs') }}
-            second={{ label: 'Analitik', icon: 'bar-chart-2', onPress: () => setTab('stats') }} />
+          <BudgetHero budget={c.budget} spent={c.spent} />
           <ForecastCard campaignId={c.id} />
           <ShareReport campaignId={c.id} title={c.title} />
           <KpiGrid>
             <Kpi icon="eye" label="Views terverifikasi" value={compact(c.qualified_views)} />
-            <Kpi icon="trending-down" label="Effective CPM" value={c.effective_cpm == null ? '—' : idr(c.effective_cpm)} tint={color.success}
-              note={saving != null && saving > 0 ? `Hemat ${saving}% dari CPM asli` : `CPM asli ${idr(c.cpm)}`} />
             <Kpi icon="film" label="Video masuk" value={num(c.submissions)} note={`${num(c.approved)} disetujui`} tint="#B794F6" />
             <Kpi icon="users" label="Kreator" value={num(c.creators_joined)} tint="#E8B65A" />
+            {tags.length ? <Kpi icon="hash" label={`Views #${tags.at(-1)!.hashtag}`} value={compact(tags.at(-1)!.view_count)}
+              note={`${compact(tags.at(-1)!.video_count)} video di TikTok`} tint="#FF4D8D" /> : null}
           </KpiGrid>
-          {tags.length ? <HashtagTile views={tags.at(-1)!.view_count} videos={tags.at(-1)!.video_count} tags={[tags.at(-1)!.hashtag]} /> : null}
           <Section title="Biaya">
             <CostCard spent={c.spent} fee={c.platform_fee} feePct={c.fee_pct} total={c.total_cost} effectiveCpm={c.effective_cpm} cpm={c.cpm} />
           </Section>

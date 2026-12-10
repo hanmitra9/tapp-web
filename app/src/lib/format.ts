@@ -1,7 +1,7 @@
 const nf = new Intl.NumberFormat('id-ID');
 const cf = new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 });
 
-export const idr = (n: number) => `Rp${nf.format(n)}`;
+export const idr = (n: number) => `Rp${nf.format(Math.round(n))}`;
 export const idrCompact = (n: number) => `Rp${cf.format(n)}`;          // Rp14,4 jt
 export const num = (n: number) => nf.format(n);
 export const compact = (n: number) => cf.format(n);
