@@ -1,7 +1,7 @@
 // my-videos — videos for the "Ambil Campaign" wizard, read from public pages (no platform login).
 //   POST { platform_id } with the creator's session JWT → { videos: Video[], supported } — latest posts of that linked account
 //     (Instagram: 12 latest via the web profile API · YouTube: the Shorts tab · TikTok: not listable without login → supported=false).
-//   POST { url } → { video } — preview of one pasted link (thumbnail, author, views, posted_at) so the creator sees what they submit.
+//   POST { url } → { video, resolved } — short TikTok links are expanded to the full URL first; preview of one pasted link (thumbnail, author, views, posted_at) so the creator sees what they submit.
 // Nothing is written. Thumbnails from Instagram / TikTok CDNs are inlined as data: URIs (their CDNs refuse hotlinking / expire).
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -106,6 +106,24 @@ async function ytOne(url: string): Promise<Video | null> {
 }
 
 // ---------- TikTok ----------
+// Short share links (vm./vt.tiktok.com, what the app's "Copy link" gives) redirect to the full video URL.
+const TT_SHORT = /^https:\/\/(vm|vt)\.tiktok\.com\/[A-Za-z0-9_-]+\/?$/i;
+const TT_FULL = /^https:\/\/(?:www\.|m\.)?tiktok\.com\/(@[^/?#]+)\/video\/(\d+)/i;
+async function ttResolve(url: string): Promise<string | null> {
+  let cur = url;
+  for (let i = 0; i < 5; i++) {
+    const r = await fetch(cur, { headers: HDR, redirect: 'manual', signal: AbortSignal.timeout(10_000) }).catch(() => null);
+    if (!r) return null;
+    const loc = r.headers.get('location');
+    await r.body?.cancel().catch(() => {});
+    if (!loc) break;
+    cur = new URL(loc, cur).toString();
+    const m = cur.match(TT_FULL);
+    if (m) return `https://www.tiktok.com/${m[1]}/video/${m[2]}`;
+    if (!/^https:\/\/([a-z0-9-]+\.)*tiktok\.com\//i.test(cur)) return null;   // never follow off TikTok
+  }
+  return null;
+}
 async function ttOne(url: string): Promise<Video | null> {
   const [o, p] = await Promise.all([get(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`), get(url)]);
   const oe = o ? await o.json().catch(() => null) : null;
@@ -145,6 +163,7 @@ Deno.serve(async (req) => {
     const h = String(body.handle ?? '').replace(/^@/, '');
     if (body.platform === 'instagram') return json(200, { videos: await Promise.all(((await igProfile(h)) ?? []).slice(0, 3).map((n) => igVideo(n, h))) });
     if (body.platform === 'youtube') return json(200, { videos: (await ytShorts(h)) ?? [] });
+    if (typeof body.url === 'string' && TT_SHORT.test(body.url)) return json(200, { resolved: await ttResolve(body.url) });
     if (typeof body.url === 'string') return json(200, { video: /tiktok\.com/.test(body.url) ? await ttOne(body.url) : await ytOne(body.url) });
     return json(400, { error: 'bad_request' });
   }
@@ -153,14 +172,19 @@ Deno.serve(async (req) => {
   if (!u?.user) return json(401, { error: 'unauthorized' });
 
   if (typeof body.url === 'string') {
-    const url = body.url.trim().slice(0, 500);
+    let url = body.url.trim().slice(0, 500);
     if (!/^https:\/\//i.test(url)) return json(400, { error: 'invalid_url' });
+    if (TT_SHORT.test(url)) {
+      const full = await ttResolve(url);
+      if (!full) return json(200, { video: null, resolved: null, error: 'short_unresolved' });
+      url = full;
+    }
     const host = url.match(/^https:\/\/([^/?#]+)/i)?.[1]?.toLowerCase().replace(/^(www\.|m\.)/, '') ?? '';
     const video = host === 'tiktok.com' ? await ttOne(url)
       : host === 'youtube.com' || host === 'youtu.be' ? await ytOne(url)
       : host === 'instagram.com' ? await igOne(url, sb, u.user.id)
       : null;
-    return json(200, { video });
+    return json(200, { video, resolved: url });
   }
 
   if (typeof body.platform_id !== 'string') return json(400, { error: 'platform_id_required' });

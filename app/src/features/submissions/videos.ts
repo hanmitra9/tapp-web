@@ -16,7 +16,10 @@ export async function fetchMyVideos(platformId: string): Promise<VideoList> {
 }
 
 // Preview of one pasted link: thumbnail, author, views and posting time when the platform shows them.
-export async function previewVideo(url: string): Promise<Video | null> {
-  const { data, error } = await supabase.functions.invoke<{ video: Video | null }>('my-videos', { body: { url } });
-  return error ? null : data?.video ?? null;
+// Short TikTok links (vt./vm.tiktok.com) come back expanded in `url`; `url` is null when one couldn't be opened.
+export async function previewVideo(url: string): Promise<{ video: Video | null; url: string | null }> {
+  const { data, error } = await supabase.functions.invoke<{ video: Video | null; resolved?: string | null }>('my-videos', { body: { url } });
+  if (error || !data) return { video: null, url: isShortTikTok(url) ? null : url };
+  return { video: data.video ?? null, url: data.resolved === undefined ? url : data.resolved };
 }
+export const isShortTikTok = (url: string) => /^https?:\/\/(vm|vt)\.tiktok\.com\//i.test(url.trim());
