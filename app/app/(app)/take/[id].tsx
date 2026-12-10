@@ -26,7 +26,7 @@ import { platformLabel, type Platform } from '@/features/creator/options';
 import { checkSubmission, fetchMySubmissions, submitContent, type SubmissionCheck } from '@/features/submissions/api';
 import { CheckResult } from '@/features/submissions/CheckResult';
 import { detectPlatform, publishDays } from '@/features/submissions/postUrl';
-import { fetchMyVideos, previewVideo, type Video, type VideoList } from '@/features/submissions/videos';
+import { fetchMyVideos, isShortTikTok, previewVideo, type Video, type VideoList } from '@/features/submissions/videos';
 
 const STEPS = ['Akun', 'Verifikasi', 'Video'];
 const GRACE_MS = 60 * 60 * 1000;   // publish_grace_minutes: a post may predate joining by an hour
@@ -258,22 +258,30 @@ function VideoStep({ c, account, submitted, onBack, onLater, onDone }: {
     setPicks([...picks, { ...v, day: null }]);
     // Shorts lists carry no date: read it from the video page.
     if (!v.posted_at) {
-      const full = await previewVideo(v.url);
+      const full = (await previewVideo(v.url)).video;
       if (full?.posted_at) setPicks((cur) => cur.map((p) => (postKey(p.url) === postKey(v.url) ? { ...p, posted_at: full.posted_at } : p)));
     }
   }
 
   async function addLink() {
-    const url = link.trim();
-    const det = detectPlatform(url);
+    let url = link.trim();
     setLinkErr(null);
+    // Short share link from the TikTok app: open it to get the full video link first.
+    if (isShortTikTok(url)) {
+      setLinkBusy(true);
+      const r = await previewVideo(url.replace(/^http:/i, 'https:'));
+      setLinkBusy(false);
+      if (!r.url) return setLinkErr('Link pendek tidak bisa dibuka. Coba lagi, atau buka videonya lalu salin link lengkapnya.');
+      url = r.url;
+    }
+    const det = detectPlatform(url);
     if (det.error) return setLinkErr(det.error);
     if (det.platform !== account.platform) return setLinkErr(`Tempel link ${platformLabel(account.platform)} dari @${account.handle}.`);
     if (submitted.has(postKey(url))) return setLinkErr('Video ini sudah pernah kamu submit.');
     if (picks.some((p) => postKey(p.url) === postKey(url))) return setLinkErr('Video ini sudah dipilih.');
     if (picks.length >= MAX_PICK) return setLinkErr(`Maksimal ${MAX_PICK} video sekali submit.`);
     setLinkBusy(true);
-    const v = await previewVideo(url);
+    const v = (await previewVideo(url)).video;
     setLinkBusy(false);
     const author = v?.author?.replace(/^@/, '').toLowerCase();
     if (author && author !== account.handle.replace(/^@/, '').toLowerCase()) return setLinkErr(`Video ini diposting oleh @${v!.author}, bukan @${account.handle}.`);
