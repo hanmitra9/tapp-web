@@ -45,8 +45,7 @@ export default function BrandHome() {
       <Announcements style={{ marginTop: space.md }} />
 
       <BudgetHero budget={d ? d.t.budget : null} spent={d?.t.spent ?? 0}
-        primary={{ label: 'Campaign', icon: 'layers', onPress: () => router.navigate('/brand/campaigns') }}
-        second={{ label: 'Chat AM', icon: 'message-circle', onPress: () => void Linking.openURL(BRAND_WA).catch(() => {}) }} />
+        primary={{ label: 'Chat account manager', icon: 'message-circle', onPress: () => void Linking.openURL(BRAND_WA).catch(() => {}) }} />
 
       <KpiGrid>
         <Kpi icon="eye" label="Views terverifikasi" value={d ? compact(d.t.qualified) : null} />

@@ -11,7 +11,7 @@ type Icon = ComponentProps<typeof Feather>['name'];
 
 type HeroAction = { label: string; icon: Icon; onPress: () => void };
 // Budget hero: what's left and what's spent; first action solid, second glass.
-export function BudgetHero({ budget, spent, primary, second }: { budget: number | null; spent: number; primary: HeroAction; second?: HeroAction }) {
+export function BudgetHero({ budget, spent, primary, second }: { budget: number | null; spent: number; primary?: HeroAction; second?: HeroAction }) {
   const used = budget ? Math.min(1, spent / budget) : 0;
   return (
     <LinearGradient colors={gradient.card} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={styles.hero} {...({ dataSet: { tapp: 'balance' } } as object)}>
@@ -27,16 +27,18 @@ export function BudgetHero({ budget, spent, primary, second }: { budget: number 
         <Text style={styles.heroCap}>Terpakai {idr(spent)}</Text>
         <Text style={styles.heroCap}>{Math.round(used * 100)}% dari {budget == null ? '—' : idr(budget)}</Text>
       </View>
-      <View style={styles.heroBtns}>
-        <Pressable onPress={primary.onPress} style={({ pressed }) => [styles.heroBtn, styles.heroBtnSolid, pressed && { opacity: 0.85 }]} accessibilityRole="button">
-          <Feather name={primary.icon} size={16} color="#0A2A4D" /><Text style={styles.heroBtnSolidText}>{primary.label}</Text>
-        </Pressable>
+      {primary || second ? <View style={styles.heroBtns}>
+        {primary ? (
+          <Pressable onPress={primary.onPress} style={({ pressed }) => [styles.heroBtn, styles.heroBtnSolid, pressed && { opacity: 0.85 }]} accessibilityRole="button">
+            <Feather name={primary.icon} size={16} color="#0A2A4D" /><Text style={styles.heroBtnSolidText}>{primary.label}</Text>
+          </Pressable>
+        ) : null}
         {second ? (
           <Pressable onPress={second.onPress} style={({ pressed }) => [styles.heroBtn, styles.heroBtnGlass, pressed && { opacity: 0.8 }]} accessibilityRole="button">
             <Feather name={second.icon} size={16} color="#FFFFFF" /><Text style={styles.heroBtnGlassText}>{second.label}</Text>
           </Pressable>
         ) : null}
-      </View>
+      </View> : null}
     </LinearGradient>
   );
 }
@@ -188,8 +190,7 @@ const styles = StyleSheet.create({
   kpiValue: { ...type.metric, fontSize: 22, lineHeight: 28, letterSpacing: -0.5, color: color.text },
   kpiLabel: { ...type.caption, color: color.textMuted },
   kpiNote: { ...type.caption, fontSize: 11, color: color.success },
-  tag: { marginTop: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, ...card, borderRadius: radius.lg,
-    borderWidth: 1, borderColor: 'rgba(255,77,141,0.22)' },
+  tag: { marginTop: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, ...card, borderRadius: radius.lg },
   tagIcon: { width: 42, height: 42, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,77,141,0.12)' },
   tagValue: { ...type.metric, fontSize: 24, lineHeight: 30, letterSpacing: -0.5, color: color.text },
   sub: { marginTop: space.sm, padding: space.lg, gap: 6, ...card, borderRadius: radius.lg, borderWidth: 1, borderColor: 'rgba(117,178,244,0.22)' },

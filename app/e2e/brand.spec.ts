@@ -35,7 +35,7 @@ test('brand summary shows budget, KPIs and hashtag reach (Supabase mocked)', asy
   await expect(page.getByText('Rp9.000.000').first()).toBeVisible();
   await expect(page.getByText('Views terverifikasi')).toBeVisible();
   await expect(page.getByText(/2,5\s?jt views/)).toBeVisible();
-  await expect(page.getByRole('button', { name: /Chat AM$/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /Chat account manager$/ })).toBeVisible();
   await expect(page.getByText('Kopi Susu Launch').first()).toBeVisible();
 });
 
