@@ -69,3 +69,17 @@ test('taken slot is reported and freed for another pick (Supabase mocked)', asyn
   await expect(page.getByText('Jam itu baru saja diambil')).toBeVisible();
   await expect(page.locator('#slots button[disabled]').first()).toBeVisible();
 });
+
+test('invite code from ?ref= is sent with sign-up, so another browser can still claim it (Supabase mocked)', async ({ page }) => {
+  let body: Record<string, any> | null = null;
+  await page.route('**/auth/v1/signup*', async (r) => {
+    body = r.request().postDataJSON();
+    await r.fulfill({ json: { id: 'u1', email: 'a@b.co', identities: [{ id: 'i1' }], user_metadata: body?.data ?? {} } });
+  });
+  await page.goto('/register?ref=abc12345');
+  await page.getByRole('textbox', { name: 'Nama lengkap' }).fill('Rina Putri');
+  await page.getByRole('textbox', { name: 'Email' }).fill('rina@example.com');
+  await page.getByRole('textbox', { name: 'Kata sandi' }).fill('rahasia123');
+  await page.getByRole('button', { name: 'Buat akun' }).click();
+  await expect.poll(() => body?.data).toMatchObject({ full_name: 'Rina Putri', ref: 'ABC12345' });
+});

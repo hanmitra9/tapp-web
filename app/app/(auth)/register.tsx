@@ -11,6 +11,7 @@ import { supabase } from '@/lib/supabase';
 import { normalizeEmail, validateEmail, validateName, validatePassword } from '@/lib/validation';
 import { color, space, type } from '@/theme/tokens';
 import { track } from '@/lib/analytics';
+import { pendingReferral } from '@/features/referral/api';
 
 // Marketing site (privacy / terms). Set EXPO_PUBLIC_SITE_URL, e.g. https://tapp.id
 const SITE_RAW = process.env.EXPO_PUBLIC_SITE_URL;
@@ -39,8 +40,9 @@ export default function Register() {
     if (!valid || busy) return;
     setBusy(true); setError(null);
     const addr = normalizeEmail(email);
+    const ref = isBrand ? null : pendingReferral();
     const { data, error: err } = await supabase.auth.signUp({
-      email: addr, password, options: { data: { full_name: name.trim() } },
+      email: addr, password, options: { data: { full_name: name.trim(), ...(ref ? { ref } : {}) } },
     });
     setBusy(false);
     if (err) return setError(errorMessage(err));
