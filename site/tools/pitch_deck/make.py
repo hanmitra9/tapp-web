@@ -3,7 +3,7 @@
 Same visual language as the IG feed banners and the site: near-black canvas, blue glow, Inter Tight display,
 glass/3D tiles. Never any money amounts.
 
-  python3 site/tools/pitch_deck/make.py <out_dir>
+  python3 site/tools/pitch_deck/make.py <out_dir> [--for "Nama Brand" --logo logo.png]
 Writes <out_dir>/slides/NN.png and <out_dir>/TAPP-Brand-Deck.pptx (needs python-pptx + playwright).
 """
 import asyncio, pathlib, sys
@@ -100,9 +100,15 @@ def BG(seed, *g):
     return glow(*g) + circuit(seed)
 STD_G = ((50, -12, 1800, 'rgba(14,90,210,.38)'), (50, 120, 1500, 'rgba(10,50,130,.28)'))
 
+import argparse as _ap
+_p = _ap.ArgumentParser(); _p.add_argument('out', nargs='?', default='deck_out'); _p.add_argument('--for', dest='name'); _p.add_argument('--logo')
+ARGS = _p.parse_args() if __name__ == '__main__' else _p.parse_args([])
+FOR = dict(name=ARGS.name, logo=str(pathlib.Path(ARGS.logo).resolve()) if ARGS.logo else None)  # tailor the deck to one prospect
 def frame(n, body, bg=None, top=True):
-    head = (f'<div class="top"><div class="brand">{MARK}TAPP<span class="sep"></span><small>Brand Deck 2026</small></div>'
-            f'<div class="pg"><b>{n:02d}</b> / 11</div></div>') if top else ''
+    n = len(S) + 1
+    sub = f'Disiapkan untuk {FOR["name"]}' if FOR['name'] else 'Brand Deck 2026'
+    head = (f'<div class="top"><div class="brand">{MARK}TAPP<span class="sep"></span><small>{sub}</small></div>'
+            f'<div class="pg"><b>{n:02d}</b> / @@TOTAL@@</div></div>') if top else ''
     return f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{bg or BG(n, *STD_G)}{head}{body}</body></html>'
 
 def headc(k, a, b, size=96, top=150, sub=None, w=1300):
@@ -131,6 +137,14 @@ PH = {'hal': U(P / 'halte-bg.jpg'), 'par': U(P / 'paradium-bg.jpg')}
 
 
 S = []
+def COVER_SIDE():
+    if not FOR['logo']:
+        return mini(230, 120, B['par'], 'Paradium Launch', 'Brand', -4) + mini(1390, 120, B['hal'], 'Halte Kopi Promo', 'Lifestyle', 4)
+    return (f'''<div style="position:absolute;left:1110px;top:195px;width:210px;height:210px;border-radius:60px;z-index:4;display:flex;align-items:center;justify-content:center;
+      background:linear-gradient(150deg,#fff,#eef2f8 60%,#d3dbe8);box-shadow:0 40px 60px -16px rgba(0,0,0,.9),0 0 120px -10px rgba(120,170,255,.6),inset 0 3px 0 #fff">
+      <img src="{U(FOR['logo'])}" style="max-width:66%;max-height:66%"></div>
+      <div class="c" style="position:absolute;left:1065px;top:425px;width:300px;font:600 22px IT;z-index:4">{FOR['name']}</div>
+      <div class="c" style="position:absolute;left:900px;top:258px;width:120px;font:300 64px IT;color:rgba(255,255,255,.55);z-index:4">×</div>''')
 # 1 · Cover ------------------------------------------------------------------------------------
 def mini(x, y, img, title, tag, rot=0):
     return f'''<div class="card" style="position:absolute;left:{x}px;top:{y}px;width:300px;overflow:hidden;transform:rotate({rot}deg);z-index:3">
@@ -143,11 +157,11 @@ S.append(frame(1, f'''
   <path d="M960 300 C 760 330 640 400 420 420" stroke="url(#l1)" opacity=".6"/><path d="M960 300 C 1160 330 1280 400 1500 420" stroke="url(#l2)" opacity=".6"/></g>
   <defs><linearGradient id="l1" x1="1" x2="0"><stop offset="0" stop-color="#54A0F1"/><stop offset="1" stop-color="#54A0F1" stop-opacity=".1"/></linearGradient>
   <linearGradient id="l2" x1="0" x2="1"><stop offset="0" stop-color="#54A0F1"/><stop offset="1" stop-color="#54A0F1" stop-opacity=".1"/></linearGradient></defs></svg>
-{mini(230, 120, B['par'], 'Paradium Launch', 'Brand', -4)}{mini(1390, 120, B['hal'], 'Halte Kopi Promo', 'Lifestyle', 4)}
-<div style="position:absolute;left:855px;top:195px;z-index:4">{btile(210, 60)}</div>
+{COVER_SIDE()}
+<div style="position:absolute;left:{855 if not FOR['logo'] else 600}px;top:195px;z-index:4">{btile(210, 60)}</div>
 <div class="z c" style="position:absolute;left:0;right:0;top:500px">
   <h1 style="font-size:136px">Clip Organik,<br><span>Bayar Yang Terbukti</span></h1>
-  <p class="lead" style="margin:34px auto 0;width:1040px;font-size:26px">Ratusan creator mengubah materimu jadi clip di TikTok, Instagram, dan YouTube. Bayar hanya untuk views yang lolos verifikasi.</p>
+  <p class="lead" style="margin:34px auto 0;width:1040px;font-size:26px">Creator terverifikasi mengubah materimu jadi clip di TikTok, Instagram, dan YouTube. Bayar hanya untuk views yang lolos verifikasi.</p>
 </div>''', BG(1, (50, 22, 1500, 'rgba(20,100,240,.45)'), (50, 120, 1600, 'rgba(10,50,130,.3)'))))
 
 # 2 · Problem ----------------------------------------------------------------------------------
@@ -163,21 +177,48 @@ S.append(frame(2, headc('Masalahnya', 'Perhatian Audiens', 'Makin Mahal', 104, 1
 <div class="z c" style="position:absolute;left:0;right:0;bottom:56px;font:500 24px G;color:#A4CCF8">Brand butuh distribusi yang terasa organik, dengan biaya yang mengikuti hasil.</div>'''))
 
 # 3 · Solution ---------------------------------------------------------------------------------
-plats = [(TT, 'TikTok', '#000', 360), (IG, 'Instagram', 'linear-gradient(135deg,#F58529,#DD2A7B 50%,#8134AF)', 560), (YT, 'YouTube', '#E62117', 760)]
-S.append(frame(3, headc('Solusinya', 'Satu Materi,', 'Ratusan Clip', 104, 150) + f'''
+plats = [(TT, 'TikTok', '#000', 440), (IG, 'Instagram', 'linear-gradient(135deg,#F58529,#DD2A7B 50%,#8134AF)', 610), (YT, 'YouTube', '#E62117', 780)]
+S.append(frame(3, headc('Solusinya', 'Satu Materi,', 'Jadi Banyak Clip', 96, 140) + f'''
 <svg class="bg" width="1920" height="1080" style="z-index:1"><g fill="none" stroke="#54A0F1" stroke-width="2.5" opacity=".7">
-  <path d="M640 600 L860 600"/>{''.join(f'<path d="M1060 600 C1180 600 1200 {y} 1300 {y}"/>' for *_, y in plats)}</g>
-  <g fill="#54A0F1">{''.join(f'<circle cx="1300" cy="{y}" r="6"/>' for *_, y in plats)}<circle cx="640" cy="600" r="6"/></g></svg>
-<div class="card" style="position:absolute;left:250px;top:480px;width:390px;height:240px;z-index:3;padding:36px">{HUD}
+  <path d="M640 610 L860 610"/>{''.join(f'<path d="M1060 600 C1180 610 1200 {y} 1300 {y}"/>' for *_, y in plats)}</g>
+  <g fill="#54A0F1">{''.join(f'<circle cx="1300" cy="{y}" r="6"/>' for *_, y in plats)}<circle cx="640" cy="610" r="6"/></g></svg>
+<div class="card" style="position:absolute;left:250px;top:490px;width:390px;height:240px;z-index:3;padding:36px">{HUD}
   <div style="font:500 16px G;color:rgba(255,255,255,.5)">Dari brand</div><div class="ct" style="font-size:34px;margin-top:8px">Materi Brand</div>
   <div style="display:flex;gap:10px;margin-top:22px"><span class="chip">Video</span><span class="chip">Podcast</span><span class="chip">Foto</span></div></div>
-<div style="position:absolute;left:860px;top:500px;z-index:4">{btile(200, 56)}</div>
-<div class="c" style="position:absolute;left:820px;top:730px;width:280px;font:500 19px G;color:rgba(255,255,255,.6);z-index:4">Creator TAPP mengolah</div>
+<div style="position:absolute;left:860px;top:510px;z-index:4">{btile(200, 56)}</div>
+<div class="c" style="position:absolute;left:820px;top:740px;width:280px;font:500 19px G;color:rgba(255,255,255,.6);z-index:4">Creator TAPP mengolah</div>
 {''.join(f"""<div class="card" style="position:absolute;left:1300px;top:{y-62}px;width:380px;height:124px;z-index:3;display:flex;align-items:center;gap:22px;padding:0 30px">
   <div style="width:68px;height:68px;border-radius:20px;background:{bg};border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;flex:none"><span style="width:34px;height:34px;color:#fff;display:block">{ico}</span></div>
   <div><div class="ct">{n}</div><div style="font:400 17px G;color:rgba(255,255,255,.5);margin-top:4px">Diposting dari akun creator</div></div></div>""" for ico, n, bg, y in plats)}
 <div class="z c" style="position:absolute;left:0;right:0;bottom:56px;display:flex;justify-content:center;gap:56px;font:500 22px G;color:rgba(255,255,255,.8)">
  {''.join(f'<span style="display:flex;align-items:center;gap:12px"><span style="width:22px;height:22px;display:block;color:#34D07A">{I["check"]}</span>{t}</span>' for t in ['Terasa seperti konten, bukan iklan', 'Tersebar lewat algoritma', 'Dibayar per 1.000 qualified views'])}
+</div>'''))
+
+# · Comparison ---------------------------------------------------------------------------------
+rows_c = [('Dasar bayar', 'Per tayang atau klik', 'Fee tetap per posting', 'Per 1.000 qualified views'),
+          ('Terasa organik', 'Ditandai sebagai iklan', 'Ya', 'Ya, dari akun creator'),
+          ('Kalau views-nya sedikit', 'Budget tetap terpakai', 'Fee tetap dibayar', 'Hanya bayar yang tercapai'),
+          ('Jumlah akun', 'Akun brand saja', 'Satu atau beberapa', 'Banyak creator sekaligus'),
+          ('Bot & views palsu', 'Diatur platform', 'Sulit dicek', 'Disaring sebelum dibayar'),
+          ('Laporan', 'Dashboard iklan', 'Screenshot dari creator', 'Dashboard & laporan harian')]
+def comp_row(i, a, b, c, d):
+    last = 'border-bottom:1px solid rgba(84,160,241,.5);border-radius:0 0 24px 24px;' if i == len(rows_c) - 1 else ''
+    bgc = .14 if i % 2 else .1
+    cell = 'padding:20px 30px;border-top:1px solid rgba(255,255,255,.08);font:400 21px G;color:rgba(255,255,255,.7)'
+    return (f'<div style="padding:20px 0;border-top:1px solid rgba(255,255,255,.08);font:500 21px G;color:rgba(255,255,255,.55)">{a}</div>'
+            f'<div style="{cell}">{b}</div><div style="{cell}">{c}</div>'
+            f'<div style="padding:20px 30px;border-top:1px solid rgba(84,160,241,.25);font:600 21px G;display:flex;gap:12px;align-items:center;'
+            f'background:rgba(30,110,240,{bgc});border-left:1px solid rgba(84,160,241,.5);border-right:1px solid rgba(84,160,241,.5);{last}">'
+            f'<span style="width:22px;height:22px;display:block;color:#34D07A;flex:none">{I["check"]}</span>{d}</div>')
+S.append(frame(0, headc('Perbandingan', 'Kenapa Bukan Iklan', 'Atau Endorse Biasa?', 92, 120) + f'''
+<div class="z" style="position:absolute;left:150px;right:150px;top:430px">
+  <div style="display:grid;grid-template-columns:1.05fr 1fr 1fr 1.15fr;align-items:stretch">
+    <div></div>
+    <div style="padding:0 30px 22px;font:600 24px IT;color:rgba(255,255,255,.6)">Iklan Berbayar</div>
+    <div style="padding:0 30px 22px;font:600 24px IT;color:rgba(255,255,255,.6)">Endorse Influencer</div>
+    <div style="padding:24px 30px 22px;font:600 26px IT;border-radius:24px 24px 0 0;background:linear-gradient(180deg,rgba(30,110,240,.28),rgba(30,110,240,.14));border:1px solid rgba(84,160,241,.5);border-bottom:0;display:flex;align-items:center;gap:12px;margin-top:-24px">{btile(36, 10, T(18))}TAPP</div>
+    {''.join(comp_row(i, *r) for i, r in enumerate(rows_c))}
+  </div>
 </div>'''))
 
 # 4 · How it works -----------------------------------------------------------------------------
@@ -246,6 +287,26 @@ S.append(frame(6, headc('Kontrol Budget', 'Budget Aman, Dari Hari', 'Pertama Sam
  {''.join(f"""<div class="card" style="padding:32px 30px;height:236px"><div class="ic" style="width:58px;height:58px;border-radius:17px">{I[k]}</div>
    <div class="ct" style="font-size:26px;margin-top:22px">{t}</div><p class="cb" style="font-size:17px;margin-top:8px">{b}</p></div>""" for k, t, b in pts)}
 </div>'''))
+
+# · Pricing model (no numbers) -----------------------------------------------------------------
+fees = [('M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6', 'Setor Budget', 'Kamu tentukan besar budget campaign dan setor di awal.'),
+        ('M3 3h18v18H3zM3 9h18M9 21V9', 'Biaya Layanan', 'Sebagian kecil setoran untuk layanan TAPP: creator, verifikasi, anti-bot, account manager.'),
+        ('M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z', 'Budget Views', 'Sisanya jadi budget views, terpakai hanya oleh qualified views.'),
+        ('M3 4v6h6M3.5 15a9 9 0 1 0 2.1-9.4L3 10', 'Sisa Kembali', 'Budget views yang tidak terpakai saat campaign selesai dikembalikan.')]
+def fee_card(i, d, t, b):
+    return (f'<div class="card" style="padding:32px 30px;height:300px"><div style="display:flex;justify-content:space-between;align-items:center">'
+            f'<div class="ic" style="width:60px;height:60px;border-radius:18px"><span style="width:28px;height:28px;display:block">{fi(f"<path d=\"{d}\"/>")}</span></div>'
+            f'<span style="font:600 18px G;color:rgba(255,255,255,.35)">0{i+1}</span></div>'
+            f'<div class="ct" style="font-size:28px;margin-top:26px">{t}</div><p class="cb" style="font-size:18px">{b}</p></div>')
+S.append(frame(0, headc('Model Biaya', 'Sederhana, Transparan,', 'Bayar Sesuai Hasil', 92, 120) + f'''
+<div class="card hi c" style="position:absolute;left:260px;right:260px;top:410px;height:150px;z-index:3;display:flex;align-items:center;justify-content:center;gap:30px">{HUD}
+  <span style="font:600 40px IT;letter-spacing:-.02em">Qualified views</span><span style="font:300 44px IT;color:#75B2F4">÷ 1.000 ×</span>
+  <span style="font:600 40px IT;letter-spacing:-.02em">Tarif campaign</span><span style="font:300 44px IT;color:#75B2F4">=</span>
+  <span class="gr" style="font:700 44px IT;letter-spacing:-.02em">Yang kamu bayar</span></div>
+<div class="z" style="position:absolute;left:150px;right:150px;top:610px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px">
+ {''.join(fee_card(i, *f) for i, f in enumerate(fees))}
+</div>
+<div class="z c" style="position:absolute;left:0;right:0;bottom:44px;font:500 21px G;color:#A4CCF8">Tarif per 1.000 views disepakati saat meeting, menyesuaikan platform, kategori, dan brief.</div>'''))
 
 # 7 · Dashboard --------------------------------------------------------------------------------
 vals = [42, 61, 76, 69, 88, 102, 94, 118, 126, 121, 140, 152]
@@ -346,6 +407,50 @@ S.append(frame(10, headc('Campaign Berjalan', 'Brand Yang Sudah', 'Jalan Bareng 
   <div style="font:600 40px/1.1 IT;letter-spacing:-.025em;margin-top:44px">Brand-mu<br><span class="gr">Berikutnya</span></div>
   <p class="cb" style="font-size:19px;margin-top:16px">Slot campaign dibuka bertahap supaya setiap brand mendapat creator terbaik.</p></div>'''))
 
+# · Pilot offer --------------------------------------------------------------------------------
+pil = [('Budget Kecil Dulu', 'Mulai dengan budget yang nyaman. Tetap hanya membayar views yang lolos.'),
+       ('Satu Materi, Satu Tujuan', 'Fokus ke satu produk atau promo supaya hasilnya mudah dibaca.'),
+       ('Ukur Biaya Per View', 'Bandingkan biaya per qualified view dengan channel yang sudah kamu pakai.'),
+       ('Lanjut Kalau Cocok', 'Hasil bagus? Naikkan budget. Tidak cocok? Sisa budget kembali.')]
+def pil_card(i, t, b):
+    hi = ' hi' if i == 3 else ''
+    return (f'<div class="card{hi}" style="padding:30px 34px;display:flex;gap:26px;align-items:center">'
+            f'<span style="font:700 54px/1 IT;letter-spacing:-.04em;color:transparent;-webkit-text-stroke:1.5px rgba(84,160,241,.7);width:80px;flex:none">0{i+1}</span>'
+            f'<div><div class="ct" style="font-size:29px">{t}</div><p class="cb" style="font-size:19px;margin-top:6px">{b}</p></div></div>')
+S.append(frame(0, f'''
+<div class="z" style="position:absolute;left:120px;top:200px;width:820px">
+  <div class="k">Mulai Tanpa Risiko Besar</div>
+  <h1 style="font-size:100px;margin-top:18px">Coba Dulu Lewat<br><span>Campaign Pilot</span></h1>
+  <p class="lead" style="margin-top:30px;width:740px">Belum yakin? Jalankan satu campaign kecil, lihat angkanya sendiri di dashboard, baru putuskan langkah berikutnya.</p>
+  <div style="margin-top:44px"><span class="pill">Ajukan Campaign Pilot &rarr;</span></div>
+</div>
+<div class="z" style="position:absolute;left:1040px;right:120px;top:190px;display:flex;flex-direction:column;gap:22px">
+ {''.join(pil_card(i, *x) for i, x in enumerate(pil))}
+</div>''', BG(13, (75, 50, 1400, 'rgba(20,100,240,.38)'), (0, 120, 1200, 'rgba(10,50,130,.3)'))))
+
+# · Next steps ---------------------------------------------------------------------------------
+tl = [('Hari 1', 'Meeting', 'Tujuan, audiens, platform, dan tarif.'),
+      ('Hari 2–3', 'Brief & Budget', 'Materi, aturan konten, dan budget disepakati.'),
+      ('Hari 3–5', 'Campaign Live', 'Creator mulai mengambil campaign dan posting.'),
+      ('Setiap Hari', 'Laporan', 'Dashboard realtime dan email harian.'),
+      ('Akhir', 'Evaluasi', 'Laporan akhir, sisa budget dikembalikan.')]
+trust = ['Brief & tarif disepakati sebelum live', 'Budget dikunci, tidak bisa terlewati', 'Satu account manager khusus', 'Views disaring sebelum dibayar']
+def tl_step(i, d, t, b):
+    num = f'<span style="font:700 34px IT;color:#fff">{i+1}</span>'
+    node = btile(90, 26, num) if i < 3 else (f'<div style="width:90px;height:90px;border-radius:26px;background:#0E1017;border:1px solid rgba(84,160,241,.45);'
+                                             f'display:flex;align-items:center;justify-content:center;font:700 34px IT;color:#75B2F4">{i+1}</div>')
+    return (f'<div><div style="width:90px;height:90px">{node}</div><div style="font:600 18px G;color:#75B2F4;margin-top:28px">{d}</div>'
+            f'<div class="ct" style="font-size:30px;margin-top:8px">{t}</div><p class="cb" style="font-size:19px">{b}</p></div>')
+S.append(frame(0, headc('Langkah Berikutnya', 'Dari Meeting Sampai Live', 'Dalam Hitungan Hari', 92, 120) + f'''
+<div class="z" style="position:absolute;left:150px;right:150px;top:440px">
+  <div style="position:absolute;left:60px;right:60px;top:44px;height:3px;background:linear-gradient(90deg,#54A0F1,rgba(84,160,241,.15))"></div>
+  <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:22px;position:relative">{''.join(tl_step(i, *x) for i, x in enumerate(tl))}</div>
+</div>
+<div class="z" style="position:absolute;left:150px;right:150px;bottom:78px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap">
+ {''.join(f'<span class="chip" style="font-size:19px;padding:14px 22px;gap:10px;color:rgba(255,255,255,.85)"><span style="width:20px;height:20px;display:block;color:#34D07A">{I["check"]}</span>{t}</span>' for t in trust)}
+</div>
+<div style="position:absolute;right:96px;bottom:30px;font:italic 400 15px G;color:rgba(255,255,255,.3);z-index:4">Perkiraan waktu, tergantung kesiapan materi</div>'''))
+
 # 11 · CTA -------------------------------------------------------------------------------------
 S.append(frame(11, f'''
 <div style="position:absolute;left:870px;top:110px;z-index:4">{btile(180, 52)}</div>
@@ -361,22 +466,23 @@ S.append(frame(11, f'''
    for ic, bg, l, t in [(I['chat'], '#25D366', 'WhatsApp', '+62 823-2916-0953'), (I['globe'], 'linear-gradient(160deg,#3F8EF5,#0B48A8)', 'Website', 'tappcreators.com'), (IG, 'linear-gradient(135deg,#F58529,#DD2A7B 50%,#8134AF)', 'Instagram', '@tappcreators')])}
 </div>''', BG(11, (50, 30, 1600, 'rgba(20,100,240,.45)'), (50, 125, 1700, 'rgba(10,60,160,.45)')), top=False))
 
-NOTES = [
- 'Buka dengan satu kalimat: TAPP menyebarkan materi brand lewat ratusan creator, dan brand hanya membayar views yang lolos verifikasi.',
- 'Tiga masalah yang paling sering kita dengar dari brand. Tekankan poin terakhir: bayar sebelum ada hasil.',
- 'Konten dipublikasikan dari akun creator, jadi tersebar lewat algoritma.',
- 'Empat langkah. Brand hanya terlibat di meeting dan brief; sisanya TAPP yang jalankan.',
- 'Pembeda utama TAPP. Views yang tidak lolos tidak memotong budget.',
- 'Jawab kekhawatiran soal budget sebelum ditanya: terkunci, tersebar, tarif all-in, sisa kembali.',
- 'Angka di dashboard ini ilustrasi. Brand mendapat akses dashboard sendiri sejak campaign live.',
- 'Brand tidak perlu minta update; semuanya otomatis. Isi email di layar adalah ilustrasi.',
- 'Pilih satu-dua contoh yang paling dekat dengan brand yang diajak bicara.',
- 'Sebut campaign yang sedang atau sudah berjalan. Jangan sebut angka budget brand lain.',
- 'Tutup dengan ajakan menjadwalkan meeting. Link meeting dan WhatsApp bisa diklik.',
+DECK = [  # (title for alt text, speaker note), same order as S
+ ('Clip organik, bayar yang terbukti', 'Buka dengan satu kalimat: TAPP menyebarkan materi brand lewat creator terverifikasi, dan brand hanya membayar views yang lolos verifikasi.'),
+ ('Perhatian audiens makin mahal', 'Tiga masalah yang paling sering kita dengar dari brand. Tanyakan mana yang paling mereka rasakan.'),
+ ('Satu materi, jadi banyak clip', 'Konten dipublikasikan dari akun creator, jadi tersebar lewat algoritma, bukan slot iklan.'),
+ ('Kenapa bukan iklan atau endorse biasa', 'Jangan menjelekkan channel lain. Posisikan TAPP sebagai pelengkap: distribusi organik yang dibayar sesuai hasil.'),
+ ('Dari meeting pertama sampai laporan pertama', 'Empat langkah. Brand hanya terlibat di meeting dan brief; sisanya TAPP yang jalankan.'),
+ ('Bayar hanya views yang lolos verifikasi', 'Pembeda utama TAPP. Views yang tidak lolos tidak memotong budget. Views mentah tetap terlihat sebagai pembanding.'),
+ ('Budget aman dari awal sampai selesai', 'Jawab kekhawatiran soal budget sebelum ditanya: terkunci, tersebar, tarif all-in, sisa kembali.'),
+ ('Model biaya: bayar sesuai hasil', 'Jelaskan strukturnya; angka dibahas sesuai brief. Siapkan tarif per platform kalau ditanya langsung.'),
+ ('Pantau setiap view, setiap creator', 'Angka di dashboard ini ilustrasi. Brand mendapat akses dashboard sendiri sejak campaign live.'),
+ ('Tidak perlu menagih update', 'Brand tidak perlu minta update; semuanya otomatis. Isi email di layar adalah ilustrasi.'),
+ ('Campaign yang butuh banyak mata, cepat', 'Pilih satu-dua contoh yang paling dekat dengan brand yang diajak bicara.'),
+ ('Brand yang sudah jalan bareng TAPP', 'Sebut campaign yang sedang atau sudah berjalan. Jangan sebut angka budget brand lain.'),
+ ('Coba dulu lewat campaign pilot', 'Turunkan hambatan: tawarkan pilot kecil. Sepakati di meeting metrik keberhasilannya, misalnya biaya per qualified view.'),
+ ('Dari meeting sampai live dalam hitungan hari', 'Waktu di slide ini perkiraan. Sesuaikan dengan kesiapan materi brand.'),
+ ('Mulai campaign pertamamu', 'Tutup dengan ajakan menjadwalkan meeting atau pilot. Link meeting dan WhatsApp bisa diklik.'),
 ]
-TITLES = ['Clip organik. Bayar yang terbukti.', 'Perhatian audiens makin mahal', 'Satu materi, ratusan clip', 'Dari meeting pertama sampai laporan pertama',
-          'Bayar hanya views yang lolos verifikasi', 'Budget aman, dari hari pertama sampai selesai', 'Pantau setiap view, setiap creator',
-          'Tidak perlu menagih update', 'Campaign yang butuh banyak mata, cepat', 'Brand yang sudah jalan bareng TAPP', 'Mulai campaign pertamamu']
 
 async def render(out):
     from playwright.async_api import async_playwright
@@ -386,7 +492,7 @@ async def render(out):
         b = await p.chromium.launch(executable_path=exe if pathlib.Path(exe).exists() else None)
         pg = await b.new_page(viewport={'width': 1920, 'height': 1080}, device_scale_factor=2)
         for i, html in enumerate(S, 1):
-            f = out / 'slides' / f'{i:02d}.html'; f.write_text(html)
+            f = out / 'slides' / f'{i:02d}.html'; f.write_text(html.replace('@@TOTAL@@', str(len(S))))
             await pg.goto(f.as_uri()); await pg.wait_for_timeout(400)
             await pg.screenshot(path=str(out / 'slides' / f'{i:02d}.png'))
         await b.close()
@@ -397,15 +503,15 @@ def pack(out):
     from PIL import Image
     prs = Presentation(); prs.slide_width, prs.slide_height = Emu(12192000), Emu(6858000)
     blank = prs.slide_layouts[6]
-    links = {11: [((0.40, 0.70, 0.20, 0.085), 'https://tappcreators.com/meeting.html')]}
+    links = {len(S): [((0.40, 0.70, 0.20, 0.085), 'https://tappcreators.com/meeting.html')]}
     for i in range(1, len(S) + 1):
         png = out / 'slides' / f'{i:02d}.png'; jpg = out / 'slides' / f'{i:02d}.jpg'
         Image.open(png).convert('RGB').save(jpg, quality=92)
         s = prs.slides.add_slide(blank)
         pic = s.shapes.add_picture(str(jpg), 0, 0, prs.slide_width, prs.slide_height)
-        pic.name = TITLES[i - 1]
-        pic._element.nvPicPr.cNvPr.set('descr', TITLES[i - 1])
-        s.notes_slide.notes_text_frame.text = NOTES[i - 1]
+        pic.name = DECK[i - 1][0]
+        pic._element.nvPicPr.cNvPr.set('descr', DECK[i - 1][0])
+        s.notes_slide.notes_text_frame.text = DECK[i - 1][1]
         for (x, y, w, h), url in links.get(i, []):
             r = s.shapes.add_shape(1, int(prs.slide_width * x), int(prs.slide_height * y), int(prs.slide_width * w), int(prs.slide_height * h))
             r.fill.background(); r.line.fill.background(); r.click_action.hyperlink.address = url; r.name = 'Link'
@@ -413,5 +519,6 @@ def pack(out):
     prs.save(out / 'TAPP-Brand-Deck.pptx')
 
 if __name__ == '__main__':
-    out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'deck_out').resolve()
+    assert len(S) == len(DECK), (len(S), len(DECK))
+    out = pathlib.Path(ARGS.out).resolve()
     asyncio.run(render(out)); pack(out); print('wrote', out / 'TAPP-Brand-Deck.pptx')
