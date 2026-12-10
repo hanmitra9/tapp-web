@@ -12,7 +12,7 @@ import { StatusBadge } from '@/components/StatusBadge';
 import { compact, dateLabel, idr, num } from '@/lib/format';
 import { useAutoRefresh } from '@/lib/useAutoRefresh';
 import { useQuery } from '@/lib/useQuery';
-import { CostCard, Freshness, HashtagReach, ViewsBreakdown } from '@/features/brand/ReportParts';
+import { CostCard, HashtagReach, ViewsBreakdown } from '@/features/brand/ReportParts';
 import { ShareReport } from '@/features/brand/ShareReport';
 import { ForecastCard } from '@/features/brand/Forecast';
 import { BudgetHero, Kpi, KpiGrid, Section, canExport, downloadCsv, printReport } from '@/features/brand/ui';
@@ -42,7 +42,7 @@ export default function BrandCampaignReport() {
   }, [id]);
   const daily = useQuery(() => fetchBrandDaily(id, Number(range)), [id, range]);
   const reloadAll = useCallback(async () => { await Promise.all([q.reload(), daily.reload()]); }, [q.reload, daily.reload]);
-  const refreshedAt = useAutoRefresh(reloadAll);
+  useAutoRefresh(reloadAll);   // keeps the numbers fresh while the page is open
   const subs = useMemo(() => (q.data?.subs ?? []).filter((k) => filter === 'all' || CLIP_STATUS[k.status]?.group === filter), [q.data, filter]);
 
   if (!q.data) return <Screen scroll={false}><Header title="Campaign" /><LoadState error={q.error} onRetry={q.reload} /></Screen>;
@@ -88,7 +88,6 @@ export default function BrandCampaignReport() {
       <Text style={styles.title} accessibilityRole="header">{c.title}</Text>
       <Text style={styles.meta}>{idr(c.cpm)} / 1K views · {c.platforms.map((p) => platformLabel(p as Platform)).join(', ')}
         {c.submission_deadline ? ` · s/d ${dateLabel(c.submission_deadline)}` : ''}</Text>
-      <Freshness metricsAt={c.last_metrics_at} qualifiedAt={c.last_qualified_at} refreshedAt={refreshedAt} />
       {canExport ? (
         <View style={styles.exportRow}>
           <Pressable onPress={exportPdf} style={({ pressed }) => [styles.export, pressed && { opacity: 0.7 }]} accessibilityRole="button">

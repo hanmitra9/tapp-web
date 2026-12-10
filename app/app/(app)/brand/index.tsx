@@ -10,7 +10,6 @@ import { SkeletonBlock } from '@/components/Skeleton';
 import { compact, greeting, idr, num } from '@/lib/format';
 import { useAutoRefresh } from '@/lib/useAutoRefresh';
 import { useQuery } from '@/lib/useQuery';
-import { Freshness } from '@/features/brand/ReportParts';
 import { Announcements } from '@/features/announcements/Announcements';
 import { BudgetHero, HashtagTile, Kpi, KpiGrid, Section } from '@/features/brand/ui';
 import { color, space, type, card, radius } from '@/theme/tokens';
@@ -30,7 +29,7 @@ export default function BrandHome() {
   }, []);
   const daily = useQuery(() => fetchBrandDaily(null, Number(range)), [range]);
   const reloadAll = useCallback(async () => { await Promise.all([q.reload(), daily.reload()]); }, [q.reload, daily.reload]);
-  const refreshedAt = useAutoRefresh(reloadAll);
+  useAutoRefresh(reloadAll);   // keeps the numbers fresh while the page is open
   const d = q.data;
   const gain = daily.data?.reduce((a, x) => a + x.qualified_gain, 0) ?? 0;
   const name = d?.brands.map((b) => b.name).join(', ');
@@ -40,7 +39,6 @@ export default function BrandHome() {
     <Screen inTabs refreshControl={<RefreshControl refreshing={q.refreshing} onRefresh={async () => { await q.refresh(); await daily.refresh(); }} tintColor={color.blue} />}>
       <Text style={styles.hello}>{greeting()}</Text>
       <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>{name ?? ' '}</Text>
-      {d ? <Freshness metricsAt={d.t.lastMetricsAt} qualifiedAt={d.t.lastQualifiedAt} refreshedAt={refreshedAt} /> : null}
       {q.error && !d ? <Notice tone="error" message={q.error} /> : null}
       <Announcements style={{ marginTop: space.md }} />
 
