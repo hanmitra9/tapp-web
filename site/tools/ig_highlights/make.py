@@ -14,7 +14,7 @@ ICONS = {  # name -> (label under the circle in the preview, inner svg or None f
   'brand': ('Untuk Brand', 'Brand'),
   'partners': ('Partners', 'EMOJI:🤝'),   # emoji glyph, re-coloured blue below
   'hasil': ('Hasil Campaign', '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>'),
-  'webinar': ('Webinar', '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M19 10v1a7 7 0 0 1-14 0v-1"/><path d="M12 18v4M8 22h8"/>'),
+  'webinar': ('Webinar', 'Webinar'),
   'faq': ('FAQ', '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17.2" r="1.3" fill="url(#g)" stroke="none"/>'),
 }
 CSS = f'''@font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTight-Variable.woff2')}}
