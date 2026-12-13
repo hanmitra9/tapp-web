@@ -106,7 +106,7 @@ function AccountForm() {
         <h2 style={{ margin: 0 }}>Rekening penerimaan</h2>
         {!edit ? <button type="button" className="btn secondary" onClick={() => setEdit(a ?? { bank: '', number: '', name: '' })}>{a ? 'Ubah' : 'Isi rekening'}</button> : null}
       </div>
-      <p className="sub" style={{ margin: 0 }}>Dicetak di invoice setoran dan email tagihan langganan, supaya brand langsung tahu ke mana transfer.</p>
+      <p className="sub" style={{ margin: 0 }}>Dicetak di invoice setoran dan email tagihan, supaya brand langsung tahu ke mana transfer.</p>
       {!edit ? (a ? <div><b>{a.bank} {a.number}</b> · a.n. {a.name}</div> : <div className="notice warning">Belum diisi. Invoice dan email tagihan tampil tanpa rekening.</div>) : (
         <>
           <div className="grid3">

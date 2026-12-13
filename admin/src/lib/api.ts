@@ -83,7 +83,7 @@ export type Counts = { pending_review: number; flagged: number; awaiting_first_m
 export async function fetchCounts(): Promise<Counts> {
   const { data, error } = await supabase.from('admin_queue_counts').select('*').single();
   if (error) throw error;
-  return Object.fromEntries(Object.entries(data).map(([k, v]) => [k, Number(v)])) as Counts;
+  return Object.fromEntries(Object.entries(data ?? {}).map(([k, v]) => [k, Number(v)])) as Counts;
 }
 
 export type Snapshot = { id: string; raw_views: number; qualified_views: number; previous_qualified_views: number; budget_capped: boolean; note: string | null; created_at: string; computed_by: string | null };
@@ -421,7 +421,7 @@ export type Funnel = { signed_up: number; onboarded: number; approved: number; j
 export async function fetchFunnel(): Promise<Funnel> {
   const { data, error } = await supabase.from('admin_creator_funnel').select('*').single();
   if (error) throw error;
-  return Object.fromEntries(Object.entries(data).map(([k, v]) => [k, Number(v)])) as Funnel;
+  return Object.fromEntries(Object.entries(data ?? {}).map(([k, v]) => [k, Number(v)])) as Funnel;
 }
 export type SubmitFailure = { id: number; created_at: string; stage: 'link' | 'submit'; reason: string; url: string | null;
   user_id: string | null; username: string | null; full_name: string | null; campaign_id: string | null; campaign: string | null };
@@ -536,35 +536,6 @@ export async function latestUptime(): Promise<UptimeCheck[]> {
   if (error) throw error;
   return data as UptimeCheck[];
 }
-
-// ── Subscriptions (0069): monthly plans with guaranteed views ──
-export type Plan = { id: string; name: string; monthly_price: number; price_per_1k: number; bonus_pct: number; active: boolean; sort: number };
-export async function listPlans(): Promise<Plan[]> {
-  const { data, error } = await supabase.from('subscription_plans').select('*').order('sort');
-  if (error) throw error;
-  return (data ?? []).map((p) => ({ ...p, monthly_price: Number(p.monthly_price), price_per_1k: Number(p.price_per_1k), bonus_pct: Number(p.bonus_pct ?? 0) })) as Plan[];
-}
-export const upsertPlan = (id: string | null, name: string, monthly: number, per1k: number, active: boolean, bonusPct: number) =>
-  rpc<Plan>('admin_upsert_plan', { p_id: id, p_name: name, p_monthly_price: monthly, p_price_per_1k: per1k, p_active: active, p_bonus_pct: bonusPct });
-export type SubProgress = { delivered: number; target_total: number; periods: number; period_start: string | null; period_end: string | null;
-  period_target: number | null; period_delivered: number; breach_views: number; expected_now: number };
-export type Subscription = { id: string; brand_id: string; brand_name: string; campaign_id: string; campaign_title: string; campaign_status: CampaignStatus;
-  plan_name: string; monthly_price: number; price_per_1k: number; bonus_pct: number; status: 'pending' | 'active' | 'past_due' | 'cancelled'; next_bill_at: string | null;
-  created_at: string; progress: SubProgress };
-export async function listSubscriptions(): Promise<Subscription[]> {
-  const rows = await rpc<Record<string, unknown>[]>('admin_subscriptions_list', {});
-  return (rows ?? []).map((r) => {
-    const g = Object.fromEntries(Object.entries((r.progress ?? {}) as Record<string, unknown>).map(([k, v]) => [k, k.startsWith('period_') && typeof v === 'string' ? v : v == null ? null : Number(v)]));
-    return { ...r, monthly_price: Number(r.monthly_price), price_per_1k: Number(r.price_per_1k), bonus_pct: Number(r.bonus_pct ?? 0), progress: g } as unknown as Subscription;
-  });
-}
-export const createSubscription = (campaignId: string, planId: string) => rpc('admin_create_subscription', { p_campaign_id: campaignId, p_plan_id: planId });
-export const subscriptionPayment = (id: string, reference: string, note: string) =>
-  rpc<LedgerEntry>('admin_subscription_payment', { p_sub_id: id, p_reference: reference, p_note: note });
-export type CancelPreview = SubProgress & { unspent_deposit: number; breach_refund: number; rest_base: number; fee_pct: number; fee: number; net: number; pending_reviews: number };
-export const subscriptionCancelPreview = (id: string) => rpc<CancelPreview>('admin_subscription_cancel_preview', { p_sub_id: id });
-export const cancelSubscription = (id: string, reference: string, note: string) =>
-  rpc<CancelPreview & { ledger: LedgerEntry | null }>('admin_cancel_subscription', { p_sub_id: id, p_reference: reference, p_note: note });
 
 // ── Payment account (0071): where brands transfer; printed on invoices and bill emails ──
 export type PaymentAccount = { bank: string; number: string; name: string };
