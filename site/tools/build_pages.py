@@ -535,7 +535,7 @@ WEBINAR = head('Daftar Webinar Gratis TAPP: Side Hustle dari Rumah, Tanpa Modal'
     <div class="eps">
       <a class="ep on" href="#ep1">
         <div class="ep-top"><span class="ep-n">#1</span><span class="ep-date"><i>27</i><span>Des<br>19.00 WIB</span></span></div>
-        <b class="ep-h">Side Hustle dari Rumah, <i>tanpa modal.</i></b>
+        <b class="ep-h">Side Hustle dari Rumah, <i>Tanpa Modal</i></b>
         <p class="ep-p">Cara dapat cuan dari HP: ambil campaign, bikin klip FYP, cairkan ke e-wallet.</p>
         <div class="ep-who"><img src="assets/webinar-speaker.webp" alt="" width="36" height="36"><span><b>Arya Satria</b><small>Co-Founder TAPP</small></span></div>
         <span class="ep-go">Lihat &amp; daftar <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
@@ -595,7 +595,6 @@ WEBINAR = head('Daftar Webinar Gratis TAPP: Side Hustle dari Rumah, Tanpa Modal'
 .fgrid input,.fgrid select,.fgrid textarea{font:inherit;font-size:15px;color:#F4F4F5;background:#0B0B10;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:11px 12px;outline:none}
 .fgrid input:focus,.fgrid select:focus,.fgrid textarea:focus{border-color:#55A0F1}
 .wb-l{display:block;font-size:13px;color:var(--t2);margin-bottom:6px}
-@font-face{font-family:"WbSerif";src:url(assets/fonts/InstrumentSerif-Italic.woff2) format("woff2");font-style:italic;font-display:swap}
 [hidden]{display:none !important}
 .epl{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
 .eps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:100%;margin-top:22px}
@@ -603,7 +602,7 @@ WEBINAR = head('Daftar Webinar Gratis TAPP: Side Hustle dari Rumah, Tanpa Modal'
 .ep-top{display:flex;align-items:center;justify-content:space-between}
 .ep-n{display:grid;place-items:center;width:44px;height:44px;border-radius:15px 15px 15px 5px;background:#17171d;border:1px solid var(--line);font-weight:600;font-size:16px;color:#A1A1AA}
 .ep-h{font-size:21px;font-weight:500;letter-spacing:-.02em;line-height:1.25;color:#F4F4F5}
-.ep-h i{font-family:WbSerif,Georgia,serif;font-weight:400;font-size:1.22em;letter-spacing:0;background:linear-gradient(96deg,#E2EFFD,#A4CCF8 32%,#54A0F1 68%,#0E64C0);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:2px}
+.ep-h i{font-style:normal;background:linear-gradient(96deg,#E2EFFD,#A4CCF8 32%,#54A0F1 68%,#0E64C0);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ep-p{font-size:14px;line-height:21px;color:#8A8A94;margin:0}
 .ep-who{display:flex;align-items:center;gap:10px;margin-top:4px}.ep-who img{width:36px;height:36px;border-radius:11px;object-fit:cover;object-position:50% 12%;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)}
 .ep-who b{display:block;font-size:14px;font-weight:600}.ep-who small{display:block;font-size:12.5px;color:#A4CCF8;margin-top:2px}
@@ -613,7 +612,7 @@ WEBINAR = head('Daftar Webinar Gratis TAPP: Side Hustle dari Rumah, Tanpa Modal'
 .ep.on:hover{transform:translateY(-3px);box-shadow:0 30px 70px -26px rgba(37,128,235,.9)}.ep.on:hover .ep-go svg{transform:translateX(3px)}
 .ep.on .ep-n{background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);border-color:rgba(194,221,250,.4);color:#fff}
 .ep-date{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid rgba(164,204,248,.22)}
-.ep-date i{font-family:WbSerif,Georgia,serif;font-size:38px;line-height:.9;background:linear-gradient(96deg,#E2EFFD,#A4CCF8 40%,#54A0F1);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:2px}
+.ep-date i{font-style:normal;font-size:30px;font-weight:500;letter-spacing:-.03em;line-height:1;background:linear-gradient(180deg,#E2EFFD,#54A0F1);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ep-date span{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#A4CCF8}
 .ep-k{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#71717A}
 .ep.soon{border-style:dashed;background:transparent}.ep.soon .ep-h{color:#A1A1AA}
