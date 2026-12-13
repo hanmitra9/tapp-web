@@ -119,28 +119,24 @@
 (function () {
   var END = Date.parse('2026-12-27T23:00:00+07:00');
   if (Date.now() > END || /\/webinar(\.html)?$/.test(location.pathname) || document.getElementById('wbbar')) return;
-  var css = '@font-face{font-family:"WbSerif";src:url(assets/fonts/InstrumentSerif-Italic.woff2) format("woff2");font-style:italic;font-display:swap}'
-    + '#wbbar{position:relative;z-index:60;display:flex;align-items:center;justify-content:center;gap:16px;height:46px;padding:0 16px;overflow:hidden;'
+  var css = '#wbbar{position:relative;z-index:60;display:flex;align-items:center;justify-content:center;gap:16px;height:46px;padding:0 16px;overflow:hidden;'
     + 'background:radial-gradient(60% 140% at 50% 0%,rgba(37,128,235,.22),transparent 70%),#07070A;'
     + 'font:400 14px/1 "Inter Tight",Inter,system-ui,sans-serif;color:#A1A1AA;text-decoration:none;white-space:nowrap}'
     + '#wbbar::before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(164,204,248,.55) 30%,rgba(84,160,241,.9) 50%,rgba(164,204,248,.55) 70%,transparent)}'
     + '#wbbar::after{content:"";position:absolute;top:0;bottom:0;width:160px;left:-200px;background:linear-gradient(100deg,transparent,rgba(164,204,248,.09),transparent);animation:wbsh 6s ease-in-out infinite}'
     + '@keyframes wbsh{0%,55%{left:-200px}100%{left:110%}}'
-    + '#wbbar .wb-k{font-size:11px;font-weight:600;letter-spacing:.22em;color:#A4CCF8}'
     + '#wbbar .wb-sep{width:1px;height:16px;background:rgba(255,255,255,.14)}'
-    + '#wbbar .wb-h{color:#F4F4F5;font-weight:500;font-size:15px;letter-spacing:-.01em}'
-    + '#wbbar .wb-h i{font-family:WbSerif,Georgia,serif;font-style:italic;font-weight:400;font-size:19px;letter-spacing:0;padding:0 2px;background:linear-gradient(96deg,#E2EFFD,#A4CCF8 32%,#54A0F1 68%,#0E64C0);-webkit-background-clip:text;background-clip:text;color:transparent}'
+    + '#wbbar .wb-h{color:#E4E4E7;font-weight:400;font-size:14.5px;letter-spacing:-.005em}#wbbar .wb-h b{color:#A4CCF8;font-weight:600}'
     + '#wbbar .wb-d{color:#8A8A94}'
     + '#wbbar .wb-go{display:inline-flex;align-items:center;gap:6px;color:#F4F4F5;font-weight:500;font-size:13.5px;padding:7px 13px;border-radius:999px;border:1px solid rgba(164,204,248,.28);background:rgba(255,255,255,.03);transition:border-color .2s,background .2s}'
     + '#wbbar .wb-go svg{transition:transform .2s}'
     + '#wbbar:hover .wb-go{border-color:rgba(164,204,248,.6);background:rgba(85,160,241,.12)}#wbbar:hover .wb-go svg{transform:translateX(3px)}'
-    + '@media (max-width:720px){#wbbar{gap:10px;justify-content:space-between}#wbbar .wb-d,#wbbar .wb-sep.s2{display:none}#wbbar .wb-h{font-size:14px}#wbbar .wb-h i{font-size:17px}#wbbar .wb-k{letter-spacing:.14em}#wbbar .wb-go{padding:6px 11px}}'
-    + '@media (max-width:360px){#wbbar .wb-sep,#wbbar .wb-k{display:none}}@media (max-width:440px){#wbbar .wb-h{font-size:13px}#wbbar .wb-h i{font-size:16px}#wbbar .wb-sep{display:none}}'
+    + '@media (max-width:720px){#wbbar{gap:10px;justify-content:space-between}#wbbar .wb-d,#wbbar .wb-sep.s2{display:none}#wbbar .wb-h{font-size:13.5px}#wbbar .wb-go{padding:6px 11px}}'
+    + '@media (max-width:440px){#wbbar .wb-lg{display:none}}'
     + '@media (prefers-reduced-motion:reduce){#wbbar::after{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var a = document.createElement('a'); a.id = 'wbbar'; a.href = 'webinar.html#ep1';
-  a.innerHTML = '<span class="wb-k">WEBINAR #1</span><span class="wb-sep"></span>'
-    + '<span class="wb-h">Side Hustle dari Rumah, <i>tanpa modal.</i></span><span class="wb-sep s2"></span>'
+  a.innerHTML = '<span class="wb-h"><b>Webinar:</b> Side Hustle <span class="wb-lg">dari Rumah, </span>Tanpa Modal</span><span class="wb-sep s2"></span>'
     + '<span class="wb-d">Minggu, 27 Des · 19.00 WIB · Gratis</span>'
     + '<span class="wb-go">Daftar <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   document.body.insertBefore(a, document.body.firstChild);
