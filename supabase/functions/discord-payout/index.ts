@@ -54,12 +54,14 @@ Deno.serve(async (req) => {
   if (!p.webhook_url) return json(200, { skipped: 'discord_off' });
 
   const content = [
-    `### 💸 Rekap Clipper TAPP · ${dateLong(day)}`,
-    `> **Rp${idNum(d.earned)}** dihasilkan **${idNum(d.creators)} creator** hari ini`,
-    `> 👁 ${idNum(d.views)} qualified views  ·  🎬 ${idNum(d.clips)} klip baru`,
+    `## ${dateLong(day, false)}: Penghasilan Clipper TAPP`,
+    `Views Dihasilkan: ${idNum(d.views)}`,
+    `Klip Diupload: ${idNum(d.clips)}`,
+    `Creator Menghasilkan: ${idNum(d.creators)}`,
+    `Total Dihasilkan Creator: Rp${idNum(d.earned)}`,
     '',
-    'Giliran kamu: ambil campaign di https://tappcreators.com/campaigns',
-    ...(p.mention_all ? ['@everyone'] : []),
+    'Mulai clipping sekarang! https://tappcreators.com/campaigns',
+    ...(p.mention_all ? ['', '@everyone'] : []),
   ].join('\n');
   const form = new FormData();
   form.append('payload_json', JSON.stringify({
