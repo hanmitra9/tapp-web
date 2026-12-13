@@ -619,3 +619,10 @@ export const setDiscord = (url: string | null, enabled: boolean | null, mentionA
   rpc<DiscordStatus>('admin_set_discord', { p_url: url, p_enabled: enabled, p_mention_all: mentionAll });
 export const discordTest = () => rpc<number>('admin_discord_test', {});
 export const discordPostCampaign = (id: string) => rpc<number>('admin_discord_post_campaign', { p_campaign_id: id });
+// Daily payout recap to the #payout channel (0089), posted at 19.00 WIB.
+export type PayoutDiscordStatus = { connected: boolean; enabled: boolean; webhook_hint: string | null; last_sent_at: string | null;
+  last_status: number | null; last_error: string | null; today: { views: number; clips: number; creators: number; earned: number } };
+export const payoutDiscordStatus = () => rpc<PayoutDiscordStatus>('admin_discord_payout_status', {});
+export const setPayoutDiscord = (url: string | null, enabled: boolean | null) =>
+  rpc<PayoutDiscordStatus>('admin_set_discord_payout', { p_url: url, p_enabled: enabled });
+export const payoutDiscordTest = () => rpc<number>('admin_discord_payout_test', {});
