@@ -41,7 +41,7 @@
     <p class="lead">Seri webinar online buat kamu yang mau mulai dapat penghasilan dari klip. Pilih webinar di bawah untuk lihat detail dan daftar.</p>
     <div class="eps">
       <a class="ep on" href="#ep1">
-        <div class="ep-top"><span class="ep-n">#1</span><span class="ep-date"><span class="ep-cal"><small>Des</small><b>27</b></span><span class="ep-tm">Minggu<br>19.00 WIB</span></span></div>
+        <div class="ep-top"><span class="ep-n">#1</span><span class="ep-date"><i>27</i><span>Des<br>19.00 WIB</span></span></div>
         <b class="ep-h">Side Hustle dari Rumah, <i>Tanpa Modal</i></b>
         <p class="ep-p">Cara dapat cuan dari HP: ambil campaign, bikin klip FYP, cairkan ke e-wallet.</p>
         <div class="ep-who"><img src="assets/webinar-speaker.webp" alt="" width="36" height="36"><span><b>Arya Satria</b><small>Co-Founder TAPP</small></span></div>
@@ -118,9 +118,10 @@
 .ep.on{background:linear-gradient(180deg,rgba(85,160,241,.13),rgba(12,101,196,.04) 60%) padding-box,linear-gradient(150deg,rgba(164,204,248,.7),rgba(14,100,192,.2) 55%,rgba(164,204,248,.35)) border-box;border:1px solid transparent;box-shadow:0 24px 60px -28px rgba(37,128,235,.75)}
 .ep.on:hover{transform:translateY(-3px);box-shadow:0 30px 70px -26px rgba(37,128,235,.9)}.ep.on:hover .ep-go svg{transform:translateX(3px)}
 .ep.on .ep-n{background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);border-color:rgba(194,221,250,.4);color:#fff}
-.ep-date{display:flex;align-items:center;gap:10px}
-.ep-cal{display:flex;flex-direction:column;align-items:center;width:46px;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.04);border:1px solid rgba(164,204,248,.28)}.ep-cal small{display:block;width:100%;padding:3px 0;text-align:center;font-size:10px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#fff;background:linear-gradient(180deg,#55A0F1,#0C65C4)}.ep-cal b{font-size:20px;font-weight:600;line-height:30px;color:#F4F4F5;letter-spacing:-.02em}
-.ep-tm{font-size:12.5px;line-height:17px;color:#A4CCF8;text-align:right}
+@font-face{font-family:"WbSerif";src:url(assets/fonts/InstrumentSerif-Italic.woff2) format("woff2");font-style:italic;font-display:swap}
+.ep-date{display:flex;align-items:center;gap:8px;padding-left:12px;border-left:1px solid rgba(164,204,248,.22)}
+.ep-date i{font-family:WbSerif,Georgia,serif;font-size:38px;line-height:.9;background:linear-gradient(96deg,#E2EFFD,#A4CCF8 40%,#54A0F1);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:2px}
+.ep-date span{font-size:11px;line-height:14px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:#A4CCF8}
 .ep-k{font-size:11px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:#71717A}
 .ep.soon{border-style:dashed;background:transparent}.ep.soon .ep-h{color:#A1A1AA}
 .epb{display:inline-flex;margin-bottom:26px;color:#A4CCF8;font-size:14px;text-decoration:none}.epb:hover{color:#fff}
