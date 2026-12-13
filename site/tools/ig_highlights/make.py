@@ -12,7 +12,7 @@ ICONS = {  # name -> (label under the circle in the preview, inner svg or None f
   'campaign': ('Campaign', '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>'),
   'kreator': ('Creators', 'Creators'),
   'brand': ('Untuk Brand', 'Brand'),
-  'collab': ('Collaborators', 'Collaborators'),
+  'partners': ('Partners', 'Partners'),
   'hasil': ('Hasil Campaign', '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>'),
   'faq': ('FAQ', '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17.2" r="1.3" fill="url(#g)" stroke="none"/>'),
 }
