@@ -75,7 +75,7 @@ STAGE = f'''<div class="stage" style="top:{{top}}px;height:760px">
 <div style="position:absolute;left:0;right:0;top:610px;text-align:center">
   <span style="display:inline-flex;align-items:center;gap:14px;padding:14px 26px 14px 14px;border-radius:999px;background:rgba(10,12,18,.78);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12)">
   <span style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)">{mk(24)}</span>
-  <span style="text-align:left"><b style="display:block;font:500 26px G">Rehan Emerald Fariel Mitra</b><span style="font:400 19px G;color:#8fb9ee">Pembicara · CEO TAPP</span></span></span></div>
+  <span style="text-align:left"><b style="display:block;font:500 26px G">Arya Satria</b><span style="font:400 19px G;color:#8fb9ee">Pembicara · Co-Founder TAPP</span></span></span></div>
 </div>'''
 
 HEAD = '<h1>Side Hustle dari Rumah<br><span>Tanpa Modal</span></h1>'
