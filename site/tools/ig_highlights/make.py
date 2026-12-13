@@ -1,22 +1,25 @@
 #!/usr/bin/env python3
 """IG highlight covers (1080x1920; Instagram shows the centre circle). Blue TAPP icons on a dark glow.
-  python3 site/tools/ig_highlights/make.py OUT
+  python3 site/tools/ig_highlights/make.py OUT [--only=webinar,partners,brand,kreator]
 Icons: Lucide (ISC licence) paths, drawn with a TAPP-blue gradient stroke."""
 import pathlib, re, sys
 R = pathlib.Path(__file__).resolve().parents[2]
-OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'ig-highlights').resolve()
+args = [a for a in sys.argv[1:] if not a.startswith('--only=')]
+ONLY = next((a[7:].split(',') for a in sys.argv[1:] if a.startswith('--only=')), None)
+OUT = pathlib.Path(args[0] if args else 'ig-highlights').resolve()
 MARK = re.sub(r'<svg', '<svg class="mk"', (R / 'assets/tapp-mark-white.svg').read_text(), count=1)
 
 ICONS = {  # name -> (label under the circle in the preview, inner svg or None for mark+word)
   'tutorial': ('Cara Clipping', '<rect x="2.5" y="4" width="19" height="16" rx="4"/><path d="M10 9l5 3-5 3z" fill="url(#g)"/>'),
   'campaign': ('Campaign', '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>'),
-  'kreator': ('Creators', 'Creators'),
-  'brand': ('Untuk Brand', 'Brand'),
-  'partners': ('Partners', 'EMOJI:🤝'),   # emoji glyph, re-coloured blue below
+  'kreator': ('For Creators', '<path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>'),
+  'brand': ('For Brand', '<path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/><rect width="20" height="14" x="2" y="6" rx="2"/>'),
+  'partners': ('Partners', '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>'),
   'hasil': ('Hasil Campaign', '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>'),
-  'webinar': ('Webinar', 'Webinar'),
+  'webinar': ('Webinar', '<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/>'),
   'faq': ('FAQ', '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17.2" r="1.3" fill="url(#g)" stroke="none"/>'),
 }
+if ONLY: ICONS = {k: ICONS[k] for k in ONLY}
 CSS = f'''@font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTight-Variable.woff2')}}
 *{{margin:0;padding:0}} body{{width:1080px;height:1920px;overflow:hidden;display:grid;place-items:center;
  background:radial-gradient(circle at 50% 50%,#0d2a5c 0,#071530 300px,#03060d 620px)}}
@@ -25,7 +28,7 @@ CSS = f'''@font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTig
 svg.ic{{width:600px;height:600px;filter:drop-shadow(0 0 30px rgba(60,150,255,.8))}}
 .word{{display:flex;align-items:center;gap:30px;font:800 146px IT;letter-spacing:-5px;color:#fff;filter:drop-shadow(0 0 30px rgba(60,150,255,.7))}}
 .mk{{width:150px;height:150px}} .word span{{background:linear-gradient(96deg,#E2EFFD,#A4CCF8 30%,#54A0F1 70%);-webkit-background-clip:text;color:transparent}}'''
-GRAD = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFE4FD"/><stop offset=".45" stop-color="#5AA6F5"/><stop offset="1" stop-color="#1268D0"/></linearGradient></defs>'
+GRAD = '<defs><linearGradient id="g" gradientUnits="userSpaceOnUse" x1="2" y1="2" x2="22" y2="22"><stop offset="0" stop-color="#CFE4FD"/><stop offset=".45" stop-color="#5AA6F5"/><stop offset="1" stop-color="#1268D0"/></linearGradient></defs>'
 
 def tint_emoji(ch, pg):
     # Render the colour emoji large, then map its brightness onto TAPP blues (keeps the shading, drops skin tones).
