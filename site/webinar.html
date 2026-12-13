@@ -35,12 +35,24 @@
   <div class="mmenu" id="mmenu"><nav class="mm-links"><a href="campaigns.html">Campaigns</a><a href="index.html#alur">Cara Kerja</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a></nav><div class="mm-act"><a class="mm-btn ghost" href="#app:/login">Log In</a><a class="mm-btn pri" href="#app:/register">Sign Up</a></div></div>
 </header>
 <main>
-  <nav class="eps" aria-label="Seri webinar TAPPTalks">
-    <a class="ep on" href="webinar.html" aria-current="page"><span class="ep-n">#1</span><span class="ep-t"><b>Side Hustle dari Rumah</b><small>Minggu, 27 Des · 19.00 WIB</small></span><span class="ep-s">Daftar dibuka</span></a>
-    <span class="ep soon" aria-disabled="true"><span class="ep-n">#2</span><span class="ep-t"><b>Segera hadir</b><small>Topik diumumkan di grup</small></span></span>
-    <span class="ep soon" aria-disabled="true"><span class="ep-n">#3</span><span class="ep-t"><b>Segera hadir</b><small>Nantikan</small></span></span>
-  </nav>
-  <div class="mtg">
+  <section id="eplist" class="epl">
+    <span class="pill">#TAPPTalks · Webinar Series</span>
+    <h1 class="h1">Belajar clipping,<br><span>gratis bareng TAPP</span></h1>
+    <p class="lead">Seri webinar online buat kamu yang mau mulai dapat penghasilan dari klip. Pilih webinar di bawah untuk lihat detail dan daftar.</p>
+    <div class="eps">
+      <a class="ep on" href="#ep1">
+        <div class="ep-top"><span class="ep-n">#1</span><span class="ep-s">Daftar dibuka</span></div>
+        <b class="ep-h">Side Hustle dari Rumah, <i>tanpa modal.</i></b>
+        <p class="ep-p">Cara dapat cuan dari HP: ambil campaign, bikin klip FYP, cairkan ke e-wallet.</p>
+        <div class="ep-who"><img src="assets/webinar-speaker.webp" alt="" width="36" height="36"><span><b>Arya Satria</b><small>Minggu, 27 Des · 19.00 WIB</small></span></div>
+        <span class="ep-go">Lihat &amp; daftar <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </a>
+      <div class="ep soon" aria-disabled="true"><div class="ep-top"><span class="ep-n">#2</span><span class="ep-s off">Segera</span></div><b class="ep-h">Topik berikutnya</b><p class="ep-p">Diumumkan di grup WhatsApp peserta webinar #1.</p></div>
+      <div class="ep soon" aria-disabled="true"><div class="ep-top"><span class="ep-n">#3</span><span class="ep-s off">Segera</span></div><b class="ep-h">Nantikan</b><p class="ep-p">Seri TAPPTalks berlanjut setiap bulan.</p></div>
+    </div>
+  </section>
+  <a id="epback" class="epb" href="#" hidden>&larr; Semua webinar</a>
+  <div class="mtg" id="ep1" hidden>
     <div style="display: flex; flex-direction: column; gap: 18px; align-items: flex-start">
       <span class="pill">Webinar #1 · Gratis · #TAPPTalks</span>
       <h1 class="h1">Side Hustle dari Rumah<br><span>Tanpa Modal</span></h1>
@@ -90,17 +102,29 @@
 .fgrid input,.fgrid select,.fgrid textarea{font:inherit;font-size:15px;color:#F4F4F5;background:#0B0B10;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:11px 12px;outline:none}
 .fgrid input:focus,.fgrid select:focus,.fgrid textarea:focus{border-color:#55A0F1}
 .wb-l{display:block;font-size:13px;color:var(--t2);margin-bottom:6px}
-.eps{display:flex;gap:12px;margin:0 0 44px;overflow-x:auto;scrollbar-width:none;padding:4px 2px 10px;-webkit-mask:linear-gradient(90deg,#000 92%,transparent)}.eps::-webkit-scrollbar{display:none}
-.ep{position:relative;flex:none;display:flex;align-items:center;gap:12px;padding:10px 18px 10px 10px;border-radius:20px 20px 20px 6px;background:#0F0F13;border:1px solid var(--line);color:#E4E4E7;text-decoration:none}
-.ep-n{display:grid;place-items:center;width:40px;height:40px;border-radius:14px 14px 14px 4px;background:#17171d;border:1px solid var(--line);font-weight:600;font-size:15px;color:#A1A1AA}
-.ep-t b{display:block;font-size:15px;font-weight:600;white-space:nowrap}.ep-t small{display:block;font-size:12.5px;color:#8A8A94;margin-top:2px;white-space:nowrap}
-.ep.on{background:linear-gradient(180deg,rgba(85,160,241,.16),rgba(12,101,196,.08)) padding-box,linear-gradient(140deg,rgba(164,204,248,.7),rgba(14,100,192,.25) 60%,rgba(164,204,248,.4)) border-box;border:1px solid transparent;box-shadow:0 16px 40px -18px rgba(37,128,235,.7)}
+@font-face{font-family:"WbSerif";src:url(assets/fonts/InstrumentSerif-Italic.woff2) format("woff2");font-style:italic;font-display:swap}
+[hidden]{display:none !important}
+.epl{display:flex;flex-direction:column;gap:18px;align-items:flex-start}
+.eps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;width:100%;margin-top:22px}
+.ep{position:relative;display:flex;flex-direction:column;gap:12px;padding:22px;border-radius:26px 26px 26px 8px;background:#0F0F13;border:1px solid var(--line);color:#E4E4E7;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.ep-top{display:flex;align-items:center;justify-content:space-between}
+.ep-n{display:grid;place-items:center;width:44px;height:44px;border-radius:15px 15px 15px 5px;background:#17171d;border:1px solid var(--line);font-weight:600;font-size:16px;color:#A1A1AA}
+.ep-h{font-size:21px;font-weight:500;letter-spacing:-.02em;line-height:1.25;color:#F4F4F5}
+.ep-h i{font-family:WbSerif,Georgia,serif;font-weight:400;font-size:1.22em;letter-spacing:0;background:linear-gradient(96deg,#E2EFFD,#A4CCF8 32%,#54A0F1 68%,#0E64C0);-webkit-background-clip:text;background-clip:text;color:transparent;padding-right:2px}
+.ep-p{font-size:14px;line-height:21px;color:#8A8A94;margin:0}
+.ep-who{display:flex;align-items:center;gap:10px;margin-top:4px}.ep-who img{width:36px;height:36px;border-radius:11px;object-fit:cover;object-position:50% 12%;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)}
+.ep-who b{display:block;font-size:14px;font-weight:600}.ep-who small{display:block;font-size:12.5px;color:#A4CCF8;margin-top:2px}
+.ep-go{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;margin-top:6px;border-radius:12px;background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);color:#fff;font-weight:500;font-size:15px}
+.ep-go svg{transition:transform .2s}
+.ep.on{background:linear-gradient(180deg,rgba(85,160,241,.13),rgba(12,101,196,.04) 60%) padding-box,linear-gradient(150deg,rgba(164,204,248,.7),rgba(14,100,192,.2) 55%,rgba(164,204,248,.35)) border-box;border:1px solid transparent;box-shadow:0 24px 60px -28px rgba(37,128,235,.75)}
+.ep.on:hover{transform:translateY(-3px);box-shadow:0 30px 70px -26px rgba(37,128,235,.9)}.ep.on:hover .ep-go svg{transform:translateX(3px)}
 .ep.on .ep-n{background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);border-color:rgba(194,221,250,.4);color:#fff}
-.ep.on .ep-t small{color:#A4CCF8}
-.ep-s{margin-left:6px;padding:4px 10px;border-radius:999px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.3);color:#86EFAC;font-size:12px;font-weight:600;white-space:nowrap}
+.ep-s{padding:5px 11px;border-radius:999px;background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.3);color:#86EFAC;font-size:12px;font-weight:600}
 .ep-s::before{content:"";display:inline-block;width:6px;height:6px;margin-right:6px;border-radius:50%;background:#4ADE80;box-shadow:0 0 8px #4ADE80;vertical-align:1px}
-.ep.soon{opacity:.55;border-style:dashed}
-@media (max-width:900px){.eps{margin:0 -20px 28px;padding-left:20px;padding-right:20px}}
+.ep-s.off{background:rgba(255,255,255,.04);border-color:var(--line);color:#8A8A94}.ep-s.off::before{background:#52525B;box-shadow:none}
+.ep.soon{border-style:dashed;background:transparent}.ep.soon .ep-h{color:#A1A1AA}
+.epb{display:inline-flex;margin-bottom:26px;color:#A4CCF8;font-size:14px;text-decoration:none}.epb:hover{color:#fff}
+@media (max-width:900px){.eps{grid-template-columns:minmax(0,1fr);gap:14px}}
 .wb-chips{display:flex;gap:8px;flex-wrap:wrap}
 .wb-chips button{height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#111116;color:#E4E4E7;font:inherit;font-size:14px;cursor:pointer}
 .wb-chips button.on{background:linear-gradient(180deg,#55A0F1,#0C65C4);border-color:rgba(194,221,250,0.4);color:#FFFFFF}
@@ -131,8 +155,14 @@
 </footer>
 </div>
 <script src="assets/config.js"></script>
-<script src="assets/links.js?v=5"></script>
+<script src="assets/links.js?v=6"></script>
 <script>
+(function () {
+  var list = document.getElementById('eplist'), ep = document.getElementById('ep1'), back = document.getElementById('epback');
+  function route() { var on = location.hash === '#ep1'; list.hidden = on; ep.hidden = !on; back.hidden = !on; window.scrollTo(0, 0); }
+  back.addEventListener('click', function (e) { e.preventDefault(); history.pushState(null, '', location.pathname); route(); });
+  window.addEventListener('hashchange', route); window.addEventListener('popstate', route); route();
+})();
 (function () {
   var c = window.TAPP_CONFIG || {};
   var form = document.getElementById('wb'), msg = document.getElementById('msg'), go = document.getElementById('go'), plat = document.getElementById('plat');
