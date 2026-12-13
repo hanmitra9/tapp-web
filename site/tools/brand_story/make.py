@@ -56,7 +56,7 @@ manifesto = page(f'''
 ''')
 
 chat = f'''
-<div style="position:absolute;left:50%;margin-left:-300px;top:960px;width:600px;height:1100px;border-radius:92px;padding:13px;
+<div style="position:absolute;left:50%;margin-left:-300px;top:880px;width:600px;height:1100px;border-radius:92px;padding:13px;
   background:linear-gradient(145deg,#4a4f5a,#1b1d22 30%,#0c0d10 60%,#3a3e47);box-shadow:0 0 0 2px #5d636e,0 40px 120px rgba(0,60,200,.35)">
  <div style="height:100%;border-radius:80px;overflow:hidden;background:#efe7dc;position:relative;color:#111;font-family:G">
   <div style="position:absolute;top:20px;left:50%;margin-left:-82px;width:164px;height:48px;background:#000;border-radius:30px"></div>
@@ -80,9 +80,8 @@ cta = page(f'''
 <div style="position:absolute;top:290px;left:0;right:0;text-align:center">
   <h1 style="font:400 100px/1.08 G;letter-spacing:-3px">Siap <span class="grad">scale</span><br>konten brand-mu?</h1>
   <p style="margin:34px auto 0;max-width:780px;font:400 38px/1.4 G;color:rgba(255,255,255,.72)">Konsultasi gratis bersama tim TAPP. Kami bantu susun campaign yang pas.</p>
-  <div style="display:inline-flex;align-items:center;gap:18px;margin-top:52px;padding:30px 56px;border-radius:30px;background:#fff;color:#0b0d12;font:500 46px G;letter-spacing:.5px">
-    <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="#1572DA" stroke-width="2.4" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Chat WhatsApp</div>
-  <p style="margin-top:22px;font:500 30px G;color:rgba(255,255,255,.6)">{WA}</p>
+  <div style="display:inline-flex;align-items:center;gap:18px;margin-top:52px;padding:24px 44px;border-radius:26px;background:#fff;color:#0b0d12;font:500 38px G;letter-spacing:.5px">
+    <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#1572DA" stroke-width="2.4" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Chat WhatsApp</div>
 </div>
 {chat}
 ''')
