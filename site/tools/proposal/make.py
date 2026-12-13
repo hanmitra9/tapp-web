@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Formal brand proposal (A4 PDF) following Indonesian proposal / official-letter conventions.
 
-usage: make.py OUT_DIR [--for "Nama Mitra"] [--nomor 001] [--penanda "Nama"] [--jabatan "CEO"] [--kota Denpasar]
+usage: make.py OUT_DIR [--for "Nama Mitra"] [--nomor 001] [--penanda "Nama"] [--jabatan "CEO"] [--kota Denpasar] [--ringkas]
+
+--ringkas: short official version (letter + 2-page summary + statement of interest, no cover/TOC).
 
 Layout: cover, surat pengantar (unnumbered), daftar isi (roman), BAB I-V each on a new page (arabic),
 lampiran. Margins 4-4-3-3 cm, Times 12 pt, 1.5 spacing. No money amounts by design.
@@ -17,6 +19,7 @@ ap.add_argument('--nomor', default='001')
 ap.add_argument('--penanda', default='Rehan Emerald Fariel Mitra')
 ap.add_argument('--jabatan', default='CEO')
 ap.add_argument('--kota', default='Denpasar')
+ap.add_argument('--ringkas', action='store_true')
 a = ap.parse_args()
 
 E = html.escape
@@ -249,6 +252,38 @@ LAMPIRAN = f'''<div class="np"></div><div style="line-height:1.35">
 <div class="ttd2"><div class="b">Pihak Pertama,<br>TAPP<div class="sp"></div><div class="nm">{SIGN}</div>{JAB}</div>
 <div class="b">Pihak Kedua,<br>Mitra<div class="sp"></div><div class="nm">{DOTS}</div>Nama, Jabatan, dan Cap Perusahaan</div></div></div>'''
 
+
+# ---------------- versi ringkas ----------------
+RINGKAS = html_doc(f"""
+<p style="text-align:right;margin:0 0 10pt">{TEMPAT_TGL}</p>
+<table class="kv">
+<tr><td style="width:58pt">Nomor</td><td>:</td><td>{NOMOR}</td></tr>
+<tr><td>Sifat</td><td>:</td><td>Biasa</td></tr>
+<tr><td>Lampiran</td><td>:</td><td>1 (satu) lembar</td></tr>
+<tr><td>Hal</td><td>:</td><td>Penawaran Kerja Sama Program Distribusi Konten</td></tr></table>
+<p style="margin:14pt 0;text-align:left">Yth. Pimpinan {MITRA}<br>di Tempat</p>
+<p class="ind">Dengan hormat, TAPP selaku platform distribusi konten video pendek berbasis kreator bermaksud mengajukan penawaran kerja sama kepada {MITRA} (selanjutnya disebut “Mitra”) dalam bentuk program distribusi konten melalui kreator, dengan uraian singkat sebagai berikut.</p>
+{h('A', 'Bentuk Kerja Sama')}
+<p class="ind">Materi Mitra diolah menjadi banyak klip video pendek oleh kreator terverifikasi TAPP dan dipublikasikan melalui akun TikTok, Instagram, dan YouTube milik para kreator. Mitra hanya membayar tayangan yang lolos verifikasi (qualified views), dengan anggaran yang ditetapkan sejak awal.</p>
+{h('B', 'Mekanisme')}
+<ol><li>Mitra menyerahkan materi, arahan (brief), aturan konten, dan platform tujuan.</li>
+<li>TAPP membuka kampanye bagi kreator terverifikasi; kreator membuat dan memublikasikan klip.</li>
+<li>Sistem TAPP menyaring tayangan tidak wajar (bot, akun palsu, akun tidak relevan) sebelum diperhitungkan.</li>
+<li>Anggaran terpakai sesuai tayangan terverifikasi dan kampanye berhenti otomatis saat anggaran habis.</li></ol>
+{h('C', 'Keluaran bagi Mitra')}
+<ol><li>Distribusi klip oleh banyak kreator secara bersamaan.</li>
+<li>Dasbor realtime serta laporan harian melalui surel.</li>
+<li>Laporan akhir kampanye dan pengembalian sisa anggaran tayangan.</li>
+<li>Satu manajer akun sebagai narahubung selama kampanye.</li></ol>
+{h('D', 'Skema Biaya')}
+<p class="formula" style="font-weight:400">Biaya Tayangan = (Tayangan Terverifikasi ÷ 1.000) × Tarif per 1.000 Tayangan</p>
+<p class="ind">Besaran tarif dan biaya layanan disepakati dalam pertemuan kedua belah pihak, menyesuaikan platform, kategori konten, dan arahan kampanye. Anggaran tayangan yang tidak terpakai dikembalikan kepada Mitra.</p>
+{h('E', 'Usulan Langkah Awal')}
+<p class="ind">TAPP mengusulkan satu kampanye uji coba (pilot) dengan anggaran terbatas untuk satu produk atau promosi. Hasilnya dapat dibandingkan dengan saluran pemasaran yang telah digunakan Mitra sebelum anggaran ditingkatkan. Perkiraan waktu dari pertemuan awal hingga klip pertama terbit adalah 3 sampai 5 hari kerja.</p>
+<p class="ind" style="margin-top:8pt">Demikian penawaran ini kami sampaikan. Untuk penjadwalan pertemuan, Bapak/Ibu dapat menghubungi kami melalui WhatsApp {WA} atau surel {EMAIL}. Atas perhatian Bapak/Ibu, kami ucapkan terima kasih.</p>
+{ttd()}
+{LAMPIRAN.replace('1 (satu) berkas', '')}""")
+
 def body_html():
     parts = []
     for i, (t, _, b) in enumerate(BABS):
@@ -276,6 +311,14 @@ def render(pg, htm, path, foot=None):
     kw = {} if foot is None else dict(display_header_footer=True, header_template=KOP, footer_template=foot, margin=MARGIN)
     pg.pdf(path=str(path), format='A4', print_background=True, **kw); tmp.unlink()
 
+if a.ringkas:
+    with sync_playwright() as pw:
+        br = pw.chromium.launch(executable_path='/opt/pw-browsers/chromium'); pg = br.new_page()
+        name = 'Proposal-TAPP-Ringkas' + (f'-{re.sub(r"[^A-Za-z0-9]", "", a.brand)}' if a.brand else '') + '.pdf'
+        render(pg, RINGKAS, out / name, footer('<span class="pageNumber"></span>')); br.close()
+    w = PdfWriter(clone_from=str(out / name)); w.add_metadata({'/Title': 'Penawaran Kerja Sama TAPP', '/Author': 'TAPP'})
+    with open(out / name, 'wb') as fh: w.write(fh)
+    print('wrote', out / name, len(w.pages), 'pages'); raise SystemExit
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path='/opt/pw-browsers/chromium'); pg = br.new_page()
     render(pg, COVER, out / '_1.pdf')
