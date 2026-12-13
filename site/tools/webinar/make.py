@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Free webinar poster (v2, bolder): side hustle from home, no capital: clipping on TAPP.
 Left-aligned Inter Tight headline with a tilted GRATIS sticker, large speaker cutout with blue backlight and
-beams, calendar tile, floating views card, three "yang dipelajari" chips, full-width Discord CTA.
+beams, calendar tile, floating views card, three "yang dipelajari" chips, full-width registration CTA (Google Form, link in bio).
 Renders an IG feed post (1080x1350) and an IG Story (1080x1920), both @2x.
   python3 site/tools/webinar/make.py OUT [--tanggal 27 --bulan DES --hari Minggu --jam "19.00 WIB" --via Discord]
 No money amounts anywhere (the cards show views, never payouts)."""
@@ -80,7 +80,8 @@ TAG = (f'<div class="tag"><span class="d">{mk(28)}</span><span><b style="display
 PILL = f'<span class="pill"><span class="d">{mk(20)}</span><i></i>LIVE · Webinar Gratis by TAPP</span>'
 LEARN = ['Cara dapat cuan dari HP', 'Bikin klip FYP', 'Cairin ke e-wallet']
 CHIPS = '<div class="chips">' + ''.join(f'<span class="chip">{CHK}{t}</span>' for t in LEARN) + '</div>'
-CTA = f'<div class="cta">{DC.format(s=46)}Gabung Discord<small>Gratis · link di bio</small></div>'
+FORM = '<svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><rect x="5" y="3.5" width="14" height="18" rx="2.5"/><path d="M9 3.5h6v3H9zM8.5 11.5l1.5 1.5 3-3M8.5 17h7"/></svg>'
+CTA = f'<div class="cta">{FORM}Daftar Sekarang<small>Isi form · link di bio</small></div>'
 
 def speaker(left, top, w):
     return (f'<div class="abs" style="left:{left}px;top:{top}px;width:{w}px;'
