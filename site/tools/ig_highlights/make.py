@@ -21,10 +21,10 @@ CSS = f'''@font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTig
  background:radial-gradient(circle at 50% 50%,#0d2a5c 0,#071530 300px,#03060d 620px)}}
 .ring{{width:1000px;height:1000px;border-radius:50%;display:grid;place-items:center;
  background:radial-gradient(circle,rgba(40,130,255,.28),transparent 65%)}}
-svg.ic{{width:600px;height:600px;filter:drop-shadow(0 0 30px rgba(60,150,255,.8))}}
-.word{{display:flex;align-items:center;gap:30px;font:800 146px IT;letter-spacing:-5px;color:#fff;filter:drop-shadow(0 0 30px rgba(60,150,255,.7))}}
+svg.ic{{width:410px;height:410px;filter:drop-shadow(0 6px 18px rgba(0,20,70,.55))}}
+.word{{font:600 128px IT;letter-spacing:-4px;color:#fff;filter:drop-shadow(0 6px 18px rgba(0,20,70,.55))}}
 .mk{{width:150px;height:150px}}
-.tile{{width:600px;height:600px;border-radius:150px;display:grid;place-items:center;position:relative;transform:rotate(-6deg);
+.tile{{width:720px;height:720px;border-radius:180px;display:grid;place-items:center;position:relative;transform:rotate(-6deg);
  background:linear-gradient(155deg,rgba(120,180,255,.55),rgba(30,100,220,.55) 40%,rgba(8,30,80,.85));
  box-shadow:inset 0 2px 0 rgba(255,255,255,.45),inset 0 0 0 2px rgba(170,210,255,.28),inset 0 -30px 60px rgba(0,10,40,.45),0 40px 90px rgba(0,20,80,.7),0 0 120px rgba(40,130,255,.45)}}
 .tile:before{{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,rgba(255,255,255,.22),transparent 45%)}} .word span{{background:linear-gradient(96deg,#E2EFFD,#A4CCF8 30%,#54A0F1 70%);-webkit-background-clip:text;color:transparent}}'''
@@ -48,11 +48,14 @@ def tint_emoji(ch, pg):
 def html(inner, pg=None):
     if inner.startswith('EMOJI:'):
         src = tint_emoji(inner[6:], pg)
-        return f'<!doctype html><meta charset="utf-8"><style>{CSS}</style><body><div class="ring"><div class="tile"><img src="{src}" style="width:470px;filter:drop-shadow(0 6px 18px rgba(0,20,70,.55))"></div></div></body>'
-    small = ' style="font-size:104px;letter-spacing:-3px;gap:22px"' if len(inner) > 8 else ''   # long words stay inside the circle
-    body = (f'<div class="word"{small}>{MARK.replace("class=\"mk\"", "class=\"mk\" style=\"width:108px;height:108px\"") if small else MARK}<span>{inner}</span></div>' if '<' not in inner else
-            f'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="url(#g)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{GRAD}{inner}</svg>')
-    return f'<!doctype html><meta charset="utf-8"><style>{CSS}</style><body><div class="ring">{body}</div></body>'
+        return f'<!doctype html><meta charset="utf-8"><style>{CSS}</style><body><div class="ring"><div class="tile"><img src="{src}" style="width:560px;filter:drop-shadow(0 6px 18px rgba(0,20,70,.55))"></div></div></body>'
+    # Every cover: white content on the same glass tile.
+    if '<' not in inner:
+        body = f'<div class="word">{inner}</div>'
+    else:
+        body = (f'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'
+                + inner.replace('url(#g)', '#fff') + '</svg>')
+    return f'<!doctype html><meta charset="utf-8"><style>{CSS}</style><body><div class="ring"><div class="tile">{body}</div></div></body>'
 
 OUT.mkdir(parents=True, exist_ok=True)
 from playwright.sync_api import sync_playwright
