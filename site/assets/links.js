@@ -119,21 +119,29 @@
 (function () {
   var END = Date.parse('2026-12-27T23:00:00+07:00');
   if (Date.now() > END || /\/webinar(\.html)?$/.test(location.pathname) || document.getElementById('wbbar')) return;
-  var css = '#wbbar{position:relative;z-index:60;display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:8px 16px;'
-    + 'background:linear-gradient(90deg,#071a33 0%,#0c3d78 50%,#071a33 100%);border-bottom:1px solid rgba(120,180,255,.22);'
-    + 'font:500 14px/1.3 "Inter Tight",Inter,system-ui,sans-serif;color:#dbe9fb;text-decoration:none;text-align:center}'
-    + '#wbbar:hover .wb-go{background:#fff;color:#0a3f7d}'
-    + '#wbbar .wb-tag{display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 9px;border-radius:999px;background:rgba(85,160,241,.18);border:1px solid rgba(120,180,255,.35);color:#fff;font-weight:600;font-size:12px;letter-spacing:.04em}'
-    + '#wbbar .wb-dot{width:6px;height:6px;border-radius:50%;background:#5fb2ff;box-shadow:0 0 8px #5fb2ff;animation:wbp 1.6s ease-in-out infinite}'
-    + '@keyframes wbp{50%{opacity:.35}}'
-    + '#wbbar b{color:#fff;font-weight:600}#wbbar .wb-sm{display:none}'
-    + '#wbbar .wb-go{flex:none;padding:5px 12px;border-radius:999px;background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);color:#fff;font-weight:600;font-size:13px;transition:background .15s,color .15s}'
-    + '@media (max-width:720px){#wbbar{gap:8px;font-size:13px;justify-content:space-between}#wbbar .wb-lg{display:none}#wbbar .wb-sm{display:inline}}';
+  var css = '@font-face{font-family:"WbSerif";src:url(assets/fonts/InstrumentSerif-Italic.woff2) format("woff2");font-style:italic;font-display:swap}'
+    + '#wbbar{position:relative;z-index:60;display:flex;align-items:center;justify-content:center;gap:16px;height:46px;padding:0 16px;overflow:hidden;'
+    + 'background:radial-gradient(60% 140% at 50% 0%,rgba(37,128,235,.22),transparent 70%),#07070A;'
+    + 'font:400 14px/1 "Inter Tight",Inter,system-ui,sans-serif;color:#A1A1AA;text-decoration:none;white-space:nowrap}'
+    + '#wbbar::before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(164,204,248,.55) 30%,rgba(84,160,241,.9) 50%,rgba(164,204,248,.55) 70%,transparent)}'
+    + '#wbbar::after{content:"";position:absolute;top:0;bottom:0;width:160px;left:-200px;background:linear-gradient(100deg,transparent,rgba(164,204,248,.09),transparent);animation:wbsh 6s ease-in-out infinite}'
+    + '@keyframes wbsh{0%,55%{left:-200px}100%{left:110%}}'
+    + '#wbbar .wb-k{font-size:11px;font-weight:600;letter-spacing:.22em;color:#A4CCF8}'
+    + '#wbbar .wb-sep{width:1px;height:16px;background:rgba(255,255,255,.14)}'
+    + '#wbbar .wb-h{color:#F4F4F5;font-weight:500;font-size:15px;letter-spacing:-.01em}'
+    + '#wbbar .wb-h i{font-family:WbSerif,Georgia,serif;font-style:italic;font-weight:400;font-size:19px;letter-spacing:0;padding:0 2px;background:linear-gradient(96deg,#E2EFFD,#A4CCF8 32%,#54A0F1 68%,#0E64C0);-webkit-background-clip:text;background-clip:text;color:transparent}'
+    + '#wbbar .wb-d{color:#8A8A94}'
+    + '#wbbar .wb-go{display:inline-flex;align-items:center;gap:6px;color:#F4F4F5;font-weight:500;font-size:13.5px;padding:7px 13px;border-radius:999px;border:1px solid rgba(164,204,248,.28);background:rgba(255,255,255,.03);transition:border-color .2s,background .2s}'
+    + '#wbbar .wb-go svg{transition:transform .2s}'
+    + '#wbbar:hover .wb-go{border-color:rgba(164,204,248,.6);background:rgba(85,160,241,.12)}#wbbar:hover .wb-go svg{transform:translateX(3px)}'
+    + '@media (max-width:720px){#wbbar{gap:10px;justify-content:space-between}#wbbar .wb-d,#wbbar .wb-sep.s2{display:none}#wbbar .wb-h{font-size:14px}#wbbar .wb-h i{font-size:17px}#wbbar .wb-k{letter-spacing:.14em}#wbbar .wb-go{padding:6px 11px}}'
+    + '@media (max-width:360px){#wbbar .wb-sep,#wbbar .wb-k{display:none}}@media (max-width:440px){#wbbar .wb-h{font-size:13px}#wbbar .wb-h i{font-size:16px}#wbbar .wb-sep{display:none}}'
+    + '@media (prefers-reduced-motion:reduce){#wbbar::after{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
   var a = document.createElement('a'); a.id = 'wbbar'; a.href = 'webinar.html';
-  a.innerHTML = '<span class="wb-tag"><span class="wb-dot"></span>WEBINAR #1</span>'
-    + '<span class="wb-lg"><b>Side Hustle dari Rumah, Tanpa Modal</b> · Minggu, 27 Des · 19.00 WIB · Gratis</span>'
-    + '<span class="wb-sm"><b>Side Hustle Tanpa Modal</b> · 27 Des</span>'
-    + '<span class="wb-go">Daftar &rarr;</span>';
+  a.innerHTML = '<span class="wb-k">WEBINAR #1</span><span class="wb-sep"></span>'
+    + '<span class="wb-h">Side Hustle dari Rumah, <i>tanpa modal.</i></span><span class="wb-sep s2"></span>'
+    + '<span class="wb-d">Minggu, 27 Des · 19.00 WIB · Gratis</span>'
+    + '<span class="wb-go">Daftar <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   document.body.insertBefore(a, document.body.firstChild);
 })();
