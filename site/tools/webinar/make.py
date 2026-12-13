@@ -8,7 +8,7 @@ import argparse, pathlib
 H = pathlib.Path(__file__).resolve().parent
 R = H.parents[1]
 ap = argparse.ArgumentParser(); ap.add_argument('out')
-ap.add_argument('--tanggal', default='Segera diumumkan'); ap.add_argument('--jam', default='Malam hari'); ap.add_argument('--via', default='Zoom')
+ap.add_argument('--tanggal', default='Minggu, 27 Des 2026'); ap.add_argument('--jam', default='19.00 WIB'); ap.add_argument('--via', default='Discord')
 a = ap.parse_args()
 OUT = pathlib.Path(a.out).resolve()
 MARK = (R / 'assets/tapp-mark-white.svg').read_text()
@@ -78,7 +78,8 @@ HEAD = '<h1>Side Hustle dari Rumah<br><span>Tanpa Modal</span></h1>'
 SUB = 'Webinar gratis: belajar clipping, ubah video brand jadi klip pendek, posting di akunmu, dan dibayar dari views lewat TAPP.'
 INFO = f'<div class="info"><div><small>Tanggal</small><b>{a.tanggal}</b></div><div><small>Jam</small><b>{a.jam}</b></div><div><small>Via</small><b>{a.via}</b></div></div>'
 PILL = f'<span class="pill"><span class="d">{mk(20)}</span><i></i>Webinar Gratis by TAPP</span>'
-BTNS = '<div class="btns"><span class="bp">Daftar Gratis</span><span class="bs">Link di bio</span></div>'
+DC = '<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff" style="flex:none"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.5 16.5 0 0 0-4.1 1.3C2 9.2 1.3 13 1.6 16.8a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.4-.7-8.2-3.1-11.5zM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>'
+BTNS = f'<div class="btns"><span class="bp" style="display:inline-flex;align-items:center;gap:14px">{DC}Gabung Discord</span><span class="bs">Link di bio</span></div>'
 
 def page(h, body):
     return f'<!doctype html><meta charset="utf-8"><style>{CSS}body{{height:{h}px}}</style><body><div class="cols"></div>{body}</body>'
