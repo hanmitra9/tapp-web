@@ -5,25 +5,30 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import satori from 'npm:satori@0.10.14';
 import { initWasm, Resvg } from 'npm:@resvg/resvg-wasm@2.6.2';
-import { card, dateLong, idNum } from './card.ts';
+import { card, dateLong, idNum, type CardData } from './card.ts';
 
 const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
 const FONT = 'https://fonts.gstatic.com/s/intertight/v9/NGSnv5HMAFg6IuGlBNMjxJEL2VmU3NS7Z2mj';
 const WEIGHTS: [string, number][] = [['PQ-qXA', 500], ['0QiqXA', 600], ['6AiqXA', 700]];
 
-let ready: Promise<{ name: string; data: ArrayBuffer; weight: number; style: 'normal' }[]> | null = null;
+type Font = { name: string; data: ArrayBuffer; weight: number; style: 'normal' };
+let wasm: Promise<void> | null = null;   // resvg can be initialised only once per isolate
+let ready: Promise<{ fonts: Font[]; logo: string }> | null = null;
 function setup() {
   ready ??= (async () => {
-    await initWasm(fetch('https://cdn.jsdelivr.net/npm/@resvg/resvg-wasm@2.6.2/index_bg.wasm'));
-    return Promise.all(WEIGHTS.map(async ([f, weight]) =>
+    await (wasm ??= initWasm(fetch('https://cdn.jsdelivr.net/npm/@resvg/resvg-wasm@2.6.2/index_bg.wasm')));
+    const fonts = await Promise.all(WEIGHTS.map(async ([f, weight]) =>
       ({ name: 'Inter Tight', data: await (await fetch(`${FONT}${f}.ttf`)).arrayBuffer(), weight, style: 'normal' as const })));
+    const svg = await (await fetch('https://tappcreators.com/assets/tapp-mark-white.svg')).text();
+    return { fonts, logo: 'data:image/svg+xml;base64,' + btoa(unescape(encodeURIComponent(svg))) };
   })();
+  ready.catch(() => { ready = null; });
   return ready;
 }
 
-async function render(d: Parameters<typeof card>[0]) {
-  const fonts = await setup();
-  const svg = await satori(card(d) as never, { width: 1200, height: 620, fonts });
+async function render(d: CardData) {
+  const { fonts, logo } = await setup();
+  const svg = await satori(card(d, logo) as never, { width: 1200, height: 630, fonts });
   return new Resvg(svg, { fitTo: { mode: 'width', value: 1200 } }).render().asPng();
 }
 
@@ -49,14 +54,12 @@ Deno.serve(async (req) => {
   if (!p.webhook_url) return json(200, { skipped: 'discord_off' });
 
   const content = [
-    `## ${dateLong(day, false)}: Penghasilan Clipper TAPP`,
-    `Views Dihasilkan: ${idNum(d.views)}`,
-    `Klip Diupload: ${idNum(d.clips)}`,
-    `Creator Menghasilkan: ${idNum(d.creators)}`,
-    `Total Dihasilkan Creator: Rp${idNum(d.earned)}`,
+    `### 💸 Rekap Clipper TAPP · ${dateLong(day)}`,
+    `> **Rp${idNum(d.earned)}** dihasilkan **${idNum(d.creators)} creator** hari ini`,
+    `> 👁 ${idNum(d.views)} qualified views  ·  🎬 ${idNum(d.clips)} klip baru`,
     '',
-    'Mulai clipping sekarang! https://tappcreators.com/campaigns',
-    ...(p.mention_all ? ['', '@everyone'] : []),
+    'Giliran kamu: ambil campaign di https://tappcreators.com/campaigns',
+    ...(p.mention_all ? ['@everyone'] : []),
   ].join('\n');
   const form = new FormData();
   form.append('payload_json', JSON.stringify({
