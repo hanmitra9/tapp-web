@@ -78,7 +78,7 @@ TIME = (f'<div class="glass" style="padding:18px 22px;width:210px;margin-top:14p
 TAG = (f'<div class="tag"><span class="d">{mk(28)}</span><span><b style="display:block;font:500 30px G">{a.nama}</b>'
        f'<span style="font:400 21px G;color:#8fb9ee">Pembicara · {a.peran}</span></span></div>')
 PILL = f'<span class="pill"><span class="d">{mk(20)}</span><i></i>LIVE · Webinar Gratis by TAPP</span>'
-LEARN = ['Cara ambil campaign', 'Teknik clipping 9:16', 'Dibayar dari views']
+LEARN = ['Cara dapat cuan dari HP', 'Bikin klip FYP', 'Cairin ke e-wallet']
 CHIPS = '<div class="chips">' + ''.join(f'<span class="chip">{CHK}{t}</span>' for t in LEARN) + '</div>'
 CTA = f'<div class="cta">{DC.format(s=46)}Gabung Discord<small>Gratis · link di bio</small></div>'
 
