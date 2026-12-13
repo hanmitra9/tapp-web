@@ -5,6 +5,7 @@ window.TAPP_CONFIG = {
   // Contact address used by every "Hubungi / Contact / Email Support" link
   SUPPORT_EMAIL: 'tappcreators@gmail.com',
   // Social links. Leave empty to hide the link.
+  WEBINAR_WA_URL: 'https://chat.whatsapp.com/GENKN4UnELFAUTCt1PQ37H',
   DISCORD_URL: 'https://discord.gg/P29n8gWVu5',
   INSTAGRAM_URL: 'https://www.instagram.com/tappcreators',
   // WhatsApp: creators and brands go to different numbers.

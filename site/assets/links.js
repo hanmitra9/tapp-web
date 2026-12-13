@@ -114,3 +114,26 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') set(false); });
   window.addEventListener('resize', function () { if (window.innerWidth > 900) set(false); });
 })();
+
+// Announcement bar for Webinar #1, shown on every site page except /webinar until the event is over.
+(function () {
+  var END = Date.parse('2026-12-27T23:00:00+07:00');
+  if (Date.now() > END || /\/webinar(\.html)?$/.test(location.pathname) || document.getElementById('wbbar')) return;
+  var css = '#wbbar{position:relative;z-index:60;display:flex;align-items:center;justify-content:center;gap:12px;min-height:44px;padding:8px 16px;'
+    + 'background:linear-gradient(90deg,#071a33 0%,#0c3d78 50%,#071a33 100%);border-bottom:1px solid rgba(120,180,255,.22);'
+    + 'font:500 14px/1.3 "Inter Tight",Inter,system-ui,sans-serif;color:#dbe9fb;text-decoration:none;text-align:center}'
+    + '#wbbar:hover .wb-go{background:#fff;color:#0a3f7d}'
+    + '#wbbar .wb-tag{display:inline-flex;align-items:center;gap:6px;flex:none;padding:3px 9px;border-radius:999px;background:rgba(85,160,241,.18);border:1px solid rgba(120,180,255,.35);color:#fff;font-weight:600;font-size:12px;letter-spacing:.04em}'
+    + '#wbbar .wb-dot{width:6px;height:6px;border-radius:50%;background:#5fb2ff;box-shadow:0 0 8px #5fb2ff;animation:wbp 1.6s ease-in-out infinite}'
+    + '@keyframes wbp{50%{opacity:.35}}'
+    + '#wbbar b{color:#fff;font-weight:600}#wbbar .wb-sm{display:none}'
+    + '#wbbar .wb-go{flex:none;padding:5px 12px;border-radius:999px;background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);color:#fff;font-weight:600;font-size:13px;transition:background .15s,color .15s}'
+    + '@media (max-width:720px){#wbbar{gap:8px;font-size:13px;justify-content:space-between}#wbbar .wb-lg{display:none}#wbbar .wb-sm{display:inline}}';
+  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  var a = document.createElement('a'); a.id = 'wbbar'; a.href = 'webinar.html';
+  a.innerHTML = '<span class="wb-tag"><span class="wb-dot"></span>WEBINAR #1</span>'
+    + '<span class="wb-lg"><b>Side Hustle dari Rumah, Tanpa Modal</b> · Minggu, 27 Des · 19.00 WIB · Gratis</span>'
+    + '<span class="wb-sm"><b>Side Hustle Tanpa Modal</b> · 27 Des</span>'
+    + '<span class="wb-go">Daftar &rarr;</span>';
+  document.body.insertBefore(a, document.body.firstChild);
+})();
