@@ -24,7 +24,7 @@ const sub = (id, status, qv, earned, ago) => ({ id, campaign_id: CID, campaign_t
 
 const IG = (v) => ({ id: 'p2', platform: 'instagram', handle: 'rani.clips', profile_url: 'https://instagram.com/rani.clips', followers: 3400,
   verified_at: v ? '2026-12-10T00:00:00Z' : null, bio_code: v ? null : 'TAPP-7K2QXM', bio_status: v ? 'verified' : 'code_issued', bio_note: null });
-const CAPS = ['Cara dapet duit dari clipping 🔥', 'Behind the scene TAPP', 'Tips hook 3 detik pertama', 'Clip kemarin tembus FYP', 'POV: pertama kali submit', 'Edit 9:16 cepet banget'];
+const CAPS = ['TAPP Mega Campaign: clip #1', 'Kenalan sama TAPP', 'Dibayar dari views? Cek ini', 'Cara gabung TAPP', 'TAPP Mega Campaign: clip #2', 'Clip di TikTok, Reels, Shorts'];
 const VIDEOS = CAPS.map((c, i) => ({ platform: 'instagram', url: `https://www.instagram.com/reel/DQx${i}AbCdEf/`, thumb: `https://thumbs.tapp.test/t${i + 1}.jpg`,
   caption: c, author: 'rani.clips', views: [12400, 8100, 23900, 5300, 3100, 1800][i], likes: [980, 610, 2100, 410, 220, 130][i], comments: [41, 22, 96, 18, 9, 4][i],
   posted_at: new Date(now - (i * 0.25 + 0.1) * DAY).toISOString() }));
@@ -103,7 +103,7 @@ const btn = (name) => (p) => p.getByRole('button', { name }).last();
     await p.getByText(CAPS[2]).first().click(); await p.waitForTimeout(300);
     await p.getByText('Pilih Video', { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: 'start' })); await p.waitForTimeout(400);
   };
-  await shot(br, '6-video', `/take/${CID}`, true, [IG(true)], pick, (p) => p.getByRole('checkbox', { name: new RegExp(CAPS[2]) }).first());
+  await shot(br, '6-video', `/take/${CID}`, true, [IG(true)], pick, (p) => p.getByRole('checkbox', { name: CAPS[2] }).first());
   await shot(br, '7-done', `/take/${CID}`, true, [IG(true)], async (p) => {
     await pick(p);
     await p.getByText('Video milikku, publik, dan sesuai brief.').click();

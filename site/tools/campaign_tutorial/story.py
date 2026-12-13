@@ -31,7 +31,7 @@ BOX = json.loads((SH / 'boxes.json').read_text())
 PH_TOP, SCR_TOP, K = 640, 640 + 16 + 72, 728 / 390   # phone top, screenshot top, CSS px -> slide px
 
 def floating(shot):
-    b = BOX[shot]; z = min(2.5, 900 / b['width'], 440 / b['height'])   # ~2.5x the CSS size, at most 900x440
+    b = BOX[shot]; z = min(2.5, 900 / b['width'], max(440 / b['height'], 2.25))   # ~2.5x the CSS size, at most 900 wide
     w, h = b['width'] * z, b['height'] * z
     cy = SCR_TOP + (b['y'] + b['height'] / 2) * K
     cy = min(max(cy, PH_TOP + h / 2 + 60), 1920 - h / 2 - 110)
@@ -108,7 +108,7 @@ def page(body):
            f'<div class="brand"><span class="mk">{MARK}</span>TAPP</div>{body}</body>'
 
 slides = [page(
-    '<div class="cover"><div class="pill">TUTORIAL · 8 LANGKAH</div><h1>Cara Clipping<br><span class="grad">Di TAPP</span></h1>'
+    '<div class="cover"><h1>Cara Clipping<br><span class="grad">Di TAPP</span></h1>'
     '<p class="sub">Ikut campaign brand, posting klip, dibayar dari views.</p></div>'
     + phone('6-video', 'top:900px;transform:rotate(-4deg)') + '<div class="swipe">Tap untuk lanjut →</div>')]
 for i, (shot, a, b, sub) in enumerate(STEPS, 1):
