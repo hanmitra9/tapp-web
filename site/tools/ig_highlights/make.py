@@ -10,7 +10,7 @@ MARK = re.sub(r'<svg', '<svg class="mk"', (R / 'assets/tapp-mark-white.svg').rea
 ICONS = {  # name -> (label under the circle in the preview, inner svg or None for mark+word)
   'tutorial': ('Cara Clipping', '<rect x="2.5" y="4" width="19" height="16" rx="4"/><path d="M10 9l5 3-5 3z" fill="url(#g)"/>'),
   'campaign': ('Campaign', '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>'),
-  'kreator': ('Kreator', 'Kreator'),
+  'kreator': ('Creators', 'Creators'),
   'brand': ('Untuk Brand', 'Brand'),
   'hasil': ('Hasil Campaign', '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>'),
   'faq': ('FAQ', '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17.2" r="1.3" fill="url(#g)" stroke="none"/>'),
@@ -21,8 +21,8 @@ CSS = f'''@font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTig
 .ring{{width:1000px;height:1000px;border-radius:50%;display:grid;place-items:center;
  background:radial-gradient(circle,rgba(40,130,255,.28),transparent 65%)}}
 svg.ic{{width:600px;height:600px;filter:drop-shadow(0 0 30px rgba(60,150,255,.8))}}
-.word{{display:flex;align-items:center;gap:30px;font:800 176px IT;letter-spacing:-6px;color:#fff;filter:drop-shadow(0 0 30px rgba(60,150,255,.7))}}
-.mk{{width:180px;height:180px}} .word span{{background:linear-gradient(96deg,#E2EFFD,#A4CCF8 30%,#54A0F1 70%);-webkit-background-clip:text;color:transparent}}'''
+.word{{display:flex;align-items:center;gap:30px;font:800 146px IT;letter-spacing:-5px;color:#fff;filter:drop-shadow(0 0 30px rgba(60,150,255,.7))}}
+.mk{{width:150px;height:150px}} .word span{{background:linear-gradient(96deg,#E2EFFD,#A4CCF8 30%,#54A0F1 70%);-webkit-background-clip:text;color:transparent}}'''
 GRAD = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFE4FD"/><stop offset=".45" stop-color="#5AA6F5"/><stop offset="1" stop-color="#1268D0"/></linearGradient></defs>'
 
 def html(inner):
