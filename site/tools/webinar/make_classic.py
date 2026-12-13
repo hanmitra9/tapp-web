@@ -44,6 +44,13 @@ body{{width:1080px;overflow:hidden;position:relative;color:#fff;font-family:M;
 .cd{{position:absolute;background:rgba(55,80,240,.20)}}
 '''
 
+PLAY = '<svg viewBox="0 0 24 24" width="40" height="40" fill="rgba(120,145,255,.55)"><path d="M8 5v14l11-7z"/></svg>'
+def clips(h):
+    spots = [(-40, .14, -12), (820, .10, 10), (900, .62, -8), (-60, .66, 9), (760, .86, 14)]
+    return ''.join(f'<div class="abs" style="left:{x}px;top:{int(h * t)}px;width:230px;height:409px;border-radius:30px;'
+                   f'border:2px solid rgba(90,115,255,.22);background:linear-gradient(180deg,rgba(55,80,240,.10),rgba(55,80,240,.02));'
+                   f'transform:rotate({r}deg);display:grid;place-items:center">{PLAY}</div>' for x, t, r in spots)
+
 def candles(h):
     r = random.Random(7); out = []; lvl = 0
     for i in range(12):
@@ -59,7 +66,7 @@ def poster(h, y):
     clip = (f"polygon(0 0,{pw}px 0,{cx + cw + d - L:.0f}px {lift}px,{cx + cw - d - L:.0f}px {lift + ch}px,"
             f"{cx - d - L:.0f}px {lift + ch}px,{cx + d - L:.0f}px {lift}px)")
     return f'''<!doctype html><meta charset="utf-8"><style>{CSS}body{{height:{h}px}}</style><body>
-{candles(h)}
+{clips(h)}
 <div class="abs" style="left:-140px;top:{h - 560}px;opacity:.10">{mk(640, 'transform:rotate(-8deg)')}</div>
 <div class="abs" style="left:-200px;bottom:-300px;width:900px;height:700px;border-radius:50%;background:radial-gradient(closest-side,rgba(50,80,255,.35),transparent)"></div>
 <div class="abs" style="left:56px;top:30px;display:flex;align-items:center;gap:22px">
@@ -79,8 +86,8 @@ def poster(h, y):
 <div class="bar" style="top:{y['bar']}px">Gratis untuk umum<span class="b">{DC.format(s=36)}Gabung Discord</span></div>
 </body>'''
 
-feed = poster(1350, dict(hash=176, t1=262, t2=330, card=610, cw=480, ch=420, lift=110, info=1090, bar=1222))
-story = poster(1920, dict(hash=250, t1=350, t2=424, card=820, cw=560, ch=560, lift=150, info=1540, bar=1700))
+feed = poster(1350, dict(hash=176, t1=262, t2=330, card=636, cw=560, ch=446, lift=122, info=1116, bar=1234))
+story = poster(1920, dict(hash=250, t1=350, t2=424, card=830, cw=660, ch=640, lift=180, info=1560, bar=1712))
 
 OUT.mkdir(parents=True, exist_ok=True)
 from playwright.sync_api import sync_playwright
