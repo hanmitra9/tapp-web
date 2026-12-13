@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Free webinar poster: side hustle from home, no capital: clipping on TAPP.
-Renders an IG feed post (1080x1350) and an IG Story (1080x1920), both @2x.
+"""Free webinar poster in the tappcreators.com hero style: side hustle from home, no capital: clipping on TAPP.
+Glowing TAPP hub wired to small cards, Inter Tight 500 headline with the site's blue gradient line,
+glossy blue primary button. Renders an IG feed post (1080x1350) and an IG Story (1080x1920), both @2x.
   python3 site/tools/webinar/make.py OUT [--tanggal "Sabtu, 20 Desember 2026"] [--jam "19.00 WITA"] [--via "Zoom"]
-Regular-weight type (no heavy display fonts), one real app screen in a phone frame, no money amounts."""
+No money amounts anywhere (the hub cards show views, never payouts)."""
 import argparse, pathlib
 H = pathlib.Path(__file__).resolve().parent
 R = H.parents[1]
@@ -10,65 +11,89 @@ ap = argparse.ArgumentParser(); ap.add_argument('out')
 ap.add_argument('--tanggal', default='Segera diumumkan'); ap.add_argument('--jam', default='Malam hari'); ap.add_argument('--via', default='Zoom')
 a = ap.parse_args()
 OUT = pathlib.Path(a.out).resolve()
-MARK = (R / 'assets/tapp-mark-white.svg').read_text().replace('<svg', '<svg class="mk"', 1)
-SHOT = (H / 'assets/app-done.jpg').as_uri()
+MARK = (R / 'assets/tapp-mark-white.svg').read_text()
+mk = lambda w: MARK.replace('<svg', f'<svg style="width:{w}px;height:{w * .93:.0f}px;flex:none"', 1)
+TT = '<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M16.6 5.8A4.3 4.3 0 0 1 15 3.2h-2.7v11.6a2.3 2.3 0 1 1-2.4-2.3c.2 0 .5 0 .7.1V9.8a5.1 5.1 0 1 0 4.4 5V9.2c1 .7 2.2 1.1 3.5 1.1V7.6c-.8 0-1.6-.3-2.3-.8z"/></svg>'
+HOME = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#75B2F4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'
 
-TOPICS = ['Apa itu clipping dan kenapa brand butuh kreator', 'Cara ikut campaign di TAPP, dari daftar sampai submit',
-          'Bikin klip yang ditonton: hook, format 9:16, caption', 'Tanya jawab langsung']
-
-def css(h):
-    return f'''
-@font-face{{font-family:S;font-style:italic;src:url('{(R / "tools/brand_story/InstrumentSerif-Italic.woff2").as_uri()}')}}
+CSS = f'''
+@font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTight-Variable.woff2')}}
 @font-face{{font-family:G;src:url('{R.as_uri()}/assets/fonts/Geist-Variable.woff2')}}
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{width:1080px;height:{h}px;overflow:hidden;position:relative;color:#fff;font-family:G;
-  background:radial-gradient(60% 40% at 85% 70%,rgba(30,110,235,.35),transparent 70%),radial-gradient(50% 30% at 0% 0%,rgba(30,90,200,.18),transparent 70%),#05070d}}
-.grid{{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px);background-size:72px 72px;
-  mask-image:linear-gradient(180deg,#000,transparent 80%)}}
-.mk{{width:58px;height:54px}}
-.tag{{display:inline-flex;align-items:center;gap:12px;padding:12px 24px;border:1.5px solid rgba(120,180,255,.5);border-radius:999px;font:500 26px G;letter-spacing:3px;color:#9cc8f7}}
-.tag i{{width:10px;height:10px;border-radius:50%;background:#34d27b;box-shadow:0 0 12px #34d27b}}
-h1{{font:400 92px/1.04 G;letter-spacing:-2.5px}} h1 em{{font:italic 400 104px/1 S;letter-spacing:-1px;color:#6FB0F6}}
-.sub{{font:400 32px/1.45 G;color:rgba(255,255,255,.72)}}
-.li{{display:flex;gap:18px;align-items:baseline;font:400 29px/1.35 G;color:rgba(255,255,255,.85);padding:14px 0;border-top:1px solid rgba(255,255,255,.1)}}
-.li b{{font:500 22px G;color:#6FB0F6;min-width:34px}}
-.meta{{margin-top:30px;border:1.5px solid rgba(255,255,255,.16);border-radius:20px;background:rgba(255,255,255,.03);padding:6px 26px}}
-.meta .row{{display:flex;justify-content:space-between;align-items:baseline;padding:16px 0;border-top:1px solid rgba(255,255,255,.1)}} .meta .row:first-child{{border-top:0}}
-.meta small{{font:500 19px G;letter-spacing:2.5px;color:rgba(255,255,255,.5);text-transform:uppercase}}
-.meta span{{font:500 28px G;text-align:right}}
-.cta{{display:inline-flex;align-items:center;gap:16px;padding:26px 44px;border-radius:20px;background:#fff;color:#05070d;font:500 34px G}}
-.phone{{position:absolute;width:470px;height:1000px;border-radius:72px;padding:11px;transform:rotate(4deg);
-  background:linear-gradient(145deg,#4a4f5a,#1b1d22 30%,#0c0d10 60%,#3a3e47);box-shadow:0 0 0 2px #5d636e,0 40px 110px rgba(0,40,160,.55)}}
-.phone .s{{width:100%;height:100%;border-radius:62px;overflow:hidden;background:#0a0d14 url({SHOT}) center 46px/100% auto no-repeat;position:relative}}
-.phone .s:before{{content:'';position:absolute;top:16px;left:50%;margin-left:-64px;width:128px;height:38px;border-radius:20px;background:#000}}
-.free{{position:absolute;width:210px;height:210px;border-radius:50%;display:grid;place-items:center;text-align:center;transform:rotate(-10deg);
-  background:#1E6FD9;font:500 30px/1.1 G;box-shadow:0 20px 50px rgba(0,30,120,.6)}} .free em{{display:block;font:italic 400 64px/1 S}}
+body{{width:1080px;overflow:hidden;position:relative;color:#F4F4F5;font-family:G;background:#060608}}
+.cols{{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 90px);
+  mask-image:radial-gradient(70% 55% at 50% 30%,#000,transparent 80%)}}
+.glow{{position:absolute;left:50%;width:900px;height:700px;margin-left:-450px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,100,220,.30),transparent);filter:blur(20px)}}
+.pill{{display:inline-flex;align-items:center;gap:14px;padding:14px 26px 14px 16px;border-radius:999px;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.10);font:500 26px G;color:#d8e8fb;letter-spacing:.3px}}
+.pill .d{{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)}}
+.pill i{{width:9px;height:9px;border-radius:50%;background:#34d27b;box-shadow:0 0 10px #34d27b}}
+/* stage */
+.stage{{position:absolute;left:0;width:1080px;height:640px}}
+.hub{{position:absolute;left:445px;top:225px;width:190px;height:190px;border-radius:48px;display:grid;place-items:center;
+  background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);border:1px solid rgba(194,221,250,.35);
+  box-shadow:0 0 0 18px rgba(40,120,240,.06),0 0 120px rgba(40,130,255,.65),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25)}}
+.ring{{position:absolute;border-radius:50%;border:1px solid rgba(117,178,244,.14)}}
+.card{{position:absolute;background:linear-gradient(180deg,#121319,#0c0d11);border:1px solid rgba(255,255,255,.09);border-radius:24px;padding:20px;
+  box-shadow:0 30px 60px rgba(0,0,0,.5)}}
+.k{{font:400 20px G;color:#8b8f98}} .v{{font:500 32px G;color:#fff}}
+.chip{{font:600 16px G;letter-spacing:1px;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.07);color:#cfd3da}}
+.ban{{height:92px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;
+  background:linear-gradient(120deg,#0C65C4,#104F92 60%,#0a2c5a);font:600 24px G}}
+/* copy */
+h1{{font:500 96px/1.05 IT;letter-spacing:-2px;text-align:center}}
+h1 span{{background:linear-gradient(96deg,#E2EFFD,#A4CCF8 32%,#54A0F1 68%,#0E64C0);-webkit-background-clip:text;color:transparent}}
+.sub{{font:400 32px/1.5 G;color:#a1a5ae;text-align:center;max-width:820px;margin:0 auto}}
+.info{{display:flex;gap:16px;justify-content:center}}
+.info div{{padding:18px 26px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);text-align:left;min-width:220px}}
+.info small{{display:block;font:500 18px G;letter-spacing:2px;color:#75B2F4;text-transform:uppercase}} .info b{{display:block;margin-top:6px;font:500 28px G}}
+.btns{{display:flex;gap:18px;justify-content:center}}
+.bp{{padding:26px 48px;border-radius:18px;font:500 32px G;color:#fff;background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);
+  border:1px solid rgba(194,221,250,.28);box-shadow:0 18px 50px -14px rgba(12,101,196,.95),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.25)}}
+.bs{{padding:26px 44px;border-radius:18px;font:500 32px G;color:#fff;background:#111216;border:1px solid rgba(255,255,255,.12)}}
 '''
 
-def topics(n=4):
-    return ''.join(f'<div class="li"><b>0{i}</b>{t}</div>' for i, t in enumerate(TOPICS[:n], 1))
+def wire(d):
+    return (f'<path d="{d}" fill="none" stroke="url(#w)" stroke-width="2.2"/>'
+            f'<path d="{d}" fill="none" stroke="#5aa6ff" stroke-width="7" opacity=".12"/>')
 
-META = ''.join(f'<div class="row"><small>{k}</small><span>{v}</span></div>' for k, v in (('Tanggal', a.tanggal), ('Jam', a.jam), ('Via', a.via)))
-HEAD = '<h1>Side hustle dari rumah,<br><em>tanpa modal.</em></h1>'
-SUB = 'Belajar clipping: ubah video brand jadi klip pendek, posting di akunmu, dan dibayar dari views lewat TAPP.'
-TOP = f'<div style="display:flex;align-items:center;gap:20px">{MARK}<span class="tag"><i></i>WEBINAR GRATIS</span></div>'
+STAGE = f'''<div class="stage" style="top:{{top}}px">
+<div class="ring" style="left:390px;top:170px;width:300px;height:300px"></div><div class="ring" style="left:320px;top:100px;width:440px;height:440px;border-color:rgba(117,178,244,.08)"></div>
+<svg width="1080" height="640" style="position:absolute;left:0;top:0"><defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#75B2F4" stop-opacity=".2"/><stop offset=".5" stop-color="#75B2F4"/><stop offset="1" stop-color="#75B2F4" stop-opacity=".25"/></linearGradient></defs>
+{wire('M375 250 C 420 250, 410 320, 445 320')}{wire('M635 290 C 690 290, 680 150, 720 150')}{wire('M635 360 C 700 360, 690 470, 730 470')}
+<circle cx="375" cy="250" r="5" fill="#9cc8f7"/><circle cx="720" cy="150" r="5" fill="#9cc8f7"/><circle cx="730" cy="470" r="5" fill="#9cc8f7"/></svg>
+<div class="card" style="left:40px;top:120px;width:335px">
+  <div class="ban">TAPP Campaign{mk(46)}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px"><span style="display:flex;gap:10px;align-items:center;font:500 22px G">{mk(22)}Video sumber</span><span class="chip">CLIPPING</span></div>
+  <div class="k" style="margin-top:10px">Ambil, potong, jadi klip 9:16</div></div>
+<div class="hub">{mk(92)}</div>
+<div class="card" style="left:720px;top:70px;width:320px">
+  <div style="display:flex;gap:10px;align-items:center;font:500 24px G">{TT}@akunkamu</div>
+  <div class="k" style="margin-top:14px">Qualified views</div><div class="v">86K</div></div>
+<div class="card" style="left:730px;top:400px;width:300px;text-align:center">
+  {HOME}<div class="v" style="font-size:28px;margin-top:6px">Dari rumah</div><div class="k">Tanpa modal · cukup HP</div></div>
+</div>'''
 
-feed = f'''<!doctype html><meta charset="utf-8"><style>{css(1350)}</style><body><div class="grid"></div>
-<div style="position:absolute;left:72px;top:64px">{TOP}</div>
-<div style="position:absolute;left:72px;right:72px;top:180px">{HEAD}<p class="sub" style="margin-top:24px;max-width:900px;font-size:30px">{SUB}</p></div>
-<div class="phone" style="left:690px;top:600px;width:380px;height:820px;border-radius:60px"><div class="s" style="border-radius:50px"></div></div>
-<div style="position:absolute;left:72px;top:600px;width:560px">{topics()}<div class="meta">{META}</div></div>
-<div style="position:absolute;left:72px;top:1250px;font:400 28px G;color:rgba(255,255,255,.7)">Daftar gratis lewat <b style="color:#fff;font-weight:500">link di bio</b> · tappcreators.com</div>
-</body>'''
+HEAD = '<h1>Side Hustle dari Rumah<br><span>Tanpa Modal</span></h1>'
+SUB = 'Webinar gratis: belajar clipping, ubah video brand jadi klip pendek, posting di akunmu, dan dibayar dari views lewat TAPP.'
+INFO = f'<div class="info"><div><small>Tanggal</small><b>{a.tanggal}</b></div><div><small>Jam</small><b>{a.jam}</b></div><div><small>Via</small><b>{a.via}</b></div></div>'
+PILL = f'<span class="pill"><span class="d">{mk(20)}</span><i></i>Webinar Gratis by TAPP</span>'
+BTNS = '<div class="btns"><span class="bp">Daftar Gratis</span><span class="bs">Link di bio</span></div>'
 
-story = f'''<!doctype html><meta charset="utf-8"><style>{css(1920)}</style><body><div class="grid"></div>
-<div style="position:absolute;left:80px;top:200px">{TOP}</div>
-<div style="position:absolute;left:80px;right:80px;top:330px">{HEAD.replace('<h1>', '<h1 style="font-size:88px">')}<p class="sub" style="margin-top:30px;max-width:880px">{SUB}</p></div>
-<div class="phone" style="left:650px;top:820px;width:420px;height:900px;border-radius:64px"><div class="s" style="border-radius:54px"></div></div>
-<div style="position:absolute;left:80px;top:820px;width:530px">{topics()}<div class="meta">{META}</div>
-  <div style="margin-top:40px"><span class="cta">Daftar gratis</span></div>
-  <div style="margin-top:22px;font:400 26px G;color:rgba(255,255,255,.6)">Link di bio · tappcreators.com</div></div>
-</body>'''
+def page(h, body):
+    return f'<!doctype html><meta charset="utf-8"><style>{CSS}body{{height:{h}px}}</style><body><div class="cols"></div>{body}</body>'
+
+story = page(1920, f'''<div class="glow" style="top:200px"></div>
+<div style="position:absolute;top:190px;left:0;right:0;text-align:center">{PILL}</div>
+{STAGE.format(top=300)}
+<div style="position:absolute;top:990px;left:0;right:0">{HEAD}<p class="sub" style="margin-top:34px">{SUB}</p>
+  <div style="margin-top:54px">{INFO}</div><div style="margin-top:46px">{BTNS}</div></div>''')
+
+feed = page(1350, f'''<div class="glow" style="top:20px"></div>
+<div style="position:absolute;top:56px;left:0;right:0;text-align:center">{PILL}</div>
+<div style="position:absolute;top:120px;left:0;width:1080px;height:640px;transform:scale(.82);transform-origin:50% 0">{STAGE.format(top=0)}</div>
+<div style="position:absolute;top:660px;left:0;right:0">{HEAD.replace('<h1>', '<h1 style="font-size:90px">')}<p class="sub" style="margin-top:24px;font-size:29px;max-width:860px">{SUB}</p>
+  <div style="margin-top:38px">{INFO}</div><div style="margin-top:34px">{BTNS}</div></div>''')
 
 OUT.mkdir(parents=True, exist_ok=True)
 from playwright.sync_api import sync_playwright
