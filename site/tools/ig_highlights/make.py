@@ -12,7 +12,7 @@ ICONS = {  # name -> (label under the circle in the preview, inner svg or None f
   'campaign': ('Campaign', '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>'),
   'kreator': ('Creators', 'Creators'),
   'brand': ('Untuk Brand', 'Brand'),
-  'partners': ('Partners', '<path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.88-3.88a3 3 0 0 0-4.24 0l-.88.88a1 1 0 1 1-3-3l2.81-2.81a5.79 5.79 0 0 1 7.06-.87l.47.28a2 2 0 0 0 1.42.25L21 4"/><path d="m21 3 1 11h-2"/><path d="M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3"/><path d="M3 4h8"/>'),
+  'partners': ('Partners', 'EMOJI:🤝'),   # emoji glyph, re-coloured blue below
   'hasil': ('Hasil Campaign', '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>'),
   'faq': ('FAQ', '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17.2" r="1.3" fill="url(#g)" stroke="none"/>'),
 }
@@ -26,7 +26,27 @@ svg.ic{{width:600px;height:600px;filter:drop-shadow(0 0 30px rgba(60,150,255,.8)
 .mk{{width:150px;height:150px}} .word span{{background:linear-gradient(96deg,#E2EFFD,#A4CCF8 30%,#54A0F1 70%);-webkit-background-clip:text;color:transparent}}'''
 GRAD = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFE4FD"/><stop offset=".45" stop-color="#5AA6F5"/><stop offset="1" stop-color="#1268D0"/></linearGradient></defs>'
 
-def html(inner):
+def tint_emoji(ch, pg):
+    # Render the colour emoji large, then map its brightness onto TAPP blues (keeps the shading, drops skin tones).
+    import base64, io
+    from PIL import Image
+    pg.set_content(f'<body style="margin:0;background:transparent"><div style="font:600px/1 \'Noto Color Emoji\';width:700px;height:700px;display:grid;place-items:center">{ch}</div></body>')
+    im = Image.open(io.BytesIO(pg.screenshot(omit_background=True, clip={'x': 0, 'y': 0, 'width': 700, 'height': 700}))).convert('RGBA')
+    stops = [(0, (6, 36, 100)), (150, (30, 110, 225)), (215, (90, 165, 245)), (255, (215, 232, 253))]
+    def ramp(v):
+        for (a, ca), (b, cb) in zip(stops, stops[1:]):
+            if v <= b: t = (v - a) / (b - a); return tuple(int(ca[c] + (cb[c] - ca[c]) * t) for c in range(3))
+    l = im.convert('L')
+    px = [ramp(v) for v in range(256)]
+    rgb = Image.merge('RGB', [l.point([px[v][c] for v in range(256)]) for c in range(3)])
+    rgb.putalpha(im.getchannel('A'))
+    buf = io.BytesIO(); rgb.save(buf, 'PNG')
+    return 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode()
+
+def html(inner, pg=None):
+    if inner.startswith('EMOJI:'):
+        src = tint_emoji(inner[6:], pg)
+        return f'<!doctype html><meta charset="utf-8"><style>{CSS}</style><body><div class="ring"><img src="{src}" style="width:620px;filter:drop-shadow(0 0 40px rgba(60,150,255,.7))"></div></body>'
     small = ' style="font-size:104px;letter-spacing:-3px;gap:22px"' if len(inner) > 8 else ''   # long words stay inside the circle
     body = (f'<div class="word"{small}>{MARK.replace("class=\"mk\"", "class=\"mk\" style=\"width:108px;height:108px\"") if small else MARK}<span>{inner}</span></div>' if '<' not in inner else
             f'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="url(#g)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{GRAD}{inner}</svg>')
@@ -38,7 +58,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path='/opt/pw-browsers/chromium')
     pg = br.new_page(viewport={'width': 1080, 'height': 1920})
     for i, (k, (_, inner)) in enumerate(ICONS.items(), 1):
-        f = OUT / '_h.html'; f.write_text(html(inner)); pg.goto(f.as_uri()); pg.wait_for_timeout(300)
+        f = OUT / '_h.html'; f.write_text(html(inner, pg)); pg.goto(f.as_uri()); pg.wait_for_timeout(300)
         pg.screenshot(path=str(OUT / f'highlight-{i}-{k}.png')); f.unlink()
     br.close()
 
