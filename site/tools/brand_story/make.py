@@ -92,7 +92,7 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path='/opt/pw-browsers/chromium')
     pg = br.new_page(viewport={'width': 1080, 'height': 1920})
-    for i, h in enumerate([cover, cta], 1):   # two slides; manifesto kept for later use
+    for i, h in enumerate([cover, manifesto, cta], 1):
         f = OUT / '_b.html'; f.write_text(h); pg.goto(f.as_uri()); pg.wait_for_timeout(500)
         pg.screenshot(path=str(OUT / f'brand-story-{i}.png')); f.unlink()
     br.close()
