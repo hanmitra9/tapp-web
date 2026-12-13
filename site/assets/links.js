@@ -138,7 +138,7 @@
     + '@media (max-width:360px){#wbbar .wb-sep,#wbbar .wb-k{display:none}}@media (max-width:440px){#wbbar .wb-h{font-size:13px}#wbbar .wb-h i{font-size:16px}#wbbar .wb-sep{display:none}}'
     + '@media (prefers-reduced-motion:reduce){#wbbar::after{display:none}}';
   var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-  var a = document.createElement('a'); a.id = 'wbbar'; a.href = 'webinar.html';
+  var a = document.createElement('a'); a.id = 'wbbar'; a.href = 'webinar.html#ep1';
   a.innerHTML = '<span class="wb-k">WEBINAR #1</span><span class="wb-sep"></span>'
     + '<span class="wb-h">Side Hustle dari Rumah, <i>tanpa modal.</i></span><span class="wb-sep s2"></span>'
     + '<span class="wb-d">Minggu, 27 Des · 19.00 WIB · Gratis</span>'
