@@ -79,7 +79,7 @@ cta = page(f'''
 <div style="position:absolute;top:150px;left:0;right:0;display:flex;justify-content:center"><div class="logo">{mark(64, 60)}</div></div>
 <div style="position:absolute;top:290px;left:0;right:0;text-align:center">
   <h1 style="font:400 100px/1.08 G;letter-spacing:-3px">Siap <span class="grad">scale</span><br>konten brand-mu?</h1>
-  <p style="margin:34px auto 0;max-width:780px;font:400 38px/1.4 G;color:rgba(255,255,255,.72)">Free consultation with the TAPP team.</p>
+  <p style="margin:34px auto 0;max-width:780px;font:400 38px/1.4 G;color:rgba(255,255,255,.72)">Konsultasi gratis dengan tim TAPP.</p>
   <div style="display:inline-flex;align-items:center;gap:18px;margin-top:52px;padding:24px 44px;border-radius:26px;background:#fff;color:#0b0d12;font:500 38px G;letter-spacing:.5px">
     <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#1572DA" stroke-width="2.4" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Chat WhatsApp</div>
 </div>
