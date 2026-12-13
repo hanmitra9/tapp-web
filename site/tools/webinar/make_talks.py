@@ -21,6 +21,7 @@ DC = '<svg viewBox="0 0 24 24" width="38" height="38" fill="#fff" style="flex:no
 CSS = f'''
 @font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTight-Variable.woff2')}}
 @font-face{{font-family:G;src:url('{R.as_uri()}/assets/fonts/Geist-Variable.woff2')}}
+@font-face{{font-family:SI;src:url('{(R / 'tools/brand_story/InstrumentSerif-Italic.woff2').as_uri()}')}}
 *{{margin:0;padding:0;box-sizing:border-box}}
 body{{width:1080px;overflow:hidden;position:relative;color:#F4F4F5;font-family:G;background:#060608}}
 .abs{{position:absolute}}
@@ -32,8 +33,11 @@ body{{width:1080px;overflow:hidden;position:relative;color:#F4F4F5;font-family:G
 .pill{{display:inline-flex;align-items:center;gap:14px;padding:12px 26px 12px 12px;border-radius:999px;background:rgba(255,255,255,.04);
   border:1px solid rgba(255,255,255,.10);font:500 26px G;color:#d8e8fb;letter-spacing:.3px}}
 .pill .d{{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)}}
-h1{{font:500 96px/1.04 IT;letter-spacing:-2.5px;text-align:center}}
-h1 span{{background:linear-gradient(96deg,#E2EFFD,#A4CCF8 32%,#54A0F1 68%,#0E64C0);-webkit-background-clip:text;color:transparent}}
+h1{{font:500 84px/1 IT;letter-spacing:-2.5px;text-align:center}}
+h1 em{{display:block;font:italic 400 176px/.92 SI;letter-spacing:-3px;padding:0 20px 14px;
+  background:linear-gradient(96deg,#F2F7FE,#A4CCF8 30%,#54A0F1 64%,#1A6FD2);-webkit-background-clip:text;color:transparent;
+  filter:drop-shadow(0 10px 40px rgba(40,130,255,.35))}}
+h1 .u{{display:block;width:360px;height:2px;margin:6px auto 0;background:linear-gradient(90deg,transparent,#75B2F4,transparent)}}
 .tile{{position:absolute;border-radius:56px;background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);border:1px solid rgba(194,221,250,.35);
   box-shadow:0 0 0 18px rgba(40,120,240,.06),0 0 140px rgba(40,130,255,.55),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25)}}
 .ring{{position:absolute;border-radius:50%;border:1px solid rgba(117,178,244,.14)}}
@@ -73,7 +77,7 @@ def poster(h, y):
   <span style="font:600 36px IT;letter-spacing:.5px">TAPP</span></div>
 <div class="abs" style="right:64px;top:48px"><span class="nav"><i></i>Webinar Gratis · Live</span></div>
 <div class="abs" style="left:0;right:0;top:{y['pill']}px;text-align:center"><span class="pill"><span class="d">{mk(20)}</span>#TAPPTalks · Belajar clipping</span></div>
-<h1 class="abs" style="left:0;right:0;top:{y['h1']}px">Side Hustle dari Rumah<br><span>Tanpa Modal</span></h1>
+<h1 class="abs" style="left:0;right:0;top:{y['h1']}px">Side Hustle dari Rumah<em>tanpa modal.</em><span class="u"></span></h1>
 <svg class="abs" style="left:0;top:0" width="1080" height="{h}"><defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#75B2F4" stop-opacity=".2"/><stop offset=".5" stop-color="#75B2F4"/><stop offset="1" stop-color="#75B2F4" stop-opacity=".25"/></linearGradient></defs>
 {wire(w1)}{wire(w2)}<circle cx="{lc[0] + 250}" cy="{lc[1] + 60}" r="5" fill="#9cc8f7"/><circle cx="{rc[0]}" cy="{rc[1] + 60}" r="5" fill="#9cc8f7"/></svg>
 <div class="tile" style="left:{tx}px;top:{ty}px;width:{tw}px;height:{th}px"></div>
@@ -87,8 +91,8 @@ def poster(h, y):
 <div class="abs" style="left:0;right:0;top:{y['btn']}px"><div class="btns"><span class="bp">{DC}Gabung Discord</span><span class="bs">Link di bio</span></div></div>
 </body>'''
 
-feed = poster(1350, dict(pill=150, h1=228, tx=350, tw=380, ty=610, th=360, lift=130, lc=(40, 600), rc=(790, 790), info=1056, btn=1190))
-story = poster(1920, dict(pill=250, h1=336, tx=310, tw=460, ty=880, th=480, lift=170, lc=(40, 860), rc=(790, 1180), info=1500, btn=1660))
+feed = poster(1350, dict(pill=140, h1=214, tx=350, tw=380, ty=620, th=360, lift=130, lc=(40, 600), rc=(790, 790), info=1056, btn=1190))
+story = poster(1920, dict(pill=240, h1=326, tx=310, tw=460, ty=880, th=480, lift=170, lc=(40, 860), rc=(790, 1180), info=1500, btn=1660))
 
 OUT.mkdir(parents=True, exist_ok=True)
 from playwright.sync_api import sync_playwright
