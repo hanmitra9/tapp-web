@@ -525,6 +525,116 @@ MEETING = head('Jadwalkan Meeting dengan TAPP', 'Pilih jadwal 30–60 menit deng
 '''
 (ROOT / 'meeting.html').write_text(MEETING.replace('__SITE_URL__', SITE_URL))
 
+# ───────────────────────────── Webinar registration (/webinar) ─────────────────────────────
+WEBINAR = head('Daftar Webinar Gratis TAPP: Side Hustle dari Rumah, Tanpa Modal', 'Webinar gratis bareng Arya Satria (Co-Founder TAPP): cara dapat cuan dari HP lewat clipping. Minggu, 27 Desember 2026, 19.00 WIB via Discord.', 'webinar') + header('') + '''
+<main>
+  <div class="mtg">
+    <div style="display: flex; flex-direction: column; gap: 18px; align-items: flex-start">
+      <span class="pill">Webinar Gratis · #TAPPTalks</span>
+      <h1 class="h1">Side Hustle dari Rumah<br><span>Tanpa Modal</span></h1>
+      <p class="lead">Belajar cara dapat cuan dari HP lewat clipping: ambil campaign, bikin klip FYP, dan cairkan penghasilan ke e-wallet. Daftar dulu, link Discord muncul setelah kamu kirim form.</p>
+      <div class="wb-spk"><img src="assets/webinar-speaker.webp" alt="Arya Satria" width="56" height="56"><div><b>Arya Satria</b><span>Pembicara · Co-Founder TAPP</span></div></div>
+      <div class="mtg-points">
+        <div><b>Minggu, 27 Desember 2026</b><span>19.00 WIB – selesai</span></div>
+        <div><b>Online via Discord</b><span>Link muncul setelah daftar</span></div>
+        <div><b>Gratis untuk umum</b><span>Cukup HP, tanpa modal</span></div>
+      </div>
+    </div>
+    <form id="wb" class="mtg-card" novalidate>
+      <div class="mtg-step"><span class="mtg-n">01</span><b>Data diri</b></div>
+      <div class="fgrid">
+        <label>Nama lengkap<input name="name" autocomplete="name" required maxlength="80"></label>
+        <label>Nomor WhatsApp<input name="whatsapp" type="tel" autocomplete="tel" required placeholder="08…" maxlength="20"></label>
+        <label><span>Email <span class="mtg-muted">(opsional)</span></span><input name="email" type="email" autocomplete="email" maxlength="160"></label>
+        <label>Kota domisili<input name="city" autocomplete="address-level2" required maxlength="60"></label>
+        <label>Usia<select name="age" required><option value="">Pilih</option><option value="<18">Di bawah 18</option><option value="18-22">18–22</option><option value="23-27">23–27</option><option value="28-35">28–35</option><option value=">35">Di atas 35</option></select></label>
+        <label>Kesibukan<select name="occupation" required><option value="">Pilih</option><option value="pelajar">Pelajar</option><option value="mahasiswa">Mahasiswa</option><option value="karyawan">Karyawan</option><option value="freelancer">Freelancer</option><option value="belum-bekerja">Belum bekerja</option><option value="lainnya">Lainnya</option></select></label>
+      </div>
+      <div class="mtg-step"><span class="mtg-n">02</span><b>Konten</b></div>
+      <div class="fgrid">
+        <div class="wide"><span class="wb-l">Platform yang kamu pakai</span><div class="wb-chips" id="plat"><button type="button" data-v="tiktok" aria-pressed="false">TikTok</button><button type="button" data-v="instagram" aria-pressed="false">Instagram</button><button type="button" data-v="youtube" aria-pressed="false">YouTube</button></div></div>
+        <label class="wide"><span>Username TikTok / IG <span class="mtg-muted">(opsional)</span></span><input name="handle" placeholder="@" maxlength="60"></label>
+        <label>Pernah bikin klip?<select name="exp" required><option value="">Pilih</option><option value="belum">Belum pernah</option><option value="pernah">Pernah coba</option><option value="rutin">Sudah rutin</option></select></label>
+        <label>Tahu TAPP dari mana?<select name="source" required><option value="">Pilih</option><option value="instagram">Instagram</option><option value="tiktok">TikTok</option><option value="teman">Teman</option><option value="discord">Discord</option><option value="lainnya">Lainnya</option></select></label>
+        <label class="wide"><span>Pertanyaan untuk pembicara <span class="mtg-muted">(opsional)</span></span><textarea name="question" rows="3" maxlength="500"></textarea></label>
+      </div>
+      <div id="msg" role="alert"></div>
+      <button class="btn" id="go" type="submit" style="width: 100%; height: 50px">Daftar Sekarang, Gratis</button>
+    </form>
+  </div>
+</main>
+<style>
+.mtg{display:grid;grid-template-columns:minmax(0,0.9fr) minmax(0,1.1fr);gap:56px;align-items:start}
+.mtg-points{display:flex;flex-direction:column;gap:10px;width:100%}
+.mtg-points div{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;background:#0F0F13;border:1px solid var(--line)}
+.mtg-points b{font-size:15px}.mtg-points span{font-size:14px;color:var(--t2)}
+.mtg-card{display:flex;flex-direction:column;gap:14px;padding:24px;border-radius:20px;background:linear-gradient(180deg,#15151D,#0D0D12 55%,#0A0A0E);border:1px solid rgba(255,255,255,0.08);box-shadow:inset 0 1px 0 rgba(255,255,255,0.05),0 30px 70px -40px rgba(12,101,196,0.7)}
+.mtg-step{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:15px}
+.mtg-n{display:inline-flex;width:28px;height:28px;align-items:center;justify-content:center;border-radius:9px;background:rgba(12,101,196,0.18);border:1px solid rgba(117,178,244,0.35);font-size:12px;color:var(--bl2)}
+.mtg-muted{color:var(--t3);font-weight:400}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.fgrid label{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--t2)}
+.fgrid .wide{grid-column:1/-1}
+.fgrid input,.fgrid select,.fgrid textarea{font:inherit;font-size:15px;color:#F4F4F5;background:#0B0B10;border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:11px 12px;outline:none}
+.fgrid input:focus,.fgrid select:focus,.fgrid textarea:focus{border-color:#55A0F1}
+.wb-l{display:block;font-size:13px;color:var(--t2);margin-bottom:6px}
+.wb-chips{display:flex;gap:8px;flex-wrap:wrap}
+.wb-chips button{height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:#111116;color:#E4E4E7;font:inherit;font-size:14px;cursor:pointer}
+.wb-chips button.on{background:linear-gradient(180deg,#55A0F1,#0C65C4);border-color:rgba(194,221,250,0.4);color:#FFFFFF}
+.wb-spk{display:flex;align-items:center;gap:14px;padding:10px 18px 10px 10px;border-radius:18px;background:#0F0F13;border:1px solid var(--line)}
+.wb-spk img{width:56px;height:56px;border-radius:14px;object-fit:cover;object-position:50% 12%;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)}
+.wb-spk b{display:block;font-size:16px}.wb-spk span{font-size:13px;color:var(--bl2)}
+#msg:empty{display:none}
+#msg{padding:12px 14px;border-radius:12px;font-size:14px;line-height:21px}
+#msg.err{background:rgba(255,90,95,0.1);border:1px solid rgba(255,90,95,0.35);color:#FFB4B6}
+.mtg-done{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.mtg-done h2{font-size:26px;font-weight:500;letter-spacing:-0.02em}
+.mtg-done p{color:var(--t2);font-size:15px;line-height:24px}
+@media (max-width:900px){.mtg{grid-template-columns:minmax(0,1fr);gap:32px}.fgrid{grid-template-columns:minmax(0,1fr)}.mtg-card{padding:18px}}
+</style>
+''' + FOOT + r'''
+<script>
+(function () {
+  var c = window.TAPP_CONFIG || {};
+  var form = document.getElementById('wb'), msg = document.getElementById('msg'), go = document.getElementById('go'), plat = document.getElementById('plat');
+  plat.querySelectorAll('button').forEach(function (b) { b.onclick = function () { b.classList.toggle('on'); b.setAttribute('aria-pressed', String(b.classList.contains('on'))); }; });
+  function fail(t) { msg.className = 'err'; msg.textContent = t; }
+  var ERR = { webinar_invalid: 'Ada isian yang belum valid. Cek lagi ya.', webinar_rate_limited: 'Sedang ramai. Coba lagi beberapa menit lagi.', webinar_closed: 'Pendaftaran webinar ini sudah ditutup.' };
+  form.onsubmit = function (e) {
+    e.preventDefault(); msg.textContent = '';
+    var f = form.elements, wa = f.whatsapp.value.trim(), em = f.email.value.trim();
+    var platforms = Array.prototype.map.call(plat.querySelectorAll('button.on'), function (b) { return b.getAttribute('data-v'); });
+    if (f.name.value.trim().length < 2) return fail('Isi nama lengkapmu.');
+    if (!/^\+?[0-9][0-9 -]{7,19}$/.test(wa)) return fail('Nomor WhatsApp belum valid.');
+    if (em && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) return fail('Email belum valid.');
+    if (f.city.value.trim().length < 2) return fail('Isi kota domisilimu.');
+    if (!f.age.value) return fail('Pilih usia.');
+    if (!f.occupation.value) return fail('Pilih kesibukanmu saat ini.');
+    if (!platforms.length) return fail('Pilih minimal satu platform.');
+    if (!f.exp.value) return fail('Pilih pengalaman bikin klip.');
+    if (!f.source.value) return fail('Pilih dari mana kamu tahu TAPP.');
+    go.disabled = true; go.textContent = 'Mengirim…';
+    fetch(c.SUPABASE_URL + '/rest/v1/rpc/register_webinar', { method: 'POST', headers: { apikey: c.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_name: f.name.value.trim(), p_whatsapp: wa, p_city: f.city.value.trim(), p_age_range: f.age.value, p_occupation: f.occupation.value,
+        p_platforms: platforms, p_experience: f.exp.value, p_source: f.source.value, p_email: em || null, p_handle: f.handle.value.trim() || null, p_question: f.question.value.trim() || null }) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || 'http'); return j; }); })
+      .then(function () {
+        var dc = c.DISCORD_URL || '#';
+        form.innerHTML = '<div class="mtg-done"><span class="mtg-n">&#10003;</span><h2>Kamu sudah terdaftar!</h2><p>Sampai ketemu <b style="color:#F4F4F5">Minggu, 27 Desember 2026 pukul 19.00 WIB</b>. Webinar berlangsung di Discord TAPP, gabung sekarang supaya tidak ketinggalan.</p><a class="btn" href="' + dc + '" target="_blank" rel="noopener" style="height:50px;padding:0 26px">Gabung Discord TAPP</a><p style="font-size:13px">Kalau ada perubahan jadwal, kami kabari lewat WhatsApp.</p></div>';
+      })
+      .catch(function (err) {
+        go.disabled = false; go.textContent = 'Daftar Sekarang, Gratis';
+        var key = Object.keys(ERR).filter(function (k) { return String(err.message).indexOf(k) === 0; })[0];
+        fail(key ? ERR[key] : 'Pendaftaran belum terkirim karena gangguan koneksi. Coba lagi.');
+      });
+  };
+})();
+</script>
+</body>
+</html>
+'''
+(ROOT / 'webinar.html').write_text(WEBINAR.replace('__SITE_URL__', SITE_URL))
+
 # ───────────────────────────── Contact ─────────────────────────────
 _cards = (ROOT / 'src' / 'generator' / 'contact_cards.html').read_text()
 _svgs = re.findall(r'<svg.*?</svg>', _cards, flags=re.S)
@@ -625,7 +735,7 @@ NOTFOUND = head('Halaman tidak ditemukan | TAPP', 'Halaman ini tidak ada di TAPP
 # ───────────────────────────── robots + sitemap ─────────────────────────────
 (ROOT / 'robots.txt').write_text(f"User-agent: *\nAllow: /\nDisallow: /src/\nDisallow: /tools/\n\nSitemap: {SITE_URL}/sitemap.xml\n")
 from blog_posts import POSTS as _BP
-urls = ['', 'campaigns', 'privacy', 'terms', 'meeting', 'contact', 'blog'] + [f"blog-{b['slug']}" for b in _BP]
+urls = ['', 'campaigns', 'privacy', 'terms', 'meeting', 'webinar', 'contact', 'blog'] + [f"blog-{b['slug']}" for b in _BP]
 # lastmod = last commit that touched the page (helps search engines re-crawl changed pages, e.g. the favicon)
 import subprocess, datetime
 def _lastmod(u):

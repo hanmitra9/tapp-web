@@ -466,6 +466,15 @@ export async function countNewMeetings(): Promise<number> {
 export const updateMeeting = (id: string, status: MeetingStatus, meetLink: string | null, note: string | null) =>
   rpc('admin_update_meeting', { p_id: id, p_status: status, p_meet_link: meetLink, p_note: note });
 
+// ── Webinar registrations (website /webinar, migration 088) ──
+export type WebinarReg = { id: string; event: string; name: string; whatsapp: string; email: string | null; city: string; age_range: string;
+  occupation: string; platforms: string[]; handle: string | null; experience: string; source: string; question: string | null; created_at: string };
+export async function listWebinarRegs(): Promise<WebinarReg[]> {
+  const { data, error } = await supabase.from('webinar_registrations').select('*').order('created_at', { ascending: false }).limit(5000);
+  if (error) throw error;
+  return data as WebinarReg[];
+}
+
 // ── Automatic view filtering (migration 030) ──
 export type AutoQualify = { enabled: boolean; held: number; auto_24h: number; manual_24h: number };
 export async function fetchAutoQualify(): Promise<AutoQualify> {
