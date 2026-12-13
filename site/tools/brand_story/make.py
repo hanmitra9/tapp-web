@@ -20,7 +20,7 @@ WA = '+62 823-2916-0953'
 CSS = f'''
 @font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTight-Variable.woff2')}}
 @font-face{{font-family:G;src:url('{R.as_uri()}/assets/fonts/Geist-Variable.woff2')}}
-@font-face{{font-family:Sig;src:url('{(H / "MrsSaintDelafield.woff2").as_uri()}')}}
+@font-face{{font-family:Sig;src:url('{(H / "MonsieurLaDoulaise.woff2").as_uri()}')}}
 *{{margin:0;padding:0;box-sizing:border-box}}
 body{{width:1080px;height:1920px;overflow:hidden;position:relative;color:#fff;font-family:G;
   background:radial-gradient(55% 35% at 18% 30%,rgba(40,110,220,.20),transparent 70%),radial-gradient(60% 40% at 90% 85%,rgba(30,90,200,.16),transparent 70%),linear-gradient(180deg,#0b0d12,#050608)}}
@@ -51,8 +51,8 @@ manifesto = page(f'''
   <b style="font-weight:700;color:#fff">Kami percaya konten yang bagus layak mendapat jangkauan yang luas.</b>
   TAPP dibangun untuk menghubungkan brand dengan jaringan kreator, menyebarkan kontenmu di TikTok, Reels, dan Shorts, dengan views yang terukur.
 </div>
-<div style="position:absolute;left:96px;top:1010px;font:400 230px/1 Sig;color:rgba(255,255,255,.9);transform:rotate(-4deg)">tapp</div>
-<div class="logo" style="position:absolute;left:100px;top:1300px;font-size:64px;letter-spacing:-2px;gap:14px">{mark(64, 60)}TAPP</div>
+<div style="position:absolute;left:96px;top:930px;font:400 250px/1 Sig;color:rgba(255,255,255,.9);transform:rotate(-4deg)">tapp</div>
+<div class="logo" style="position:absolute;left:100px;top:1270px;font-size:64px;letter-spacing:-2px;gap:14px">{mark(64, 60)}TAPP</div>
 ''')
 
 chat = f'''
