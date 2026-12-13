@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Daftar Webinar Gratis TAPP: Side Hustle dari Rumah, Tanpa Modal</title>
-<meta name="description" content="Webinar gratis bareng Arya Satria (Co-Founder TAPP): cara dapat cuan dari HP lewat clipping. Minggu, 27 Desember 2026, 19.00 WIB via Discord.">
+<meta name="description" content="Webinar gratis bareng Arya Satria (Co-Founder TAPP): cara dapat cuan dari HP lewat clipping. Minggu, 27 Desember 2026, 19.00 WIB, online.">
 <meta name="theme-color" content="#07070A">
 <link rel="icon" href="assets/tapp-mark.svg" type="image/svg+xml">
 <link rel="icon" href="assets/icons/favicon-48.png" sizes="48x48" type="image/png">
@@ -20,7 +20,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://tappcreators.com/webinar">
 <meta property="og:title" content="Daftar Webinar Gratis TAPP: Side Hustle dari Rumah, Tanpa Modal">
-<meta property="og:description" content="Webinar gratis bareng Arya Satria (Co-Founder TAPP): cara dapat cuan dari HP lewat clipping. Minggu, 27 Desember 2026, 19.00 WIB via Discord.">
+<meta property="og:description" content="Webinar gratis bareng Arya Satria (Co-Founder TAPP): cara dapat cuan dari HP lewat clipping. Minggu, 27 Desember 2026, 19.00 WIB, online.">
 <meta property="og:url" content="https://tappcreators.com/webinar">
 <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
@@ -37,13 +37,13 @@
 <main>
   <div class="mtg">
     <div style="display: flex; flex-direction: column; gap: 18px; align-items: flex-start">
-      <span class="pill">Webinar Gratis · #TAPPTalks</span>
+      <span class="pill">Webinar #1 · Gratis · #TAPPTalks</span>
       <h1 class="h1">Side Hustle dari Rumah<br><span>Tanpa Modal</span></h1>
-      <p class="lead">Belajar cara dapat cuan dari HP lewat clipping: ambil campaign, bikin klip FYP, dan cairkan penghasilan ke e-wallet. Daftar dulu, link Discord muncul setelah kamu kirim form.</p>
+      <p class="lead">Belajar cara dapat cuan dari HP lewat clipping: ambil campaign, bikin klip FYP, dan cairkan penghasilan ke e-wallet. Daftar dulu, link grup WhatsApp peserta muncul setelah kamu kirim form.</p>
       <div class="wb-spk"><img src="assets/webinar-speaker.webp" alt="Arya Satria" width="56" height="56"><div><b>Arya Satria</b><span>Pembicara · Co-Founder TAPP</span></div></div>
       <div class="mtg-points">
         <div><b>Minggu, 27 Desember 2026</b><span>19.00 WIB – selesai</span></div>
-        <div><b>Online via Discord</b><span>Link muncul setelah daftar</span></div>
+        <div><b>Online, dari mana saja</b><span>Link grup WhatsApp muncul setelah daftar</span></div>
         <div><b>Gratis untuk umum</b><span>Cukup HP, tanpa modal</span></div>
       </div>
     </div>
@@ -115,7 +115,7 @@
 </footer>
 </div>
 <script src="assets/config.js"></script>
-<script src="assets/links.js?v=3"></script>
+<script src="assets/links.js?v=4"></script>
 <script>
 (function () {
   var c = window.TAPP_CONFIG || {};
@@ -142,8 +142,8 @@
         p_platforms: platforms, p_experience: f.exp.value, p_source: f.source.value, p_email: em || null, p_handle: f.handle.value.trim() || null, p_question: f.question.value.trim() || null }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || 'http'); return j; }); })
       .then(function () {
-        var dc = c.DISCORD_URL || '#';
-        form.innerHTML = '<div class="mtg-done"><span class="mtg-n">&#10003;</span><h2>Kamu sudah terdaftar!</h2><p>Sampai ketemu <b style="color:#F4F4F5">Minggu, 27 Desember 2026 pukul 19.00 WIB</b>. Webinar berlangsung di Discord TAPP, gabung sekarang supaya tidak ketinggalan.</p><a class="btn" href="' + dc + '" target="_blank" rel="noopener" style="height:50px;padding:0 26px">Gabung Discord TAPP</a><p style="font-size:13px">Kalau ada perubahan jadwal, kami kabari lewat WhatsApp.</p></div>';
+        var dc = c.WEBINAR_WA_URL || '#';
+        form.innerHTML = '<div class="mtg-done"><span class="mtg-n">&#10003;</span><h2>Kamu sudah terdaftar!</h2><p>Sampai ketemu <b style="color:#F4F4F5">Minggu, 27 Desember 2026 pukul 19.00 WIB</b>. Semua info dan link webinar dibagikan di grup WhatsApp peserta, gabung sekarang supaya tidak ketinggalan.</p><a class="btn" href="' + dc + '" target="_blank" rel="noopener" style="height:50px;padding:0 26px">Gabung Grup WhatsApp</a><p style="font-size:13px">Kalau ada perubahan jadwal, kami kabari di grup.</p></div>';
       })
       .catch(function (err) {
         go.disabled = false; go.textContent = 'Daftar Sekarang, Gratis';
