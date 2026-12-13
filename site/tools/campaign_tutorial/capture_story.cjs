@@ -23,7 +23,7 @@ const sub = (id, status, qv, earned, ago) => ({ id, campaign_id: CID, campaign_t
 
 
 const IG = (v) => ({ id: 'p2', platform: 'instagram', handle: 'rani.clips', profile_url: 'https://instagram.com/rani.clips', followers: 3400,
-  verified_at: v ? '2026-12-10T00:00:00Z' : null, bio_code: v ? null : 'TAPP-7K2QX', bio_status: v ? 'verified' : 'pending', bio_note: null });
+  verified_at: v ? '2026-12-10T00:00:00Z' : null, bio_code: v ? null : 'TAPP-7K2QXM', bio_status: v ? 'verified' : 'code_issued', bio_note: null });
 const CAPS = ['Cara dapet duit dari clipping 🔥', 'Behind the scene TAPP', 'Tips hook 3 detik pertama', 'Clip kemarin tembus FYP', 'POV: pertama kali submit', 'Edit 9:16 cepet banget'];
 const VIDEOS = CAPS.map((c, i) => ({ platform: 'instagram', url: `https://www.instagram.com/reel/DQx${i}AbCdEf/`, thumb: `https://thumbs.tapp.test/t${i + 1}.jpg`,
   caption: c, author: 'rani.clips', views: [12400, 8100, 23900, 5300, 3100, 1800][i], likes: [980, 610, 2100, 410, 220, 130][i], comments: [41, 22, 96, 18, 9, 4][i],
@@ -43,14 +43,16 @@ function data(joined, accounts) {
     campaign_assets: joined ? [{ id: 'a1', kind: 'link', title: 'Bahan editing TAPP (Google Drive)', url: 'https://drive.google.com/drive/folders/x', storage_path: null }] : [],
     my_submissions: joined === 'subs' ? subs : [],
     campaign_creators: joined ? [{ id: 'cc1', status: 'joined', joined_at: new Date(now - DAY).toISOString(), campaign: { id: CID, title: base.title, status: 'active', cpm: 3000, submission_deadline: null, brand: { name: 'TAPP' } } }] : [],
-    join_campaign: null, submit_content: { id: 'new1' }, issue_bio_code: { code: 'TAPP-7K2QX', status: 'pending' },
+    join_campaign: null, submit_content: { id: 'new1' }, issue_bio_code: { code: 'TAPP-7K2QXM', status: 'code_issued' },
     creator_home: { available: 0, active: 1, qualified_views: 0, total_earned: 0 },
   };
 }
-async function shot(br, name, url, joined, accounts, act) {
+const BOXES = {};
+// hl: returns the locator of the element shown enlarged next to the phone; its box (CSS px) goes to boxes.json.
+async function shot(br, name, url, joined, accounts, act, hl) {
   const ctx = await br.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
-  await page.addInitScript(({ k, v }) => { localStorage.setItem(k, v); localStorage.setItem('tapp:community:discord', '1'); },
+  await page.addInitScript(({ k, v }) => { localStorage.setItem(k, v); localStorage.setItem('tapp:community:discord', '1'); localStorage.setItem('tapp:guide:308cef5f-67bb-4685-919f-1d20e86fadff', '1'); },
     { k: `sb-${REF}-auth-token`, v: JSON.stringify({ access_token: token, refresh_token: 'r', token_type: 'bearer', expires_in: 3600, expires_at: Math.floor(now / 1000) + 3600, user }) });
   const d = data(joined, accounts);
   await page.route('**/auth/v1/**', (r) => r.fulfill({ json: user }));
@@ -80,27 +82,37 @@ async function shot(br, name, url, joined, accounts, act) {
     for (let n; (n = w.nextNode());) if (/Rp\s?[\d.]/.test(n.textContent)) n.parentElement.style.filter = 'blur(7px)';
   });
   await page.screenshot({ path: OUT + name + '.png' });
+  if (hl) { const h = await hl(page); BOXES[name] = h && h.boundingBox ? await h.boundingBox().catch(() => null) : h; }
   await ctx.close();
 }
+const btn = (name) => (p) => p.getByRole('button', { name }).last();
 (async () => {
   require('fs').mkdirSync(OUT, { recursive: true });
   const br = await chromium.launch();
-  await shot(br, '1-detail', `/campaign/${CID}`, false, [TIKTOK]);
-  await shot(br, '2-akun', `/take/${CID}`, false, [IG(false), TIKTOK]);
-  await shot(br, '3-verif', `/take/${CID}`, false, [IG(false)], async (p) => {
+  await shot(br, '1-feed', '/dashboard/campaigns', false, [TIKTOK], null, btn('Ikut campaign'));
+  await shot(br, '2-detail', `/campaign/${CID}`, false, [TIKTOK], null, btn('Ambil Campaign'));
+  await shot(br, '3-akun', `/take/${CID}`, false, [IG(false), TIKTOK], null, btn('Gabung & Lanjut'));
+  await shot(br, '4-verif', `/take/${CID}`, false, [IG(false)], async (p) => {
     await p.getByText('Selanjutnya').last().click(); await p.waitForTimeout(1200);
-  });
+  }, (p) => p.getByRole('button', { name: /Salin kode/ }));
+  await shot(br, '5-workspace', `/workspace/${CID}`, true, [IG(true)], async (p) => {
+    await p.getByText('Konten sumber', { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: 'center' })); await p.waitForTimeout(500);
+  }, (p) => p.getByText('Bahan editing TAPP (Google Drive)').locator('xpath=ancestor::*[@role="button" or @role="link"][1]'));
   const pick = async (p) => {
     await p.getByText(CAPS[0]).first().click(); await p.waitForTimeout(300);
     await p.getByText(CAPS[2]).first().click(); await p.waitForTimeout(300);
     await p.getByText('Pilih Video', { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: 'start' })); await p.waitForTimeout(400);
   };
-  await shot(br, '4-video', `/take/${CID}`, true, [IG(true)], pick);
-  await shot(br, '5-done', `/take/${CID}`, true, [IG(true)], async (p) => {
+  await shot(br, '6-video', `/take/${CID}`, true, [IG(true)], pick, (p) => p.getByRole('checkbox', { name: new RegExp(CAPS[2]) }).first());
+  await shot(br, '7-done', `/take/${CID}`, true, [IG(true)], async (p) => {
     await pick(p);
-    await p.getByRole('checkbox', { name: /Video milikku/ }).click().catch(async () => { await p.getByText('Video milikku, publik, dan sesuai brief.').click(); });
+    await p.getByText('Video milikku, publik, dan sesuai brief.').click();
     await p.getByText(/^Submit 2 Video$/).click(); await p.waitForTimeout(2000);
+  }, (p) => p.getByText('Link terverifikasi').first().locator('xpath=ancestor::div[2]'));
+  await shot(br, '8-status', '/dashboard/activity', 'subs', [IG(true)], null, async (p) => {   // the status summary tile: from the first step icon to the last label, plus padding
+    const a = await p.getByText('Direview', { exact: true }).first().boundingBox(), b = await p.getByText('Masuk saldo', { exact: true }).first().boundingBox();
+    return { x: 24, y: a.y - 86, width: 342, height: b.y + b.height - a.y + 104 };
   });
-  await shot(br, '6-status', '/dashboard/activity', 'subs', [IG(true)]);
+  require('fs').writeFileSync(OUT + 'boxes.json', JSON.stringify(BOXES, null, 1));
   await br.close();
 })();

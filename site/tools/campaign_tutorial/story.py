@@ -8,24 +8,36 @@ Screenshots come from capture_story.cjs (signed-in app against a mocked Supabase
   python3 site/tools/campaign_tutorial/story.py OUT
 Any Rp figure on screen is blurred by the capture script: public material shows no money amounts.
 """
-import pathlib, sys
+import json, pathlib, sys
 R = pathlib.Path(__file__).resolve().parents[2]
 OUT = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else 'campaign-story').resolve()
 SH = OUT / 'shots'
 MARK = (R / 'assets/tapp-mark-white.svg').read_text()
 
-BTN = lambda t: f'<div class="btn">{t}</div>'
+# (shot, title line 1, title line 2 (gradient), subtitle). Steps follow the real web flow; the floating
+# highlight is cropped from the same screenshot (box from boxes.json), so nothing on the phone is redrawn.
 STEPS = [
-  ('1-detail', 'Pilih', 'Campaign', 'Buka menu <b>Campaign</b>, cek brief-nya, lalu tekan <b>Ambil Campaign</b>.', BTN('Ambil Campaign'), 1360),
-  ('2-akun', 'Hubungkan', 'Akun Sosmed', 'Pilih akun TikTok, Instagram, atau YouTube yang kamu pakai untuk posting.', BTN('Gabung &amp; Lanjut'), 1640),
-  ('3-verif', 'Verifikasi', 'Akun Kamu', 'Tempel kode unik di bio, lalu tekan <b>Cek bio</b>. Ini bukti akun itu milikmu.',
-   '<div class="code"><span>TAPP-7K2QX</span><i>Salin</i></div>', 1180),
-  ('4-video', 'Pilih Video', 'Dari Akunmu', 'Video di akunmu muncul otomatis. Pilih klipnya, centang, lalu <b>Submit</b>.', BTN('Submit 2 Video'), 1600),
-  ('5-done', 'Klip', 'Terkirim!', 'TAPP langsung cek link-nya: akun cocok dan views terbaca.',
-   '<div class="ok"><b>✓</b><div><strong>Link terverifikasi</strong><small>Postingan cocok. Menunggu review.</small></div></div>', 1300),
-  ('6-status', 'Pantau', 'Status Klip', 'Status klip dan views dicek berkala. Dibayar per <b>qualified views</b>.',
-   '<div class="chips"><span class="c1">● Direview</span><span class="c2">● Diterima</span><span class="c3">● Ditolak</span></div>', 1250),
+  ('1-feed', 'Pilih', 'Campaign', 'Buka menu <b>Campaign</b>, pilih yang cocok, lalu tekan <b>Ikut campaign</b>.'),
+  ('2-detail', 'Cek Brief', '&amp; Ambil', 'Lihat platform dan aturannya, lalu tekan <b>Ambil Campaign</b>.'),
+  ('3-akun', 'Pilih', 'Akun Sosmed', 'Pilih akun untuk posting. Belum ada? Tekan <b>Hubungkan akun</b>.'),
+  ('4-verif', 'Verifikasi', 'Akun Kamu', 'Tempel kode unik di bio, lalu tekan <b>Cek bio</b>. Cukup sekali per akun.'),
+  ('5-workspace', 'Download', 'Konten Sumber', 'Buka <b>Workspace</b>, baca panduannya, edit klip 9:16, lalu posting di akunmu.'),
+  ('6-video', 'Submit', 'Klip Kamu', 'Tekan <b>Submit Klip</b>, pilih videonya. TikTok: cukup tempel link video.'),
+  ('7-done', 'Klip', 'Terkirim!', 'TAPP langsung cek link-nya: akun cocok dan views terbaca.'),
+  ('8-status', 'Pantau', 'Status Klip', 'Views dicek berkala. Dibayar per <b>qualified views</b> setelah disetujui.'),
 ]
+BTN = lambda t: f'<div class="btn">{t}</div>'
+BOX = json.loads((SH / 'boxes.json').read_text())
+PH_TOP, SCR_TOP, K = 640, 640 + 16 + 72, 728 / 390   # phone top, screenshot top, CSS px -> slide px
+
+def floating(shot):
+    b = BOX[shot]; z = min(2.5, 900 / b['width'], 440 / b['height'])   # ~2.5x the CSS size, at most 900x440
+    w, h = b['width'] * z, b['height'] * z
+    cy = SCR_TOP + (b['y'] + b['height'] / 2) * K
+    cy = min(max(cy, PH_TOP + h / 2 + 60), 1920 - h / 2 - 110)
+    img = (SH / (shot + '.png')).as_uri()
+    return (f'<div class="float" style="top:{cy - h / 2:.0f}px;width:{w:.0f}px;height:{h:.0f}px;border-radius:{14 * z:.0f}px;'
+            f'background:url({img}) {-b["x"] * z:.0f}px {-b["y"] * z:.0f}px/{390 * z:.0f}px auto no-repeat"></div>')
 
 CSS = f'''
 @font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTight-Variable.woff2')}}
@@ -59,7 +71,8 @@ h1{{font:800 96px/0.98 IT;letter-spacing:-3px}}
 .island{{position:absolute;top:24px;left:50%;margin-left:-102px;width:204px;height:60px;background:#000;border-radius:40px;z-index:3}}
 .scr img{{width:100%;display:block}}
 /* floating highlight */
-.float{{position:absolute;left:50%;transform:translateX(-50%) rotate(-3deg);z-index:5}}
+.float{{position:absolute;left:50%;transform:translateX(-50%) rotate(-3deg);z-index:5;outline:3px solid rgba(120,180,255,.75);outline-offset:6px;
+  box-shadow:0 0 0 14px rgba(40,120,240,.12),0 0 110px rgba(40,140,255,.7),0 40px 80px rgba(0,0,0,.6)}}
 .btn{{width:780px;padding:40px 0;text-align:center;border-radius:28px;font:600 46px G;color:#fff;
   background:linear-gradient(180deg,#3d8ff0,#1462c8);border:2px solid rgba(160,205,255,.55);
   box-shadow:0 0 0 10px rgba(40,120,240,.14),0 0 90px rgba(40,140,255,.75),0 30px 60px rgba(0,0,0,.5)}}
@@ -95,18 +108,18 @@ def page(body):
            f'<div class="brand"><span class="mk">{MARK}</span>TAPP</div>{body}</body>'
 
 slides = [page(
-    '<div class="cover"><div class="pill">TUTORIAL · 6 LANGKAH</div><h1>Cara Clipping<br><span class="grad">Di TAPP</span></h1>'
+    '<div class="cover"><div class="pill">TUTORIAL · 8 LANGKAH</div><h1>Cara Clipping<br><span class="grad">Di TAPP</span></h1>'
     '<p class="sub">Ikut campaign brand, posting klip, dibayar dari views.</p></div>'
-    + phone('4-video', 'top:900px;transform:rotate(-4deg)') + '<div class="swipe">Tap untuk lanjut →</div>')]
-for i, (shot, a, b, sub, fl, fy) in enumerate(STEPS, 1):
+    + phone('6-video', 'top:900px;transform:rotate(-4deg)') + '<div class="swipe">Tap untuk lanjut →</div>')]
+for i, (shot, a, b, sub) in enumerate(STEPS, 1):
     slides.append(page(
         f'<div class="head"><div class="num">{i}</div><div><h1>{a}<br><span class="grad">{b}</span></h1><p class="sub">{sub}</p></div></div>'
-        + phone(shot) + f'<div class="float" style="top:{fy}px">{fl}</div>'))
+        + phone(shot) + floating(shot)))
 slides.append(page(
     '<div class="cover" style="top:340px"><div class="pill">SIAP MULAI?</div><h1>Mulai Clipping<br><span class="grad">Sekarang</span></h1>'
     '<p class="sub">Daftar gratis dan ambil campaign pertamamu di</p>'
     '<div class="float" style="position:relative;left:auto;transform:rotate(-2deg);margin:50px auto 0;width:max-content">' + BTN('tappcreators.com') + '</div></div>'
-    + phone('6-status', 'top:1080px;transform:rotate(3deg)')))
+    + phone('8-status', 'top:1080px;transform:rotate(3deg)')))
 
 OUT.mkdir(parents=True, exist_ok=True)
 from playwright.sync_api import sync_playwright
