@@ -1,0 +1,309 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:IT;src:url(InterTight-Variable.woff2);font-weight:100 900}
+:root{--blue:#3D8BF0;--deep:#0C65C4;--light:#A4CCF8;--ink:#F4F4F5;--mute:#71717A}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#050507}
+body{font-family:IT,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-feature-settings:'tnum' 1}
+#stage{position:absolute;inset:0;overflow:hidden}
+.sc{position:absolute;inset:0;opacity:0;will-change:opacity,transform}
+.c{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.cap{position:absolute;left:0;right:0;top:1370px;text-align:center;font-size:44px;font-weight:450;letter-spacing:-.3px;color:#E9E9EC;padding:0 90px;line-height:1.3;text-shadow:0 2px 18px rgba(0,0,0,.9)}
+.cap span{opacity:0;display:inline-block;margin:0 .14em}
+.kick{font-size:26px;font-weight:600;letter-spacing:8px;text-transform:uppercase;color:var(--mute)}
+.big{font-weight:600;letter-spacing:-.04em;line-height:.95;white-space:nowrap}
+.grad{background:linear-gradient(180deg,#E2EFFD 0%,#7DB8F5 45%,#2F7FE0 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.glow{filter:drop-shadow(0 0 40px rgba(61,139,240,.55))}
+.phone{position:absolute;width:500px;height:1010px;border-radius:70px;border:2px solid rgba(255,255,255,.18);overflow:hidden;background:#0A0A0E}
+.card{border-radius:26px;background:linear-gradient(180deg,#1C1C24,#121218);border:1px solid rgba(255,255,255,.06)}
+.chip{display:inline-flex;align-items:center;gap:14px;padding:20px 34px;border-radius:999px;font-size:36px;font-weight:550;border:1px solid rgba(164,204,248,.3);background:rgba(61,139,240,.10);color:#DCEBFC}
+#grain{position:absolute;inset:0;pointer-events:none;opacity:.07;mix-blend-mode:overlay;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 80% at 50% 45%,transparent 55%,rgba(0,0,0,.75) 100%)}
+#bars{position:absolute;inset:0;pointer-events:none}
+</style></head>
+<body><div id="stage"></div><div id="vig"></div><div id="grain"></div><div class="cap" id="cap"></div>
+<script>
+const MARK = `MARK_SVG`;
+const $ = (s, r = document) => r.querySelector(s);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const seg = (t, a, b) => cl((t - a) / (b - a));
+const eo = (x) => 1 - Math.pow(1 - x, 3);           // ease out
+const eio = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = (x) => { const c = 1.5; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const lerp = (a, b, p) => a + (b - a) * p;
+const fmtK = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + 'M' : n >= 1e3 ? (n / 1e3).toFixed(n < 1e4 ? 1 : 0).replace('.', ',') + 'K' : Math.round(n) + '';
+const dots = (n) => Math.round(n).toLocaleString('id-ID');
+const pop = (el, p, dy = 40) => { el.style.opacity = eo(p); el.style.transform = (el.dataset.base || '') + ` translateY(${(1 - eo(p)) * dy}px)`; };
+const stage = $('#stage');
+const ic = {
+  eye: '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  loop: '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  play: '<path d="M7 4v16l13-8z"/>',
+  cut: '<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.1 15.9M14.5 14.5 20 20M8.1 8.1 12 12"/>',
+};
+const svg = (k, s = 48, c = 'currentColor', w = 2) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${ic[k]}</svg>`;
+
+// ── VO / subtitles: [start, end, text] — chunks split on "…" and "." ──
+const VO = [
+  [0.4, 6, 'Rata-rata, kita habisin sekitar tiga jam sehari… di sosial media.'],
+  [6.4, 13, 'Scroll. Nonton. Like. Lanjut. Besok… diulang lagi.'],
+  [13.4, 20, 'Tapi pernah kepikiran nggak… tiga jam itu sebenarnya punya siapa?'],
+  [20.4, 30, 'Brand bayar buat dapetin atensi kamu. Kreator dibayar karena ditonton. Platform makin besar… karena kamu nggak berhenti scroll.'],
+  [30.4, 37, 'Atensi itu mata uang. Dan selama ini… kamu cuma di sisi yang ngeluarin.'],
+  [37.4, 45, 'Bedanya consumer sama producer cuma satu. Yang satu nonton. Yang satu… bikin orang nonton.'],
+  [45.4, 54, 'Dan kamu nggak harus mulai dari nol. Nggak perlu muka di kamera. Nggak perlu alat mahal. Nggak perlu modal.'],
+  [54.4, 63, 'Cukup ambil momen terbaik dari video yang udah ada. Potong. Kasih caption. Upload.'],
+  [63.4, 72, 'Namanya clipping. Satu video panjang bisa jadi puluhan klip. Satu klip bisa ditonton ribuan… bahkan jutaan orang.'],
+  [72.4, 78, 'Dan sekarang… setiap views itu bisa dihitung.'],
+  [78.4, 90, 'Di TAPP, brand buka campaign. Kamu ambil, bikin klip, upload ke TikTok, Reels, atau Shorts.'],
+  [90.4, 100, 'Views kamu diverifikasi… dan dibayar per views. Langsung cair ke e-wallet.'],
+  [100.4, 110, 'Tiga jam yang sama. Bedanya… sekarang kamu yang di balik layar.'],
+  [110.4, 116.5, 'Berhenti cuma nonton. Mulai nge-clip.'],
+];
+const CH = [];
+for (const [a, b, txt] of VO) {
+  const parts = txt.match(/[^.…?]+[.…?]+|[^.…?]+$/g).map((s) => s.trim()).filter(Boolean);
+  const tot = parts.reduce((n, s) => n + s.length + 12, 0); let t = a;
+  for (const s of parts) { const d = (b - a - .3) * (s.length + 12) / tot; CH.push([t, t + d, s]); t += d; }
+}
+const cap = $('#cap'); let lastCap = null;
+function caption(t) {
+  const c = CH.find(([a, b]) => t >= a && t < b);
+  if (!c) { cap.innerHTML = ''; lastCap = null; return; }
+  if (lastCap !== c) { cap.innerHTML = c[2].split(' ').map((w) => `<span>${w}</span>`).join(' '); lastCap = c; }
+  const ws = cap.children, n = ws.length;
+  for (let i = 0; i < n; i++) { const p = seg(t, c[0] + i * .07, c[0] + i * .07 + .25); ws[i].style.opacity = p * cl((c[1] - t) / .15); ws[i].style.transform = `translateY(${(1 - eo(p)) * 10}px)`; }
+}
+
+// ── scenes ──
+const S = [];
+function scene(a, b, html, upd) { const el = document.createElement('div'); el.className = 'sc'; el.innerHTML = html; stage.appendChild(el); S.push({ a, b, el, upd }); }
+const timer = (sec) => { const h = Math.floor(sec / 3600), m = Math.floor(sec / 60) % 60, s = Math.floor(sec) % 60; return [h, m, s].map((x) => String(x).padStart(2, '0')).join(':'); };
+
+// 1 · timer
+scene(0, 6.2, `
+  <div class="c" id="s1g" style="width:900px;height:1300px;border-radius:50%;background:radial-gradient(closest-side,rgba(61,139,240,.35),transparent)"></div>
+  <div class="phone c" id="s1p" style="background:linear-gradient(180deg,#101a2b,#07090f)"></div>
+  <div class="c" style="text-align:center;top:46%"><div class="kick" id="s1k">screen time hari ini</div>
+  <div class="big" id="s1t" style="font-size:176px;font-weight:300;margin-top:30px;letter-spacing:-.02em">03:11:40</div></div>`,
+  (t, el) => {
+    $('#s1t', el).textContent = timer(3 * 3600 + 11 * 60 + 40 + t * 1.6);
+    const z = 1 + t * .015; el.style.transform = `scale(${z})`;
+    $('#s1g', el).style.opacity = .6 + .4 * Math.sin(t * 7) * Math.sin(t * 3.1);
+    pop($('#s1k', el), seg(t, .3, 1.1)); $('#s1t', el).style.opacity = eo(seg(t, .1, .9));
+  });
+
+// 2 · scroll loop
+scene(6.2, 13.2, `
+  <div class="phone c" id="s2p"><div id="s2f" style="position:absolute;left:24px;right:24px;top:0"></div></div>
+  <div class="c big" id="s2w" style="font-size:190px;text-align:center;mix-blend-mode:normal"></div>
+  <div class="c" id="s2l" style="top:66%;opacity:0;color:var(--light)">${svg('loop', 120, 'currentColor', 1.6)}</div>`,
+  (t, el) => {
+    const f = $('#s2f', el);
+    if (!f.children.length) f.innerHTML = Array.from({ length: 40 }, (_, i) => `<div class="card" style="height:${[420, 300, 520, 360][i % 4]}px;margin-top:24px;background:linear-gradient(${140 + i * 23}deg,hsl(${210 + (i * 37) % 60},${20 + (i * 13) % 30}%,${14 + (i * 7) % 10}%),#101016)"></div>`).join('');
+    f.style.transform = `translateY(${-((t * 820 + Math.pow(t, 2) * 60) % 6000)}px)`;
+    const W = [[.3, 'Scroll.'], [1.2, 'Nonton.'], [2.0, 'Like.'], [2.8, 'Lanjut.'], [4.3, 'Besok…'], [5.4, 'Ulang.']];
+    let cur = null; for (const w of W) if (t >= w[0]) cur = w;
+    const wEl = $('#s2w', el);
+    if (cur) { wEl.textContent = cur[1]; const p = seg(t, cur[0], cur[0] + .25); wEl.style.opacity = p; wEl.style.transform = `translate(-50%,-50%) scale(${1.15 - .15 * eo(p)})`; }
+    else wEl.style.opacity = 0;
+    wEl.className = 'c big' + (t > 4.3 ? ' grad' : '');
+    $('#s2p', el).style.opacity = t > 4.3 ? .35 : .9;
+    const l = $('#s2l', el); l.style.opacity = seg(t, 5.4, 5.8); l.style.transform = `translate(-50%,-50%) rotate(${t * 140}deg)`;
+  });
+
+// 3 · kepikiran
+scene(13.2, 20.2, `
+  <div class="c" id="s3s" style="top:38%;width:1500px;height:1100px;border-radius:30px;background:radial-gradient(60% 70% at 50% 50%,#d9e8fb,#5b8fd0 40%,#0c2547 75%,transparent 100%);filter:blur(6px)"></div>
+  <svg id="s3m" style="position:absolute;left:90px;top:560px" width="900" height="1400" viewBox="0 0 200 311"><path d="M100 36c-21 0-35 17-35 40 0 17 8 31 20 38v12c-34 7-72 26-80 80v105h190V206c-8-54-46-73-80-80v-12c12-7 20-21 20-38 0-23-14-40-35-40z" fill="#020203"/></svg>
+  <div class="c big" id="s3k" style="top:21%;font-size:150px;opacity:0">Kepikiran?</div>`,
+  (t, el) => {
+    el.style.transform = `scale(${1 + t * .02})`;
+    $('#s3s', el).style.opacity = .55 + .1 * Math.sin(t * 5);
+    const k = $('#s3k', el), p = seg(t, 3.3, 3.9); k.style.opacity = p; k.style.letterSpacing = `${lerp(.3, -.04, eo(p))}em`;
+  });
+
+// 4 · who owns attention
+const N4 = [[-310, -330, 'Brand', 'beli atensi', .6], [310, -330, 'Kreator', 'dibayar karena ditonton', 3.2], [0, 420, 'Platform', 'makin besar', 5.8]];
+scene(20.2, 30.2, `
+  <svg id="s4l" style="position:absolute;inset:0" width="1080" height="1920">${N4.map(([x, y], i) => `<line id="l${i}" x1="540" y1="860" x2="${540 + x}" y2="${860 + y}" stroke="rgba(164,204,248,.35)" stroke-width="2" stroke-dasharray="900" stroke-dashoffset="900"/>`).join('')}<g id="s4d"></g></svg>
+  <div class="c" style="top:860px;text-align:center"><div style="width:210px;height:210px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,rgba(61,139,240,.35),rgba(61,139,240,.05));border:1px solid rgba(164,204,248,.4);color:#E2EFFD;margin:auto">${svg('eye', 96, 'currentColor', 1.6)}</div><div class="kick" style="margin-top:22px;color:var(--light)">Kamu</div></div>
+  ${N4.map(([x, y, h, s], i) => `<div class="c n4" style="left:${540 + x}px;top:${860 + y}px;text-align:center;opacity:0;width:420px"><div style="font-size:60px;font-weight:600;letter-spacing:-.02em">${h}</div><div style="font-size:30px;color:var(--mute);margin-top:8px">${s}</div></div>`).join('')}`,
+  (t, el) => {
+    N4.forEach(([x, y, , , at], i) => {
+      const p = seg(t, at, at + .8); $('#l' + i, el).setAttribute('stroke-dashoffset', 900 * (1 - eo(p)));
+      const n = el.querySelectorAll('.n4')[i]; n.style.opacity = eo(seg(t, at + .3, at + 1)); n.style.transform = `translate(-50%,-50%) scale(${.9 + .1 * eo(seg(t, at + .3, at + 1))})`;
+    });
+    // attention particles flowing out of "Kamu"
+    let h = ''; for (let k = 0; k < 18; k++) { const i = k % 3, [x, y, , , at] = N4[i]; if (t < at + .8) continue; const q = ((t * .45 + k * .173) % 1);
+      h += `<circle cx="${540 + x * q}" cy="${860 + y * q}" r="${5 - 3 * q}" fill="#7DB8F5" opacity="${(1 - q) * .9}"/>`; }
+    $('#s4d', el).innerHTML = h;
+    el.style.transform = `scale(${1.04 - t * .004})`;
+  });
+
+// 5 · atensi
+scene(30.2, 37.2, `
+  <div class="c big grad glow" id="s5a" style="top:44%;font-size:230px">Atensi</div>
+  <div class="c" id="s5b" style="top:57%;font-size:48px;color:var(--light);opacity:0;letter-spacing:.02em">= mata uang</div>
+  <div class="c" id="s5c" style="top:28%;width:190px;height:190px;border-radius:50%;border:3px solid rgba(164,204,248,.6);display:grid;place-items:center;color:#cfe3fb;opacity:0">${svg('eye', 90, 'currentColor', 1.6)}</div>`,
+  (t, el) => {
+    const a = $('#s5a', el), p = seg(t, .1, 1.2); a.style.opacity = eo(p); a.style.letterSpacing = `${lerp(.25, -.04, eo(p))}em`;
+    a.style.transform = `translate(-50%,-50%) scale(${1 + t * .015})`;
+    pop($('#s5b', el), seg(t, 1.4, 2.1)); $('#s5b', el).dataset.base = 'translate(-50%,-50%)';
+    const c = $('#s5c', el); c.style.opacity = seg(t, .8, 1.4) * (1 - seg(t, 4.6, 5.6)); c.style.transform = `translate(-50%,calc(-50% - ${seg(t, 4.2, 6) * 500}px)) scaleX(${Math.cos(t * 3)})`;
+  });
+
+// 6 · consumer → producer
+const W1 = 'CONSUMER', W2 = 'PRODUCER';
+scene(37.2, 45.2, `
+  <div class="c" id="s6k" style="top:38%"><div class="kick" id="s6x">yang nonton</div></div>
+  <div class="c big" id="s6w" style="top:47%;font-size:150px;display:flex;gap:4px;perspective:900px">${[...W1].map((ch, i) => `<span style="display:inline-block;transform-style:preserve-3d;position:relative;width:.72em;text-align:center"><b class="f" style="font-weight:600;display:block;backface-visibility:hidden">${ch}</b><b class="g grad" style="font-weight:600;position:absolute;inset:0;backface-visibility:hidden;transform:rotateX(180deg)">${W2[i]}</b></span>`).join('')}</div>
+  <div class="c" id="s6u" style="top:58%;color:var(--light);opacity:0">${svg('play', 110, 'currentColor', 1.6)}</div>`,
+  (t, el) => {
+    el.querySelectorAll('#s6w > span').forEach((s, i) => { const p = eio(seg(t, 3.6 + i * .09, 4.3 + i * .09)); s.style.transform = `rotateX(${p * 180}deg)`; });
+    $('#s6w', el).style.opacity = eo(seg(t, .1, .8));
+    const x = $('#s6x', el); x.textContent = t < 4.4 ? 'yang nonton' : 'yang bikin orang nonton'; x.style.color = t < 4.4 ? '' : '#A4CCF8';
+    x.parentElement.style.opacity = seg(t, .6, 1.2) * (t < 4.4 ? 1 - seg(t, 3.9, 4.3) : seg(t, 4.4, 4.9));
+    const u = $('#s6u', el); u.style.opacity = seg(t, 5, 5.6); u.style.transform = `translate(-50%,-50%) scale(${.8 + .2 * back(seg(t, 5, 5.8))})`;
+  });
+
+// 7 · no barriers
+const R7 = [['Muka di kamera', 2.6], ['Alat mahal', 4.6], ['Modal', 6.4]];
+scene(45.2, 54.2, `
+  <div class="c" style="top:25%;text-align:center"><div class="kick" id="s7k">Mulai dari nol?</div></div>
+  <div class="c" style="top:47%;display:grid;gap:34px;width:760px">${R7.map(([s]) => `<div class="r7" style="display:flex;align-items:center;gap:30px;opacity:0;padding:34px 40px;border-radius:30px;background:linear-gradient(180deg,#15151B,#0E0E13);border:1px solid rgba(255,255,255,.07)"><span style="color:#6f7d92">${svg('x', 54, 'currentColor', 2.2)}</span><span style="font-size:58px;font-weight:550;letter-spacing:-.02em;position:relative">${s}<i style="position:absolute;left:-6px;top:52%;height:4px;background:#A4CCF8;width:0;border-radius:4px"></i></span></div>`).join('')}</div>
+  <div class="c" id="s7n" style="top:66%;font-size:46px;color:var(--light);opacity:0">nggak perlu.</div>`,
+  (t, el) => {
+    const k = $('#s7k', el); k.parentElement.style.opacity = seg(t, .2, .8);
+    el.querySelectorAll('.r7').forEach((r, i) => { const at = R7[i][1], p = seg(t, at - .6, at); r.style.opacity = eo(p); r.style.transform = `translateX(${(1 - eo(p)) * 60}px)`;
+      const s = r.querySelector('i'); s.style.width = `calc(${eo(seg(t, at + .5, at + 1)) * 100}% + 12px)`; r.style.opacity = eo(p) * (1 - .45 * seg(t, at + .5, at + 1)); });
+    pop($('#s7n', el), seg(t, 7.6, 8.2)); $('#s7n', el).dataset.base = 'translate(-50%,-50%)';
+  });
+
+// 8 · cut → caption → upload
+scene(54.2, 63.2, `
+  <div style="position:absolute;left:90px;right:90px;top:470px"><div class="kick" style="margin-bottom:22px">video 1 jam</div>
+    <div id="s8b" style="position:relative;height:120px;border-radius:18px;overflow:hidden;background:repeating-linear-gradient(90deg,#1b2333 0 70px,#141a26 70px 140px)"><div id="s8sel" style="position:absolute;top:0;bottom:0;left:52%;width:0;border:4px solid #7DB8F5;border-radius:14px;background:rgba(61,139,240,.25)"></div><div id="s8h" style="position:absolute;top:-10px;bottom:-10px;width:4px;background:#fff;left:0"></div></div></div>
+  <div class="c" id="s8c" style="top:440px;left:50%;color:#fff;opacity:0">${svg('cut', 80, 'currentColor', 1.8)}</div>
+  <div class="phone" id="s8p" style="left:355px;top:700px;width:370px;height:620px;border-radius:52px;opacity:0;background:linear-gradient(180deg,#1a2740,#0b1120)">
+    <div id="s8cap" style="position:absolute;left:40px;right:40px;top:300px;text-align:center;font-size:34px;font-weight:600;opacity:0">momen terbaik 🔥</div>
+    <div id="s8up" style="position:absolute;left:40px;right:40px;bottom:40px;height:80px;border-radius:999px;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92);display:grid;place-items:center;font-size:32px;font-weight:600;opacity:0;overflow:hidden"><span style="position:relative;z-index:1">Upload</span><i id="s8pr" style="position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.25)"></i></div></div>`,
+  (t, el) => {
+    $('#s8h', el).style.left = `${eio(seg(t, .2, 2)) * 60}%`;
+    $('#s8sel', el).style.width = `${eo(seg(t, 1.6, 2.4)) * 12}%`;
+    const c = $('#s8c', el); c.style.opacity = seg(t, 2.2, 2.5) * (1 - seg(t, 3.2, 3.5)); c.style.transform = `translate(-50%,-50%) rotate(${-20 + 40 * seg(t, 2.4, 3)}deg)`;
+    const p = $('#s8p', el), q = eo(seg(t, 3, 4)); p.style.opacity = q; p.style.transform = `translateY(${(1 - q) * 200}px) scale(${.85 + .15 * q})`;
+    pop($('#s8cap', el), seg(t, 4.6, 5.2), 20);
+    const u = $('#s8up', el); u.style.opacity = seg(t, 6, 6.4); $('#s8pr', el).style.width = `${eio(seg(t, 6.8, 8.3)) * 100}%`;
+    $('#s8up span', el).textContent = t > 8.3 ? 'Terupload ✓' : 'Upload';
+  });
+
+// 9 · one video → many clips → views
+scene(63.2, 72.2, `
+  <div class="c" style="top:300px;text-align:center"><div style="display:flex;align-items:center;gap:22px;justify-content:center;color:var(--light)">${svg('eye', 70, 'currentColor', 1.8)}<span class="big grad" id="s9n" style="font-size:150px">0</span></div><div class="kick" style="margin-top:16px">views</div></div>
+  <div id="s9g" style="position:absolute;left:90px;right:90px;top:620px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px">${Array.from({ length: 10 }, (_, i) => `<div class="card k9" style="aspect-ratio:9/16;opacity:0;background:linear-gradient(${160 + i * 17}deg,hsl(${205 + (i * 11) % 30},45%,${18 + (i * 5) % 12}%),#0d0f15);display:grid;place-items:center;color:rgba(255,255,255,.5)">${svg('play', 40, 'currentColor', 1.8)}</div>`).join('')}</div>`,
+  (t, el) => {
+    el.querySelectorAll('.k9').forEach((k, i) => { const p = seg(t, 1.2 + i * .12, 1.7 + i * .12); k.style.opacity = eo(p); k.style.transform = `scale(${.6 + .4 * back(p)})`; });
+    const K = [[0, 0], [1, 1200], [3, 24000], [5, 86000], [7.2, 1240000]]; let v = 0;
+    for (let i = 1; i < K.length; i++) if (t >= K[i - 1][0]) v = lerp(K[i - 1][1], K[i][1], eio(seg(t, K[i - 1][0], K[i][0])));
+    $('#s9n', el).textContent = fmtK(v);
+  });
+
+// 10 · seedling
+scene(72.2, 78.2, `
+  <svg class="c" style="top:47%" width="700" height="900" viewBox="0 0 700 900">
+    <defs><linearGradient id="sg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2F7FE0"/><stop offset="1" stop-color="#CFE4FD"/></linearGradient></defs>
+    <line x1="60" y1="760" x2="640" y2="760" stroke="rgba(255,255,255,.15)" stroke-width="3"/>
+    <path id="st" d="M350 760 C350 640 340 560 352 440" stroke="url(#sg)" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="400" stroke-dashoffset="400"/>
+    <path id="lf1" d="M352 470 C300 420 230 420 200 450 C240 500 310 505 352 470Z" fill="url(#sg)" opacity="0"/>
+    <path id="lf2" d="M352 440 C400 380 480 370 520 400 C480 460 400 470 352 440Z" fill="url(#sg)" opacity="0"/>
+    <g id="tk"></g></svg>`,
+  (t, el) => {
+    $('#st', el).setAttribute('stroke-dashoffset', 400 * (1 - eo(seg(t, .3, 2.2))));
+    [['#lf1', 1.9, 'translate(352 470)'], ['#lf2', 2.3, 'translate(352 440)']].forEach(([id, at]) => { const p = back(seg(t, at, at + .7)); const e = $(id, el); e.setAttribute('opacity', seg(t, at, at + .3));
+      e.setAttribute('transform', `translate(352 455) scale(${Math.max(p, .001)}) translate(-352 -455)`); });
+    let h = ''; for (let i = 0; i < 9; i++) { const a = 3 + i * .25; if (t < a) break; const y = 700 - i * 60, x = i % 2 ? 470 : 220; h += `<text x="${x}" y="${y}" fill="#7DB8F5" font-size="30" font-family="IT" opacity="${seg(t, a, a + .3) * (1 - seg(t, a + 1.2, a + 1.8))}" transform="translate(0 ${-seg(t, a, a + 1.8) * 60})">+1</text>`; }
+    $('#tk', el).innerHTML = h;
+  });
+
+// 11 · TAPP + how it works
+const ST = [['01', 'Brand buka campaign', 3.4], ['02', 'Kamu ambil', 5.6], ['03', 'Bikin klip', 6.6], ['04', 'Upload', 7.6]];
+scene(78.2, 90.2, `
+  <div class="c" id="s11l" style="display:flex;align-items:center;gap:36px">${MARK.replace('<svg', '<svg width="170" height="158"')}<span style="font-size:150px;font-weight:700;letter-spacing:-.04em">TAPP</span></div>
+  <div id="s11s" style="position:absolute;left:120px;right:120px;top:640px;display:grid;gap:26px">${ST.map(([n, s]) => `<div class="st" style="display:flex;align-items:center;gap:34px;opacity:0"><span style="font-size:34px;font-weight:600;color:#7DB8F5;width:70px">${n}</span><span style="font-size:60px;font-weight:550;letter-spacing:-.02em">${s}</span></div>`).join('')}</div>
+  <div id="s11c" style="position:absolute;left:0;right:0;top:1180px;display:flex;justify-content:center;gap:20px;opacity:0"><span class="chip">TikTok</span><span class="chip">Reels</span><span class="chip">Shorts</span></div>`,
+  (t, el) => {
+    const l = $('#s11l', el), p = eo(seg(t, .2, 1.4)), up = eio(seg(t, 2.6, 3.4));
+    l.style.opacity = p; l.style.filter = `drop-shadow(0 0 ${60 * p}px rgba(61,139,240,.8)) blur(${(1 - p) * 12}px)`;
+    l.style.transform = `translate(-50%, calc(-50% - ${up * 520}px)) scale(${(.85 + .15 * p) * (1 - .45 * up)})`;
+    el.querySelectorAll('.st').forEach((s, i) => { const q = seg(t, ST[i][2], ST[i][2] + .5); s.style.opacity = eo(q); s.style.transform = `translateX(${(1 - eo(q)) * 80}px)`; });
+    const c = $('#s11c', el), q = seg(t, 8.6, 9.2); c.style.opacity = eo(q); c.style.transform = `translateY(${(1 - eo(q)) * 40}px)`;
+  });
+
+// 12 · verified + paid
+scene(90.2, 100.2, `
+  <div class="c" id="s12d" style="top:600px;width:820px;padding:56px;border-radius:44px;background:linear-gradient(160deg,rgba(37,128,235,.28),rgba(12,101,196,.06) 55%,#0B0B0F);border:1px solid rgba(164,204,248,.35)">
+    <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:34px;color:#A4CCF8;font-weight:550">Views terverifikasi</span><span id="s12v" style="display:inline-flex;align-items:center;gap:10px;font-size:28px;padding:10px 20px;border-radius:999px;background:rgba(61,139,240,.18);color:#CFE4FD;opacity:0">${svg('check', 30, 'currentColor', 2.6)} Diverifikasi</span></div>
+    <div class="big" id="s12n" style="font-size:140px;margin-top:26px">0</div>
+    <div style="height:10px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:34px;overflow:hidden"><i id="s12b" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#2F7FE0,#A4CCF8)"></i></div></div>
+  <div class="c" id="s12p" style="top:1060px;text-align:center;opacity:0"><div class="kick" style="white-space:nowrap">dibayar per views · cair ke</div></div>
+  <div id="s12w" style="position:absolute;left:0;right:0;top:1130px;display:flex;justify-content:center;gap:20px">${['GoPay', 'ShopeePay', 'DANA'].map((w) => `<span class="chip w12" style="opacity:0">${w}</span>`).join('')}</div>`,
+  (t, el) => {
+    const d = $('#s12d', el), p = eo(seg(t, .1, .9)); d.style.opacity = p; d.style.transform = `translate(-50%,calc(-50% + ${(1 - p) * 60}px))`;
+    $('#s12n', el).textContent = dots(eio(seg(t, .6, 3.8)) * 128400);
+    $('#s12b', el).style.width = `${eio(seg(t, .6, 3.8)) * 100}%`;
+    const v = $('#s12v', el); v.style.opacity = seg(t, 3.6, 4); v.style.transform = `scale(${.8 + .2 * back(seg(t, 3.6, 4.2))})`;
+    $('#s12p', el).style.opacity = seg(t, 5, 5.6);
+    el.querySelectorAll('.w12').forEach((w, i) => { const q = seg(t, 5.8 + i * .3, 6.3 + i * .3); w.style.opacity = eo(q); w.style.transform = `translateY(${(1 - eo(q)) * 40}px)`; });
+  });
+
+// 13 · same three hours, behind the screen
+scene(100.2, 110.2, `
+  <div class="c" style="top:36%;text-align:center"><div class="kick" id="s13k">screen time hari ini</div>
+  <div class="big" id="s13t" style="font-size:176px;font-weight:300;margin-top:30px;letter-spacing:-.02em">03:11:40</div></div>
+  <div id="s13e" style="position:absolute;left:90px;right:90px;top:1000px;opacity:0">
+    ${[0, 1, 2].map((r) => `<div style="height:64px;margin-bottom:16px;border-radius:14px;background:rgba(255,255,255,.04);position:relative;overflow:hidden">${Array.from({ length: 5 }, (_, i) => `<i class="cl" data-r="${r}" data-i="${i}" style="position:absolute;top:8px;bottom:8px;border-radius:10px;background:${r ? 'rgba(164,204,248,.35)' : 'linear-gradient(90deg,#2F7FE0,#5AA6F5)'}"></i>`).join('')}</div>`).join('')}
+    <i id="s13h" style="position:absolute;top:-14px;bottom:2px;width:4px;background:#fff;left:0"></i></div>`,
+  (t, el) => {
+    $('#s13t', el).textContent = timer(3 * 3600 + 11 * 60 + 40 + t * 1.6);
+    const k = $('#s13k', el); const sw = t > 3.2; k.textContent = sw ? 'waktu ngedit hari ini' : 'screen time hari ini'; k.style.color = sw ? '#A4CCF8' : '';
+    k.style.opacity = sw ? seg(t, 3.2, 3.7) : 1 - seg(t, 2.8, 3.2);
+    const tt = $('#s13t', el); tt.className = 'big' + (sw ? ' grad' : ''); tt.style.opacity = eo(seg(t, .1, .8));
+    $('#s13e', el).style.opacity = seg(t, 3.6, 4.3);
+    el.querySelectorAll('.cl').forEach((c) => { const r = +c.dataset.r, i = +c.dataset.i; const x = i * 190 + r * 40 - ((t * 60) % 190), w = 120 + ((i * 37 + r * 53) % 60); c.style.left = x + 'px'; c.style.width = w + 'px'; });
+    $('#s13h', el).style.left = `${30 + 40 * eio(seg(t, 4, 9.5))}%`;
+  });
+
+// 14 · end card
+scene(110.2, 118.4, `
+  <div class="c" style="top:44%;width:1100px;height:1100px;border-radius:50%;background:radial-gradient(closest-side,rgba(37,128,235,.32),transparent)" id="s14g"></div>
+  <div class="c" id="s14l" style="top:40%;display:flex;align-items:center;gap:30px">${MARK.replace('<svg', '<svg width="130" height="121"')}<span style="font-size:120px;font-weight:700;letter-spacing:-.04em">TAPP</span></div>
+  <div class="c big grad" id="s14t" style="top:51%;font-size:84px;opacity:0">Clip Jadi Penghasilan</div>
+  <div class="c" id="s14u" style="top:58.5%;font-size:40px;color:#A1A1AA;opacity:0;letter-spacing:.02em">tappcreators.com</div>`,
+  (t, el) => {
+    const l = $('#s14l', el), p = eo(seg(t, .1, 1.1)); l.style.opacity = p; l.style.filter = `drop-shadow(0 0 ${50 * p}px rgba(61,139,240,.7))`; l.style.transform = `translate(-50%,-50%) scale(${.9 + .1 * p})`;
+    const s = $('#s14t', el), q = seg(t, .9, 1.7); s.style.opacity = eo(q); s.style.letterSpacing = `${lerp(.12, -.03, eo(q))}em`;
+    $('#s14u', el).style.opacity = seg(t, 1.8, 2.4);
+    $('#s14g', el).style.opacity = .7 + .3 * Math.sin(t * 1.5);
+    el.style.opacity = Math.min(+el.style.opacity, 1 - seg(t, 7.4, 8.2));
+  });
+
+const DUR = 118.4;
+window.DUR = DUR;
+window.render = (t) => {
+  for (const s of S) {
+    const on = t >= s.a - .01 && t < s.b;
+    if (!on) { s.el.style.opacity = 0; s.el.style.display = 'none'; continue; }
+    s.el.style.display = '';
+    const lt = t - s.a;
+    s.el.style.opacity = Math.min(seg(lt, 0, .35), 1 - seg(t, s.b - .35, s.b));
+    s.upd(lt, s.el);
+  }
+  caption(t);
+};
+render(0);
+</script></body></html>
