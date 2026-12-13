@@ -67,7 +67,7 @@ async function shot(br, name, url, joined, accounts, act, hl) {
   await page.route('**/functions/v1/**', (r) => r.fulfill({ json: {} }));
   await page.route('**/functions/v1/my-videos', (r) => {
     const b = r.request().postDataJSON() ?? {};
-    return r.fulfill({ json: b.url ? { video: VIDEOS.find((v) => v.url === b.url) ?? null } : { supported: true, videos: VIDEOS } });
+    return r.fulfill({ json: b.url ? { video: VIDEOS.find((v) => v.url === b.url) ?? null } : { supported: true, videos: VIDEOS.slice(0, 1) } });   // one clip, TAPP Mega cover
   });
   let nCheck = 0;
   await page.route('**/functions/v1/submission-check', (r) => r.fulfill({ json: { submission_id: 'new1', status: 'ok', author: 'rani.clips', ...[{ views: 12400, likes: 980 }, { views: 23900, likes: 2100 }][nCheck++ % 2], comments: 41, shares: null, note: null, checked_at: new Date().toISOString() } }));
@@ -100,14 +100,17 @@ const btn = (name) => (p) => p.getByRole('button', { name }).last();
   }, (p) => p.getByText('Bahan editing TAPP (Google Drive)').locator('xpath=ancestor::*[@role="button" or @role="link"][1]'));
   const pick = async (p) => {
     await p.getByText(CAPS[0]).first().click(); await p.waitForTimeout(300);
-    await p.getByText(CAPS[2]).first().click(); await p.waitForTimeout(300);
     await p.getByText('Pilih Video', { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: 'start' })); await p.waitForTimeout(400);
   };
-  await shot(br, '6-video', `/take/${CID}`, true, [IG(true)], pick, (p) => p.getByRole('checkbox', { name: CAPS[2] }).first());
+  await shot(br, '6-video', `/take/${CID}`, true, [IG(true)], async (p) => {
+    await pick(p);
+    await p.getByText('Video milikku, publik, dan sesuai brief.').click();
+    await p.getByText(/^Submit 1 Video$/).evaluate((el) => el.scrollIntoView({ block: 'end' })); await p.mouse.wheel(0, 90); await p.waitForTimeout(500);
+  }, btn('Submit 1 Video'));
   await shot(br, '7-done', `/take/${CID}`, true, [IG(true)], async (p) => {
     await pick(p);
     await p.getByText('Video milikku, publik, dan sesuai brief.').click();
-    await p.getByText(/^Submit 2 Video$/).click(); await p.waitForTimeout(2000);
+    await p.getByText(/^Submit 1 Video$/).click(); await p.waitForTimeout(2000);
   }, (p) => p.getByText('Link terverifikasi').first().locator('xpath=ancestor::div[2]'));
   await shot(br, '8-status', '/dashboard/activity', 'subs', [IG(true)], null, async (p) => {   // the status summary tile: from the first step icon to the last label, plus padding
     const a = await p.getByText('Direview', { exact: true }).first().boundingBox(), b = await p.getByText('Masuk saldo', { exact: true }).first().boundingBox();

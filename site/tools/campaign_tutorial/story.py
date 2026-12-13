@@ -110,7 +110,7 @@ def page(body):
 slides = [page(
     '<div class="cover"><h1>Cara Clipping<br><span class="grad">Di TAPP</span></h1>'
     '<p class="sub">Ikut campaign brand, posting klip, dibayar dari views.</p></div>'
-    + phone('6-video', 'top:900px;transform:rotate(-4deg)') + '<div class="swipe">Tap untuk lanjut →</div>')]
+    + phone('1-feed', 'top:900px;transform:rotate(-4deg)') + '<div class="swipe">Tap untuk lanjut →</div>')]
 for i, (shot, a, b, sub) in enumerate(STEPS, 1):
     slides.append(page(
         f'<div class="head"><div class="num">{i}</div><div><h1>{a}<br><span class="grad">{b}</span></h1><p class="sub">{sub}</p></div></div>'
