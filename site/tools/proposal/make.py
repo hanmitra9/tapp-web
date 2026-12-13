@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Formal brand proposal (A4 PDF) following Indonesian proposal / official-letter conventions.
 
-usage: make.py OUT_DIR [--for "Nama Mitra"] [--nomor 001] [--penanda "Nama"] [--jabatan "Founder"] [--kota Denpasar]
+usage: make.py OUT_DIR [--for "Nama Mitra"] [--nomor 001] [--penanda "Nama"] [--jabatan "CEO"] [--kota Denpasar]
 
 Layout: cover, surat pengantar (unnumbered), daftar isi (roman), BAB I-V each on a new page (arabic),
 lampiran. Margins 4-4-3-3 cm, Times 12 pt, 1.5 spacing. No money amounts by design.
@@ -14,8 +14,8 @@ ap = argparse.ArgumentParser()
 ap.add_argument('out')
 ap.add_argument('--for', dest='brand', default='')
 ap.add_argument('--nomor', default='001')
-ap.add_argument('--penanda', default='')
-ap.add_argument('--jabatan', default='Founder')
+ap.add_argument('--penanda', default='Rehan Emerald Fariel Mitra')
+ap.add_argument('--jabatan', default='CEO')
 ap.add_argument('--kota', default='Denpasar')
 a = ap.parse_args()
 
@@ -223,8 +223,7 @@ bab('HAK, KEWAJIBAN, DAN KETENTUAN UMUM', f'''
 <ol><li>Mitra berhak memantau hasil kampanye secara realtime serta meminta penurunan klip yang melanggar aturan konten.</li>
 <li>TAPP berhak menghentikan kampanye secara otomatis apabila anggaran tayangan telah habis.</li></ol>
 {h('D', 'Ketentuan Umum')}
-<ol><li>Sisa anggaran yang tidak terpakai pada akhir kampanye dikembalikan kepada Mitra.</li>
-<li>Klip yang melanggar aturan konten tidak diperhitungkan dan dapat diminta untuk diturunkan.</li>
+<ol><li>Klip yang melanggar aturan konten tidak diperhitungkan dan dapat diminta untuk diturunkan.</li>
 <li>Para pihak wajib menjaga kerahasiaan data dan informasi yang diperoleh selama kerja sama berlangsung.</li>
 <li>Tarif, durasi, dan aturan konten dituangkan dalam perjanjian kerja sama tertulis sebelum kampanye dimulai.</li>
 <li>Hal-hal yang belum diatur dalam proposal ini akan ditetapkan kemudian berdasarkan kesepakatan kedua belah pihak.</li></ol>''')
