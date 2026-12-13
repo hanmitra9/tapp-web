@@ -57,21 +57,25 @@ def wire(d):
     return (f'<path d="{d}" fill="none" stroke="url(#w)" stroke-width="2.2"/>'
             f'<path d="{d}" fill="none" stroke="#5aa6ff" stroke-width="7" opacity=".12"/>')
 
-STAGE = f'''<div class="stage" style="top:{{top}}px">
-<div class="ring" style="left:390px;top:170px;width:300px;height:300px"></div><div class="ring" style="left:320px;top:100px;width:440px;height:440px;border-color:rgba(117,178,244,.08)"></div>
-<svg width="1080" height="640" style="position:absolute;left:0;top:0"><defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#75B2F4" stop-opacity=".2"/><stop offset=".5" stop-color="#75B2F4"/><stop offset="1" stop-color="#75B2F4" stop-opacity=".25"/></linearGradient></defs>
-{wire('M375 250 C 420 250, 410 320, 445 320')}{wire('M635 290 C 690 290, 680 150, 720 150')}{wire('M635 360 C 700 360, 690 470, 730 470')}
-<circle cx="375" cy="250" r="5" fill="#9cc8f7"/><circle cx="720" cy="150" r="5" fill="#9cc8f7"/><circle cx="730" cy="470" r="5" fill="#9cc8f7"/></svg>
-<div class="card" style="left:40px;top:120px;width:335px">
-  <div class="ban">TAPP Campaign{mk(46)}</div>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:16px"><span style="display:flex;gap:10px;align-items:center;font:500 22px G">{mk(22)}Video sumber</span><span class="chip">CLIPPING</span></div>
-  <div class="k" style="margin-top:10px">Ambil, potong, jadi klip 9:16</div></div>
-<div class="hub">{mk(92)}</div>
-<div class="card" style="left:720px;top:70px;width:320px">
-  <div style="display:flex;gap:10px;align-items:center;font:500 24px G">{TT}@akunkamu</div>
-  <div class="k" style="margin-top:14px">Qualified views</div><div class="v">86K</div></div>
-<div class="card" style="left:730px;top:400px;width:300px;text-align:center">
-  {HOME}<div class="v" style="font-size:28px;margin-top:6px">Dari rumah</div><div class="k">Tanpa modal · cukup HP</div></div>
+SPK = (H / 'assets/speaker.png').as_uri()
+STAGE = f'''<div class="stage" style="top:{{top}}px;height:760px">
+<div class="ring" style="left:250px;top:60px;width:580px;height:580px"></div><div class="ring" style="left:160px;top:-30px;width:760px;height:760px;border-color:rgba(117,178,244,.07)"></div>
+<div style="position:absolute;left:290px;top:110px;width:500px;height:500px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,130,255,.55),rgba(20,90,210,.18) 60%,transparent);filter:blur(10px)"></div>
+<img src="{SPK}" style="position:absolute;left:225px;top:40px;width:630px;
+  filter:saturate(.92) contrast(1.04) drop-shadow(0 0 1.5px rgba(150,200,255,.9)) drop-shadow(0 0 26px rgba(50,140,255,.45));
+  -webkit-mask-image:radial-gradient(ellipse 58% 62% at 50% 38%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 58% 62% at 50% 38%,#000 62%,transparent 100%)">
+<div class="card" style="left:40px;top:150px;width:300px;padding:18px">
+  <div class="ban" style="height:80px;font-size:22px">TAPP Campaign{mk(40)}</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span style="font:500 21px G">Video sumber</span><span class="chip">CLIPPING</span></div></div>
+<div class="card" style="left:770px;top:110px;width:270px">
+  <div style="display:flex;gap:10px;align-items:center;font:500 22px G">{TT}@akunkamu</div>
+  <div class="k" style="margin-top:12px">Qualified views</div><div class="v">86K</div></div>
+<div class="card" style="left:790px;top:400px;width:250px;text-align:center;padding:18px">
+  {HOME}<div class="v" style="font-size:26px;margin-top:4px">Dari rumah</div><div class="k" style="font-size:18px">Tanpa modal · cukup HP</div></div>
+<div style="position:absolute;left:0;right:0;top:610px;text-align:center">
+  <span style="display:inline-flex;align-items:center;gap:14px;padding:14px 26px 14px 14px;border-radius:999px;background:rgba(10,12,18,.78);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12)">
+  <span style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)">{mk(24)}</span>
+  <span style="text-align:left"><b style="display:block;font:500 26px G">Rehan Emerald Fariel Mitra</b><span style="font:400 19px G;color:#8fb9ee">Pembicara · CEO TAPP</span></span></span></div>
 </div>'''
 
 HEAD = '<h1>Side Hustle dari Rumah<br><span>Tanpa Modal</span></h1>'
@@ -84,16 +88,16 @@ BTNS = f'<div class="btns"><span class="bp" style="display:inline-flex;align-ite
 def page(h, body):
     return f'<!doctype html><meta charset="utf-8"><style>{CSS}body{{height:{h}px}}</style><body><div class="cols"></div>{body}</body>'
 
-story = page(1920, f'''<div class="glow" style="top:200px"></div>
-<div style="position:absolute;top:190px;left:0;right:0;text-align:center">{PILL}</div>
-{STAGE.format(top=300)}
-<div style="position:absolute;top:990px;left:0;right:0">{HEAD}<p class="sub" style="margin-top:34px">{SUB}</p>
+story = page(1920, f'''<div class="glow" style="top:260px"></div>
+<div style="position:absolute;top:230px;left:0;right:0;text-align:center">{PILL}</div>
+{STAGE.format(top=330)}
+<div style="position:absolute;top:1120px;left:0;right:0">{HEAD}<p class="sub" style="margin-top:34px">{SUB}</p>
   <div style="margin-top:54px">{INFO}</div><div style="margin-top:46px">{BTNS}</div></div>''')
 
 feed = page(1350, f'''<div class="glow" style="top:20px"></div>
 <div style="position:absolute;top:56px;left:0;right:0;text-align:center">{PILL}</div>
-<div style="position:absolute;top:120px;left:0;width:1080px;height:640px;transform:scale(.82);transform-origin:50% 0">{STAGE.format(top=0)}</div>
-<div style="position:absolute;top:660px;left:0;right:0">{HEAD.replace('<h1>', '<h1 style="font-size:90px">')}<p class="sub" style="margin-top:24px;font-size:29px;max-width:860px">{SUB}</p>
+<div style="position:absolute;top:110px;left:0;width:1080px;height:760px;transform:scale(.74);transform-origin:50% 0">{STAGE.format(top=0)}</div>
+<div style="position:absolute;top:690px;left:0;right:0">{HEAD.replace('<h1>', '<h1 style="font-size:90px">')}<p class="sub" style="margin-top:24px;font-size:29px;max-width:860px">{SUB}</p>
   <div style="margin-top:38px">{INFO}</div><div style="margin-top:34px">{BTNS}</div></div>''')
 
 OUT.mkdir(parents=True, exist_ok=True)
