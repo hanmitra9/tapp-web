@@ -3,6 +3,7 @@
 
 usage: make.py OUT_DIR [--for "Nama Mitra"] [--nomor 001] [--penanda "Nama"] [--jabatan "CEO"] [--kota Denpasar] [--ringkas]
 
+--pengajuan: classic 'proposal pengajuan kerja sama' (kata pengantar, profil, visi-misi, keuntungan kedua pihak).
 --ringkas: short official version (letter + 2-page summary + statement of interest, no cover/TOC).
 
 Layout: cover, surat pengantar (unnumbered), daftar isi (roman), BAB I-V each on a new page (arabic),
@@ -20,6 +21,7 @@ ap.add_argument('--penanda', default='Rehan Emerald Fariel Mitra')
 ap.add_argument('--jabatan', default='CEO')
 ap.add_argument('--kota', default='Denpasar')
 ap.add_argument('--ringkas', action='store_true')
+ap.add_argument('--pengajuan', action='store_true')
 a = ap.parse_args()
 
 E = html.escape
@@ -253,6 +255,81 @@ LAMPIRAN = f'''<div class="np"></div><div style="line-height:1.35">
 <div class="b">Pihak Kedua,<br>Mitra<div class="sp"></div><div class="nm">{DOTS}</div>Nama, Jabatan, dan Cap Perusahaan</div></div></div>'''
 
 
+# ---------------- proposal pengajuan kerja sama ----------------
+PRE = 'SURAT PENGANTAR'
+if a.pengajuan:
+    PRE = 'KATA PENGANTAR'
+    BABS.clear()
+    COVER = html_doc(f"""<div style="height:297mm;padding:40mm 30mm 32mm 40mm;display:flex;flex-direction:column;align-items:center;text-align:center">
+ <div style="font-weight:700;font-size:16pt;line-height:1.6">PROPOSAL PENGAJUAN KERJA SAMA<br>ANTARA TAPP DAN {MITRA.upper()}</div>
+ <div style="margin-top:10pt;line-height:1.6">Program Distribusi Konten Video Pendek melalui Kreator</div>
+ <div style="margin:60pt 0 14pt">{logo(170)}</div>
+ <div style="font-weight:700;font-size:22pt;letter-spacing:8pt;color:{NAVY};margin-left:8pt">TAPP</div>
+ <div style="margin-top:52pt;line-height:1.6">Diajukan kepada:<br><b>Yth. Pimpinan {MITRA}</b></div>
+ <div style="margin-top:auto;font-weight:700;line-height:1.6">TAPP<br>{KOTA.upper()}<br>{d.year}</div>
+</div>""", '@page{size:A4;margin:0}')
+    SURAT = html_doc(f"""<div class="bab">KATA PENGANTAR</div>
+<p class="ind">Puji syukur kami panjatkan ke hadirat Tuhan Yang Maha Esa sehingga proposal pengajuan kerja sama ini dapat tersusun dengan baik. Proposal ini disusun sebagai bentuk pengajuan kerja sama antara TAPP dan {MITRA} (selanjutnya disebut “Mitra”) dalam program distribusi konten video pendek melalui kreator.</p>
+<p class="ind">Melalui kerja sama ini, kami berharap dapat membantu Mitra menjangkau lebih banyak audiens melalui konten yang bersifat alami, dengan biaya yang hanya didasarkan pada tayangan yang telah lolos verifikasi serta laporan yang dapat dipantau setiap hari.</p>
+<p class="ind">Kami menyadari bahwa proposal ini masih dapat disempurnakan. Oleh karena itu, kami terbuka terhadap masukan dan penyesuaian sesuai kebutuhan Mitra. Atas perhatian dan kesempatan yang diberikan, kami ucapkan terima kasih.</p>
+{ttd(f'{TEMPAT_TGL}<br>')}""")
+    bab('PENDAHULUAN', f"""
+{h('A', 'Latar Belakang')}
+<p class="ind">Video pendek di TikTok, Instagram, dan YouTube telah menjadi salah satu sarana utama masyarakat dalam menemukan produk, tempat, dan layanan baru. Konten yang dibuat oleh individu dan tersebar secara alami cenderung lebih dipercaya dibandingkan iklan yang jelas ditandai sebagai iklan.</p>
+<p class="ind">Di sisi lain, iklan berbayar mudah dilewati dan anggarannya tetap terpakai meskipun hasilnya belum optimal, sedangkan endorsement umumnya dibayar tetap per unggahan tanpa memperhatikan jumlah tayangan. Atas dasar itu, TAPP mengajukan kerja sama distribusi konten melalui banyak kreator sekaligus dengan biaya yang mengikuti hasil terverifikasi.</p>
+{h('B', 'Maksud dan Tujuan')}
+<p class="ind">Proposal ini dimaksudkan sebagai pengajuan resmi kerja sama antara TAPP dan Mitra, dengan tujuan sebagai berikut.</p>
+<ol><li>Memperluas jangkauan materi dan produk Mitra melalui banyak akun kreator.</li>
+<li>Menghadirkan konten yang alami sehingga lebih mudah diterima audiens.</li>
+<li>Memastikan biaya pemasaran sebanding dengan hasil yang dapat diukur.</li></ol>""")
+    bab('PROFIL TAPP', f"""
+{h('A', 'Tentang TAPP')}
+<p class="ind">TAPP adalah platform yang mempertemukan perusahaan dengan kreator terverifikasi untuk mendistribusikan materi perusahaan dalam bentuk klip video pendek di TikTok, Instagram, dan YouTube. Seluruh proses, mulai dari pembukaan kampanye, pengumpulan klip, verifikasi tayangan, hingga pelaporan, dijalankan melalui sistem TAPP.</p>
+{h('B', 'Visi dan Misi')}
+<p><b>Visi:</b> menjadi platform distribusi konten video pendek berbasis kreator yang terpercaya di Indonesia.</p>
+<p style="margin-top:4pt"><b>Misi:</b></p>
+<ol><li>Membantu perusahaan menjangkau audiens melalui konten yang alami dan terukur.</li>
+<li>Membuka peluang penghasilan bagi kreator dari konten yang mereka buat.</li>
+<li>Menjaga keterbukaan melalui verifikasi tayangan dan pelaporan harian.</li></ol>
+{h('C', 'Identitas dan Kontak')}
+<table class="kv" style="margin-left:22pt"><tr><td style="width:110pt">Nama</td><td>:</td><td>TAPP</td></tr>
+<tr><td>Bidang</td><td>:</td><td>Platform distribusi konten video pendek</td></tr>
+<tr><td>Penanggung jawab</td><td>:</td><td>{SIGN} ({JAB})</td></tr>
+<tr><td>Laman</td><td>:</td><td>{WEB}</td></tr><tr><td>Surel</td><td>:</td><td>{EMAIL}</td></tr><tr><td>WhatsApp</td><td>:</td><td>{WA}</td></tr></table>""")
+    bab('BENTUK KERJA SAMA', f"""
+{h('A', 'Bentuk Kerja Sama')}
+<p class="ind">Kerja sama berupa kampanye distribusi konten, yaitu pengolahan materi Mitra menjadi banyak klip video pendek oleh kreator terverifikasi TAPP yang dipublikasikan melalui akun media sosial masing-masing kreator.</p>
+{h('B', 'Mekanisme Pelaksanaan')}
+<ol><li>Mitra menyerahkan materi, arahan (brief), aturan konten, dan platform tujuan.</li>
+<li>TAPP membuka kampanye bagi kreator terverifikasi.</li>
+<li>Kreator membuat dan memublikasikan klip di TikTok, Instagram, atau YouTube.</li>
+<li>Sistem TAPP menyaring tayangan tidak wajar, seperti bot dan akun palsu, sebelum diperhitungkan.</li>
+<li>Anggaran terpakai sesuai tayangan terverifikasi dan kampanye berhenti otomatis saat anggaran habis.</li></ol>
+{h('C', 'Skema Biaya')}
+<p class="formula">Biaya Tayangan = (Tayangan Terverifikasi ÷ 1.000) × Tarif per 1.000 Tayangan</p>
+<p class="ind">Besaran tarif dan biaya layanan disepakati bersama dalam pertemuan kedua belah pihak. Anggaran tayangan yang tidak terpakai dikembalikan kepada Mitra.</p>
+{h('D', 'Jangka Waktu')}
+<p class="ind">Kerja sama diawali dengan satu kampanye uji coba (pilot) untuk satu produk atau promosi. Apabila hasilnya sesuai harapan, kerja sama dapat dilanjutkan menjadi kampanye reguler dengan jangka waktu yang dituangkan dalam perjanjian tertulis.</p>""")
+    bab('KEUNTUNGAN KERJA SAMA', f"""
+{h('A', 'Keuntungan bagi Mitra')}
+<ol><li>Materi tersebar melalui banyak kreator secara bersamaan.</li>
+<li>Hanya membayar tayangan yang lolos verifikasi.</li>
+<li>Hasil dapat dipantau melalui dasbor realtime dan laporan harian.</li>
+<li>Didampingi satu manajer akun selama kampanye.</li></ol>
+{h('B', 'Keuntungan bagi TAPP')}
+<ol><li>Memperoleh mitra dan materi kampanye bagi jaringan kreator TAPP.</li>
+<li>Membangun portofolio dan rekam jejak kampanye.</li></ol>
+{h('C', 'Hak dan Kewajiban')}
+<table class="t"><thead><tr><th style="width:50%">TAPP</th><th>Mitra</th></tr></thead>
+<tr><td>Menyiapkan dan membuka kampanye bagi kreator terverifikasi</td><td>Menyerahkan materi dan arahan sebelum kampanye dimulai</td></tr>
+<tr><td>Menyaring tayangan tidak wajar sebelum diperhitungkan</td><td>Menyetorkan anggaran kampanye di awal sesuai kesepakatan</td></tr>
+<tr><td>Menyediakan dasbor, laporan harian, dan laporan akhir</td><td>Menunjuk satu narahubung untuk koordinasi</td></tr>
+<tr><td>Mengembalikan sisa anggaran tayangan yang tidak terpakai</td><td>Menjamin materi tidak melanggar hak kekayaan intelektual pihak lain</td></tr></table>""")
+    bab('PENUTUP', f"""
+<p class="ind">Demikian proposal pengajuan kerja sama ini kami sampaikan. Besar harapan kami agar Bapak/Ibu berkenan menerima pengajuan ini sehingga kerja sama antara TAPP dan {MITRA} dapat terjalin dan memberikan manfaat bagi kedua belah pihak.</p>
+<p class="ind">Untuk penjadwalan pertemuan, Bapak/Ibu dapat menghubungi kami melalui WhatsApp {WA} atau surel {EMAIL}. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
+{ttd(f'{TEMPAT_TGL}<br>')}""")
+
 # ---------------- versi ringkas ----------------
 RINGKAS = html_doc(f"""
 <p style="text-align:right;margin:0 0 10pt">{TEMPAT_TGL}</p>
@@ -294,7 +371,7 @@ def toc_html(pages):
     def row(t, n, ind=0, bold=False):
         return (f'<div class="tr" style="padding-left:{ind}pt;{"font-weight:700" if bold else ""}"><span>{t}</span>'
                 f'<span class="lead"></span><span class="pn">{n}</span></div>')
-    r = [row('HALAMAN SAMPUL', '', 0, True), row('SURAT PENGANTAR', '', 0, True), row('DAFTAR ISI', 'i', 0, True)]
+    r = [row('HALAMAN SAMPUL', '', 0, True), row(PRE, '', 0, True), row('DAFTAR ISI', 'i', 0, True)]
     for i, (t, subs, _) in enumerate(BABS):
         r.append(row(f'BAB {ROMAWI[i]} {t}', pages.get(('bab', i), ''), 0, True))
         r += [row(f'{l}. {s}', pages.get(('sub', i, l), ''), 22) for l, s in subs]
@@ -342,7 +419,7 @@ w = PdfWriter()
 for part in ('_1', '_2', '_3', '_4'):
     for x in PdfReader(str(out / f'{part}.pdf')).pages: w.add_page(x)
     (out / f'{part}.pdf').unlink()
-w.add_metadata({'/Title': 'Proposal Penawaran Kerja Sama TAPP', '/Author': 'TAPP'})
-name = 'Proposal-TAPP' + (f'-{re.sub(r"[^A-Za-z0-9]", "", a.brand)}' if a.brand else '') + '.pdf'
+w.add_metadata({'/Title': 'Proposal ' + ('Pengajuan' if a.pengajuan else 'Penawaran') + ' Kerja Sama TAPP', '/Author': 'TAPP'})
+name = ('Proposal-Pengajuan-TAPP' if a.pengajuan else 'Proposal-TAPP') + (f'-{re.sub(r"[^A-Za-z0-9]", "", a.brand)}' if a.brand else '') + '.pdf'
 with open(out / name, 'wb') as fh: w.write(fh)
 print('wrote', out / name, len(w.pages), 'pages', pages)
