@@ -1,104 +1,129 @@
 #!/usr/bin/env python3
-"""Free webinar poster in the tappcreators.com hero style: side hustle from home, no capital: clipping on TAPP.
-Glowing TAPP hub wired to small cards, Inter Tight 500 headline with the site's blue gradient line,
-glossy blue primary button. Renders an IG feed post (1080x1350) and an IG Story (1080x1920), both @2x.
-  python3 site/tools/webinar/make.py OUT [--tanggal "Sabtu, 20 Desember 2026"] [--jam "19.00 WITA"] [--via "Zoom"]
-No money amounts anywhere (the hub cards show views, never payouts)."""
+"""Free webinar poster (v2, bolder): side hustle from home, no capital: clipping on TAPP.
+Left-aligned Inter Tight headline with a tilted GRATIS sticker, large speaker cutout with blue backlight and
+beams, calendar tile, floating views card, three "yang dipelajari" chips, full-width Discord CTA.
+Renders an IG feed post (1080x1350) and an IG Story (1080x1920), both @2x.
+  python3 site/tools/webinar/make.py OUT [--tanggal 27 --bulan DES --hari Minggu --jam "19.00 WIB" --via Discord]
+No money amounts anywhere (the cards show views, never payouts)."""
 import argparse, pathlib
 H = pathlib.Path(__file__).resolve().parent
 R = H.parents[1]
 ap = argparse.ArgumentParser(); ap.add_argument('out')
-ap.add_argument('--tanggal', default='Minggu, 27 Des 2026'); ap.add_argument('--jam', default='19.00 WIB'); ap.add_argument('--via', default='Discord')
+ap.add_argument('--tanggal', default='27'); ap.add_argument('--bulan', default='DES'); ap.add_argument('--hari', default='Minggu')
+ap.add_argument('--jam', default='19.00 WIB'); ap.add_argument('--via', default='Discord')
+ap.add_argument('--nama', default='Arya Satria'); ap.add_argument('--peran', default='Co-Founder TAPP')
 a = ap.parse_args()
 OUT = pathlib.Path(a.out).resolve()
 MARK = (R / 'assets/tapp-mark-white.svg').read_text()
 mk = lambda w: MARK.replace('<svg', f'<svg style="width:{w}px;height:{w * .93:.0f}px;flex:none"', 1)
-TT = '<svg viewBox="0 0 24 24" width="22" height="22" fill="#fff"><path d="M16.6 5.8A4.3 4.3 0 0 1 15 3.2h-2.7v11.6a2.3 2.3 0 1 1-2.4-2.3c.2 0 .5 0 .7.1V9.8a5.1 5.1 0 1 0 4.4 5V9.2c1 .7 2.2 1.1 3.5 1.1V7.6c-.8 0-1.6-.3-2.3-.8z"/></svg>'
-HOME = '<svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="#75B2F4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'
+SPK = (H / 'assets/speaker.png').as_uri()
+DC = '<svg viewBox="0 0 24 24" width="{s}" height="{s}" fill="#fff" style="flex:none"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.5 16.5 0 0 0-4.1 1.3C2 9.2 1.3 13 1.6 16.8a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.4-.7-8.2-3.1-11.5zM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>'
+TT = '<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><path d="M16.6 5.8A4.3 4.3 0 0 1 15 3.2h-2.7v11.6a2.3 2.3 0 1 1-2.4-2.3c.2 0 .5 0 .7.1V9.8a5.1 5.1 0 1 0 4.4 5V9.2c1 .7 2.2 1.1 3.5 1.1V7.6c-.8 0-1.6-.3-2.3-.8z"/></svg>'
+CHK = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#7DB8F6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex:none"><path d="M20 6 9 17l-5-5"/></svg>'
 
 CSS = f'''
 @font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTight-Variable.woff2')}}
 @font-face{{font-family:G;src:url('{R.as_uri()}/assets/fonts/Geist-Variable.woff2')}}
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{width:1080px;overflow:hidden;position:relative;color:#F4F4F5;font-family:G;background:#060608}}
-.cols{{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 90px);
-  mask-image:radial-gradient(70% 55% at 50% 30%,#000,transparent 80%)}}
-.glow{{position:absolute;left:50%;width:900px;height:700px;margin-left:-450px;border-radius:50%;background:radial-gradient(closest-side,rgba(20,100,220,.30),transparent);filter:blur(20px)}}
-.pill{{display:inline-flex;align-items:center;gap:14px;padding:14px 26px 14px 16px;border-radius:999px;background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.10);font:500 26px G;color:#d8e8fb;letter-spacing:.3px}}
-.pill .d{{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)}}
-.pill i{{width:9px;height:9px;border-radius:50%;background:#34d27b;box-shadow:0 0 10px #34d27b}}
-/* stage */
-.stage{{position:absolute;left:0;width:1080px;height:640px}}
-.hub{{position:absolute;left:445px;top:225px;width:190px;height:190px;border-radius:48px;display:grid;place-items:center;
-  background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);border:1px solid rgba(194,221,250,.35);
-  box-shadow:0 0 0 18px rgba(40,120,240,.06),0 0 120px rgba(40,130,255,.65),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25)}}
-.ring{{position:absolute;border-radius:50%;border:1px solid rgba(117,178,244,.14)}}
-.card{{position:absolute;background:linear-gradient(180deg,#121319,#0c0d11);border:1px solid rgba(255,255,255,.09);border-radius:24px;padding:20px;
-  box-shadow:0 30px 60px rgba(0,0,0,.5)}}
-.k{{font:400 20px G;color:#8b8f98}} .v{{font:500 32px G;color:#fff}}
-.chip{{font:600 16px G;letter-spacing:1px;padding:6px 12px;border-radius:8px;background:rgba(255,255,255,.07);color:#cfd3da}}
-.ban{{height:92px;border-radius:14px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;
-  background:linear-gradient(120deg,#0C65C4,#104F92 60%,#0a2c5a);font:600 24px G}}
-/* copy */
-h1{{font:500 96px/1.05 IT;letter-spacing:-2px;text-align:center}}
-h1 span{{background:linear-gradient(96deg,#E2EFFD,#A4CCF8 32%,#54A0F1 68%,#0E64C0);-webkit-background-clip:text;color:transparent}}
-.sub{{font:400 32px/1.5 G;color:#a1a5ae;text-align:center;max-width:820px;margin:0 auto}}
-.info{{display:flex;gap:16px;justify-content:center}}
-.info div{{padding:18px 26px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);text-align:left;min-width:220px}}
-.info small{{display:block;font:500 18px G;letter-spacing:2px;color:#75B2F4;text-transform:uppercase}} .info b{{display:block;margin-top:6px;font:500 28px G}}
-.btns{{display:flex;gap:18px;justify-content:center}}
-.bp{{padding:26px 48px;border-radius:18px;font:500 32px G;color:#fff;background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);
-  border:1px solid rgba(194,221,250,.28);box-shadow:0 18px 50px -14px rgba(12,101,196,.95),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.25)}}
-.bs{{padding:26px 44px;border-radius:18px;font:500 32px G;color:#fff;background:#111216;border:1px solid rgba(255,255,255,.12)}}
+body{{width:1080px;overflow:hidden;position:relative;color:#F4F4F5;font-family:G;background:#050609}}
+.abs{{position:absolute}}
+.cols{{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0 1px,transparent 1px 90px);
+  mask-image:linear-gradient(180deg,transparent,#000 20%,#000 60%,transparent)}}
+.beam{{position:absolute;width:140px;height:1700px;transform-origin:50% 0;background:linear-gradient(180deg,rgba(90,160,245,.0),rgba(90,160,245,.16) 45%,transparent);filter:blur(18px)}}
+.halo{{position:absolute;border-radius:50%;background:radial-gradient(closest-side,rgba(45,140,255,.75),rgba(20,90,210,.28) 55%,transparent)}}
+.arc{{position:absolute;border-radius:50%;border:1.5px solid rgba(117,178,244,.18)}}
+.pill{{display:inline-flex;align-items:center;gap:14px;padding:12px 24px 12px 12px;border-radius:999px;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.12);font:500 25px G;color:#d8e8fb;letter-spacing:.4px}}
+.pill .d{{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)}}
+.pill i{{width:10px;height:10px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 12px #ff4d5e}}
+h1{{font:500 128px/.98 IT;letter-spacing:-4px}}
+h1 .g{{background:linear-gradient(96deg,#E2EFFD,#A4CCF8 30%,#54A0F1 66%,#1A73D6);-webkit-background-clip:text;color:transparent}}
+.sticker{{display:inline-flex;align-items:center;padding:14px 30px;border-radius:20px;font:600 40px IT;letter-spacing:3px;color:#fff;
+  background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);border:1px solid rgba(194,221,250,.4);
+  box-shadow:0 20px 50px -12px rgba(12,101,196,.95),inset 0 2px 0 rgba(255,255,255,.35);transform:rotate(-7deg)}}
+.glass{{background:linear-gradient(180deg,rgba(24,27,36,.92),rgba(12,13,18,.92));border:1px solid rgba(255,255,255,.12);border-radius:28px;
+  box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(14px)}}
+.cal{{width:210px;overflow:hidden;text-align:center}}
+.cal .m{{padding:12px 0;font:600 26px G;letter-spacing:5px;background:linear-gradient(180deg,#55A0F1,#0C65C4);}}
+.cal .n{{font:500 124px/1 IT;letter-spacing:-4px;padding:14px 0 2px}}
+.cal .w{{font:400 24px G;color:#9aa3b2;padding-bottom:18px}}
+.k{{font:400 22px G;color:#8b93a1}}
+.spark{{display:block;margin-top:10px}}
+.chips{{display:flex;gap:12px;white-space:nowrap}}
+.chip{{display:inline-flex;align-items:center;gap:10px;padding:14px 18px;border-radius:16px;font:500 24px G;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1)}}
+.cta{{display:flex;align-items:center;justify-content:center;gap:18px;height:118px;border-radius:28px;font:500 40px G;color:#fff;
+  background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);border:1px solid rgba(194,221,250,.32);
+  box-shadow:0 24px 70px -16px rgba(12,101,196,1),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.25)}}
+.cta small{{font:400 26px G;color:#d4e6fb;padding-left:18px;border-left:1px solid rgba(255,255,255,.3)}}
+.tag{{display:inline-flex;align-items:center;gap:16px;padding:14px 28px 14px 14px;border-radius:999px;background:rgba(8,10,16,.82);
+  border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);box-shadow:0 20px 50px rgba(0,0,0,.5)}}
+.tag .d{{width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)}}
 '''
 
-def wire(d):
-    return (f'<path d="{d}" fill="none" stroke="url(#w)" stroke-width="2.2"/>'
-            f'<path d="{d}" fill="none" stroke="#5aa6ff" stroke-width="7" opacity=".12"/>')
+SPARK = ('<svg class="spark" width="230" height="64" viewBox="0 0 230 64"><defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1">'
+         '<stop offset="0" stop-color="#4C9BF0" stop-opacity=".45"/><stop offset="1" stop-color="#4C9BF0" stop-opacity="0"/></linearGradient></defs>'
+         '<path d="M0 58 C30 54 40 50 60 46 S100 40 120 30 S170 22 190 12 S220 6 230 4 V64 H0z" fill="url(#sg)"/>'
+         '<path d="M0 58 C30 54 40 50 60 46 S100 40 120 30 S170 22 190 12 S220 6 230 4" fill="none" stroke="#7DB8F6" stroke-width="3"/>'
+         '<circle cx="226" cy="5" r="5" fill="#fff"/></svg>')
+VIEWS = (f'<div class="glass" style="padding:22px 24px;width:290px">'
+         f'<div style="display:flex;gap:10px;align-items:center;font:500 23px G">{TT}@akunkamu</div>'
+         f'<div class="k" style="margin-top:12px">Qualified views</div>'
+         f'<div style="display:flex;align-items:baseline;gap:12px"><span style="font:500 52px IT;letter-spacing:-1px">86K</span>'
+         f'<span style="font:500 20px G;color:#34d27b">▲ naik</span></div>{SPARK}</div>')
+CAL = (f'<div class="glass cal"><div class="m">{a.bulan}</div><div class="n">{a.tanggal}</div>'
+       f'<div class="w">{a.hari}</div></div>')
+TIME = (f'<div class="glass" style="padding:18px 22px;width:210px;margin-top:14px">'
+        f'<div class="k" style="font-size:19px;letter-spacing:2px;color:#75B2F4">JAM</div><div style="font:500 30px G;margin-top:2px">{a.jam}</div>'
+        f'<div class="k" style="font-size:19px;letter-spacing:2px;color:#75B2F4;margin-top:10px">VIA</div><div style="font:500 30px G;margin-top:2px">{a.via}</div></div>')
+TAG = (f'<div class="tag"><span class="d">{mk(28)}</span><span><b style="display:block;font:500 30px G">{a.nama}</b>'
+       f'<span style="font:400 21px G;color:#8fb9ee">Pembicara · {a.peran}</span></span></div>')
+PILL = f'<span class="pill"><span class="d">{mk(20)}</span><i></i>LIVE · Webinar Gratis by TAPP</span>'
+LEARN = ['Cara ambil campaign', 'Teknik clipping 9:16', 'Dibayar dari views']
+CHIPS = '<div class="chips">' + ''.join(f'<span class="chip">{CHK}{t}</span>' for t in LEARN) + '</div>'
+CTA = f'<div class="cta">{DC.format(s=46)}Gabung Discord<small>Gratis · link di bio</small></div>'
 
-SPK = (H / 'assets/speaker.png').as_uri()
-STAGE = f'''<div class="stage" style="top:{{top}}px;height:760px">
-<div class="ring" style="left:250px;top:60px;width:580px;height:580px"></div><div class="ring" style="left:160px;top:-30px;width:760px;height:760px;border-color:rgba(117,178,244,.07)"></div>
-<div style="position:absolute;left:290px;top:110px;width:500px;height:500px;border-radius:50%;background:radial-gradient(closest-side,rgba(40,130,255,.55),rgba(20,90,210,.18) 60%,transparent);filter:blur(10px)"></div>
-<img src="{SPK}" style="position:absolute;left:225px;top:40px;width:630px;
-  filter:saturate(.92) contrast(1.04) drop-shadow(0 0 1.5px rgba(150,200,255,.9)) drop-shadow(0 0 26px rgba(50,140,255,.45));
-  -webkit-mask-image:radial-gradient(ellipse 58% 62% at 50% 38%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 58% 62% at 50% 38%,#000 62%,transparent 100%)">
-<div class="card" style="left:40px;top:150px;width:300px;padding:18px">
-  <div class="ban" style="height:80px;font-size:22px">TAPP Campaign{mk(40)}</div>
-  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px"><span style="font:500 21px G">Video sumber</span><span class="chip">CLIPPING</span></div></div>
-<div class="card" style="left:770px;top:110px;width:270px">
-  <div style="display:flex;gap:10px;align-items:center;font:500 22px G">{TT}@akunkamu</div>
-  <div class="k" style="margin-top:12px">Qualified views</div><div class="v">86K</div></div>
-<div class="card" style="left:790px;top:400px;width:250px;text-align:center;padding:18px">
-  {HOME}<div class="v" style="font-size:26px;margin-top:4px">Dari rumah</div><div class="k" style="font-size:18px">Tanpa modal · cukup HP</div></div>
-<div style="position:absolute;left:0;right:0;top:610px;text-align:center">
-  <span style="display:inline-flex;align-items:center;gap:14px;padding:14px 26px 14px 14px;border-radius:999px;background:rgba(10,12,18,.78);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.12)">
-  <span style="width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)">{mk(24)}</span>
-  <span style="text-align:left"><b style="display:block;font:500 26px G">Arya Satria</b><span style="font:400 19px G;color:#8fb9ee">Pembicara · Co-Founder TAPP</span></span></span></div>
-</div>'''
+def speaker(left, top, w):
+    return (f'<div class="abs" style="left:{left}px;top:{top}px;width:{w}px;'
+            f'filter:drop-shadow(0 0 2px rgba(160,205,255,.9)) drop-shadow(0 0 34px rgba(50,140,255,.5))">'
+            f'<img src="{SPK}" style="display:block;width:100%;filter:saturate(.95) contrast(1.05);'
+            f'-webkit-mask-image:linear-gradient(180deg,#000 64%,transparent 95%)"></div>')
 
-HEAD = '<h1>Side Hustle dari Rumah<br><span>Tanpa Modal</span></h1>'
-SUB = 'Webinar gratis: belajar clipping, ubah video brand jadi klip pendek, posting di akunmu, dan dibayar dari views lewat TAPP.'
-INFO = f'<div class="info"><div><small>Tanggal</small><b>{a.tanggal}</b></div><div><small>Jam</small><b>{a.jam}</b></div><div><small>Via</small><b>{a.via}</b></div></div>'
-PILL = f'<span class="pill"><span class="d">{mk(20)}</span><i></i>Webinar Gratis by TAPP</span>'
-DC = '<svg viewBox="0 0 24 24" width="34" height="34" fill="#fff" style="flex:none"><path d="M19.3 5.3A16.6 16.6 0 0 0 15.2 4l-.5 1a15.4 15.4 0 0 0-5.4 0l-.5-1a16.5 16.5 0 0 0-4.1 1.3C2 9.2 1.3 13 1.6 16.8a16.7 16.7 0 0 0 5 2.5l1.1-1.7a10.8 10.8 0 0 1-1.7-.8l.4-.3a11.9 11.9 0 0 0 11.2 0l.4.3c-.5.3-1.1.6-1.7.8l1.1 1.7a16.6 16.6 0 0 0 5-2.5c.4-4.4-.7-8.2-3.1-11.5zM8.5 14.5c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2zm7 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.8.9 1.8 2-.8 2-1.8 2z"/></svg>'
-BTNS = f'<div class="btns"><span class="bp" style="display:inline-flex;align-items:center;gap:14px">{DC}Gabung Discord</span><span class="bs">Link di bio</span></div>'
+def backdrop(cx, cy, s):
+    return (f'<div class="beam" style="left:{cx - 70}px;top:-200px;transform:rotate(18deg)"></div>'
+            f'<div class="beam" style="left:{cx - 70}px;top:-200px;transform:rotate(-14deg);opacity:.8"></div>'
+            f'<div class="beam" style="left:{cx - 70}px;top:-200px;transform:rotate(3deg);opacity:.6"></div>'
+            f'<div class="arc" style="left:{cx - s*.62}px;top:{cy - s*.62}px;width:{s*1.24}px;height:{s*1.24}px"></div>'
+            f'<div class="arc" style="left:{cx - s*.85}px;top:{cy - s*.85}px;width:{s*1.7}px;height:{s*1.7}px;border-color:rgba(117,178,244,.09)"></div>'
+            f'<div class="halo" style="left:{cx - s/2}px;top:{cy - s/2}px;width:{s}px;height:{s}px"></div>')
 
 def page(h, body):
     return f'<!doctype html><meta charset="utf-8"><style>{CSS}body{{height:{h}px}}</style><body><div class="cols"></div>{body}</body>'
 
-story = page(1920, f'''<div class="glow" style="top:260px"></div>
-<div style="position:absolute;top:230px;left:0;right:0;text-align:center">{PILL}</div>
-{STAGE.format(top=330)}
-<div style="position:absolute;top:1120px;left:0;right:0">{HEAD}<p class="sub" style="margin-top:34px">{SUB}</p>
-  <div style="margin-top:54px">{INFO}</div><div style="margin-top:46px">{BTNS}</div></div>''')
+story = page(1920, f'''
+{backdrop(700, 980, 760)}
+<div class="abs" style="left:72px;top:150px">{PILL}</div>
+<h1 class="abs" style="left:68px;top:238px">Side Hustle<br>dari Rumah,<br><span class="g">Tanpa Modal.</span></h1>
+<div class="abs" style="left:770px;top:300px"><span class="sticker">GRATIS</span></div>
+{speaker(250, 640, 860)}
+<div class="abs" style="left:64px;top:760px;transform:rotate(-4deg)">{CAL}{TIME}</div>
+<div class="abs" style="left:770px;top:1180px;transform:rotate(4deg)">{VIEWS}</div>
+<div class="abs" style="left:330px;top:1410px">{TAG}</div>
+<div class="abs" style="left:72px;right:72px;top:1530px">
+  <div style="font:500 22px G;letter-spacing:4px;color:#75B2F4;margin-bottom:16px">YANG KAMU PELAJARI</div>{CHIPS}</div>
+<div class="abs" style="left:72px;right:72px;top:1720px">{CTA}</div>
+''')
 
-feed = page(1350, f'''<div class="glow" style="top:20px"></div>
-<div style="position:absolute;top:56px;left:0;right:0;text-align:center">{PILL}</div>
-<div style="position:absolute;top:110px;left:0;width:1080px;height:760px;transform:scale(.74);transform-origin:50% 0">{STAGE.format(top=0)}</div>
-<div style="position:absolute;top:690px;left:0;right:0">{HEAD.replace('<h1>', '<h1 style="font-size:90px">')}<p class="sub" style="margin-top:24px;font-size:29px;max-width:860px">{SUB}</p>
-  <div style="margin-top:38px">{INFO}</div><div style="margin-top:34px">{BTNS}</div></div>''')
+feed = page(1350, f'''
+{backdrop(760, 700, 640)}
+<div class="abs" style="left:64px;top:60px">{PILL}</div>
+<h1 class="abs" style="left:60px;top:140px;font-size:112px">Side Hustle<br>dari Rumah,<br><span class="g">Tanpa Modal.</span></h1>
+<div class="abs" style="left:700px;top:180px"><span class="sticker" style="font-size:34px">GRATIS</span></div>
+{speaker(420, 470, 680)}
+<div class="abs" style="left:60px;top:520px;transform:rotate(-4deg)">{CAL}{TIME}</div>
+<div class="abs" style="left:836px;top:880px;transform:rotate(5deg) scale(.86);transform-origin:0 0">{VIEWS}</div>
+<div class="abs" style="left:440px;top:1020px">{TAG}</div>
+<div class="abs" style="left:64px;right:64px;top:1160px">{CTA.replace('height:118px', '')}</div>
+''')
 
 OUT.mkdir(parents=True, exist_ok=True)
 from playwright.sync_api import sync_playwright
@@ -106,7 +131,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(executable_path='/opt/pw-browsers/chromium')
     for name, html, h in (('webinar-feed', feed, 1350), ('webinar-story', story, 1920)):
         pg = br.new_page(viewport={'width': 1080, 'height': h}, device_scale_factor=2)
-        f = OUT / f'_{name}.html'; f.write_text(html); pg.goto(f.as_uri()); pg.wait_for_timeout(600)
+        f = OUT / f'_{name}.html'; f.write_text(html); pg.goto(f.as_uri()); pg.wait_for_timeout(700)
         pg.screenshot(path=str(OUT / f'{name}.png')); f.unlink(); pg.close()
     br.close()
 print(OUT)
