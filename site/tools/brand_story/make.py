@@ -47,12 +47,11 @@ cover = page(f'''
 
 manifesto = page(f'''
 {MARK_SVG.replace('class="ghost"', 'class="ghost" style="left:-80px;top:1420px;width:1300px;height:1200px"')}
-<div style="position:absolute;left:100px;right:100px;top:330px;font:400 41px/1.75 G;letter-spacing:1px;text-transform:uppercase;color:rgba(255,255,255,.82)">
-  <b style="font-weight:700;color:#fff">Kami percaya konten yang bagus layak mendapat jangkauan yang luas.</b>
-  TAPP dibangun untuk menghubungkan brand dengan jaringan kreator, menyebarkan kontenmu di TikTok, Reels, dan Shorts, dengan views yang terukur.
+<div style="position:absolute;left:96px;right:90px;top:320px;font:400 86px/1.24 Sig;color:rgba(255,255,255,.88)">
+  <span style="color:#fff">Kami percaya konten yang bagus layak mendapat jangkauan yang luas.</span>
+  Karena itu kami menghubungkan brand dengan kreator, agar kontenmu tayang di banyak akun dengan views yang terukur.
 </div>
-<div style="position:absolute;left:96px;top:930px;font:400 250px/1 Sig;color:rgba(255,255,255,.9);transform:rotate(-4deg)">tapp</div>
-<div class="logo" style="position:absolute;left:100px;top:1270px;font-size:64px;letter-spacing:-2px;gap:14px">{mark(64, 60)}TAPP</div>
+<div style="position:absolute;left:96px;top:1090px;font:400 250px/1 Sig;color:rgba(255,255,255,.9);transform:rotate(-4deg)">tapp</div>
 ''')
 
 chat = f'''
