@@ -39,7 +39,7 @@ def page(body):
 cover = page(f'''
 {MARK_SVG.replace('class="ghost"', 'class="ghost" style="left:150px;top:720px;width:1150px;height:1070px"')}
 <div style="position:absolute;left:90px;top:430px">
-  <div class="logo" style="font:italic 400 170px/1 SI;letter-spacing:-2px">{mark(150, 140)}TAPP</div>
+  <div class="logo" style="font:italic 400 170px/1 SI;letter-spacing:-2px">TAPP</div>
   <div style="text-align:right;font:italic 400 52px SI;color:rgba(255,255,255,.75);margin-top:10px">For Brand</div>
 </div>
 <p style="position:absolute;left:90px;right:220px;top:1560px;font:400 36px/1.45 G;color:rgba(255,255,255,.72)">
