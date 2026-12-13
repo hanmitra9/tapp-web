@@ -12,6 +12,7 @@ ICONS = {  # name -> (label under the circle in the preview, inner svg or None f
   'campaign': ('Campaign', '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>'),
   'kreator': ('Creators', 'Creators'),
   'brand': ('Untuk Brand', 'Brand'),
+  'collab': ('Collaborators', 'Collaborators'),
   'hasil': ('Hasil Campaign', '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>'),
   'faq': ('FAQ', '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><circle cx="12" cy="17.2" r="1.3" fill="url(#g)" stroke="none"/>'),
 }
@@ -26,7 +27,8 @@ svg.ic{{width:600px;height:600px;filter:drop-shadow(0 0 30px rgba(60,150,255,.8)
 GRAD = '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CFE4FD"/><stop offset=".45" stop-color="#5AA6F5"/><stop offset="1" stop-color="#1268D0"/></linearGradient></defs>'
 
 def html(inner):
-    body = (f'<div class="word">{MARK}<span>{inner}</span></div>' if '<' not in inner else
+    small = ' style="font-size:104px;letter-spacing:-3px;gap:22px"' if len(inner) > 8 else ''   # long words stay inside the circle
+    body = (f'<div class="word"{small}>{MARK.replace("class=\"mk\"", "class=\"mk\" style=\"width:108px;height:108px\"") if small else MARK}<span>{inner}</span></div>' if '<' not in inner else
             f'<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="url(#g)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{GRAD}{inner}</svg>')
     return f'<!doctype html><meta charset="utf-8"><style>{CSS}</style><body><div class="ring">{body}</div></body>'
 
