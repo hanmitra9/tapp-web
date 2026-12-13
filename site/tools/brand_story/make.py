@@ -63,8 +63,8 @@ chat = f'''
   <div style="display:flex;justify-content:space-between;padding:30px 52px 0 64px;font:600 24px G"><span>9:41</span><span>●●●</span></div>
   <div style="display:flex;align-items:center;gap:16px;padding:34px 30px 18px;background:#f6f2ec">
    <span style="font:400 38px G">‹</span>
-   <span style="width:56px;height:56px;border-radius:50%;background:#0d1b33;display:grid;place-items:center">{mark(30, 28)}</span>
-   <span style="font:600 27px G">TAPP</span></div>
+   <span style="width:60px;height:60px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#1f4f9e,#0b2352);display:grid;place-items:center">{(R / 'assets/tapp-mark-white.svg').read_text().replace('<svg', '<svg style="width:30px;height:28px"', 1)}</span>
+   <span style="font:500 28px G">Tapp For Brands</span></div>
   <div style="text-align:center;margin:22px 0"><span style="background:#fff;border-radius:10px;padding:6px 16px;font:500 20px G;color:#555">Hari ini</span></div>
   <div style="margin:0 24px 0 120px;background:#d8fdd2;border-radius:18px 18px 4px 18px;padding:16px 20px;font:400 24px/1.4 G">
     Halo TAPP, mau tanya soal campaign untuk brand dong<div style="text-align:right;font:400 17px G;color:#667">09:12 ✓✓</div></div>
@@ -76,7 +76,7 @@ chat = f'''
 
 cta = page(f'''
 <div class="lines"></div>
-<div style="position:absolute;top:150px;left:0;right:0;display:flex;justify-content:center"><div class="logo" style="font-size:58px;letter-spacing:-2px;gap:14px">{mark(58, 54)}TAPP</div></div>
+<div style="position:absolute;top:150px;left:0;right:0;display:flex;justify-content:center"><div class="logo">{mark(64, 60)}</div></div>
 <div style="position:absolute;top:290px;left:0;right:0;text-align:center">
   <h1 style="font:400 100px/1.08 G;letter-spacing:-3px">Siap <span class="grad">scale</span><br>konten brand-mu?</h1>
   <p style="margin:34px auto 0;max-width:780px;font:400 38px/1.4 G;color:rgba(255,255,255,.72)">Konsultasi gratis bersama tim TAPP. Kami bantu susun campaign yang pas.</p>
