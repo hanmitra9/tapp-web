@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Webinar poster, "talks" event layout: logo header with a tab, hashtag pill, uppercase two-tier title,
-speaker in a slanted blue card (head breaking out of the top), venue/date row, bottom CTA bar.
+"""Webinar poster, "talks" event layout in the tappcreators.com style: nav header, hashtag pill, Inter Tight 500
+headline with the site's gradient line, speaker inside the glowing blue hub tile (head breaking out of the top)
+wired to HUD cards, Tanggal/Jam/Via chips, site primary + secondary buttons.
 Renders webinar-talks-feed.png (1080x1350) and webinar-talks-story.png (1080x1920) @2x.
   python3 site/tools/webinar/make_talks.py OUT
 No money amounts anywhere."""
@@ -8,7 +9,7 @@ import argparse, pathlib
 H = pathlib.Path(__file__).resolve().parent
 R = H.parents[1]
 ap = argparse.ArgumentParser(); ap.add_argument('out')
-ap.add_argument('--tanggal', default='Minggu, 27 Des 2026'); ap.add_argument('--jam', default='19.00 WIB – selesai')
+ap.add_argument('--tanggal', default='Minggu, 27 Des 2026'); ap.add_argument('--jam', default='19.00 WIB')
 ap.add_argument('--nama', default='Arya Satria'); ap.add_argument('--peran', default='Co-Founder TAPP')
 a = ap.parse_args()
 OUT = pathlib.Path(a.out).resolve()
@@ -21,97 +22,73 @@ CSS = f'''
 @font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTight-Variable.woff2')}}
 @font-face{{font-family:G;src:url('{R.as_uri()}/assets/fonts/Geist-Variable.woff2')}}
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{width:1080px;overflow:hidden;position:relative;color:#F4F6FA;font-family:G;background:#04060C}}
+body{{width:1080px;overflow:hidden;position:relative;color:#F4F4F5;font-family:G;background:#060608}}
 .abs{{position:absolute}}
-.grid{{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 72px),
-  repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 72px);
-  -webkit-mask-image:radial-gradient(70% 55% at 50% 42%,#000,transparent 85%)}}
-.cone{{position:absolute;left:50%;top:-80px;width:1300px;margin-left:-650px;clip-path:polygon(40% 0,60% 0,100% 100%,0 100%);
-  background:linear-gradient(180deg,rgba(110,160,255,.22),rgba(60,110,255,.05) 60%,transparent);filter:blur(30px)}}
-.grain{{position:absolute;inset:0;opacity:.06;mix-blend-mode:overlay}}
-.tab{{position:absolute;right:0;top:0;height:108px;padding:0 52px 0 56px;display:flex;align-items:center;gap:14px;
-  border-bottom-left-radius:54px;background:linear-gradient(90deg,rgba(36,70,170,.55),rgba(46,92,230,.75));
-  border-left:1px solid rgba(160,190,255,.35);border-bottom:1px solid rgba(160,190,255,.35);font:500 25px G;color:#E6EEFF;backdrop-filter:blur(10px)}}
-.tab i{{width:10px;height:10px;border-radius:50%;background:#ff4d5e;box-shadow:0 0 12px #ff4d5e}}
-.tag{{display:inline-flex;align-items:center;gap:12px;padding:12px 28px;border-radius:999px;font:500 30px IT;letter-spacing:.5px;color:#DCE7FF;
-  background:linear-gradient(180deg,rgba(70,110,255,.25),rgba(40,70,200,.12));border:1px solid rgba(130,165,255,.5);
-  box-shadow:0 0 40px rgba(60,110,255,.25),inset 0 1px 0 rgba(255,255,255,.15)}}
-.eb{{display:flex;align-items:center;justify-content:center;gap:24px;font:500 34px IT;letter-spacing:7px;text-transform:uppercase;color:#C8D5F0}}
-.eb:before,.eb:after{{content:'';width:90px;height:1px;background:linear-gradient(90deg,transparent,#7FA3FF)}}
-.eb:after{{transform:scaleX(-1)}}
-.t2{{font:600 98px/1.0 IT;letter-spacing:-1.5px;text-transform:uppercase;text-align:center;
-  background:linear-gradient(180deg,#FFFFFF,#CBD7EE);-webkit-background-clip:text;color:transparent}}
-.t2 span{{background:linear-gradient(96deg,#E2EFFD,#A4CCF8 30%,#5B8CFF 70%,#3A66F0);-webkit-background-clip:text;color:transparent}}
-.card{{position:absolute;transform:skewX(-8deg);border-radius:26px;overflow:hidden;
-  background:linear-gradient(165deg,#3D72FF 0%,#2756E6 45%,#163FB4 100%);border:1px solid rgba(200,220,255,.35);
-  box-shadow:0 50px 120px -30px rgba(30,80,240,.9),inset 0 1px 0 rgba(255,255,255,.35)}}
-.card:after{{content:'';position:absolute;inset:0;background:linear-gradient(115deg,rgba(255,255,255,.22),transparent 38%)}}
-.ghost{{position:absolute;transform:skewX(-8deg);border-radius:26px;border:1.5px solid rgba(120,160,255,.45)}}
-.who{{position:absolute;display:flex;flex-direction:column;gap:4px;padding:18px 26px;border-radius:18px;
-  background:rgba(6,14,40,.55);border:1px solid rgba(200,220,255,.22);backdrop-filter:blur(12px)}}
-.who b{{font:600 38px IT;letter-spacing:-.3px}}
-.who span{{font:400 24px G;color:#BFD0F5}}
-.lbl{{position:absolute;font:500 20px G;letter-spacing:4px;color:#E3ECFF;padding:8px 16px;border-radius:999px;background:rgba(6,14,40,.45);border:1px solid rgba(200,220,255,.25)}}
-.info{{position:absolute;left:72px;right:72px;display:flex;gap:16px}}
-.pane{{flex:1;display:flex;align-items:center;gap:20px;padding:24px 26px;border-radius:24px;
-  background:linear-gradient(180deg,rgba(22,28,46,.85),rgba(10,13,22,.85));border:1px solid rgba(255,255,255,.1);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}}
-.ico{{width:68px;height:68px;border-radius:18px;flex:none;display:grid;place-items:center;
-  background:linear-gradient(180deg,#4F7BFF,#2552E0);box-shadow:0 10px 30px -8px rgba(47,91,234,.9),inset 0 1px 0 rgba(255,255,255,.3)}}
-.k{{font:600 32px IT;letter-spacing:-.2px}} .s{{font:400 24px G;color:#9FAECB;margin-top:4px}}
-.btn{{position:absolute;left:72px;right:72px;height:108px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:18px;
-  font:500 38px G;color:#fff;background:linear-gradient(180deg,#5C88FF 0%,#2E5BEA 50%,#1E43C0 100%);border:1px solid rgba(200,220,255,.35);
-  box-shadow:0 26px 70px -18px rgba(40,90,255,1),inset 0 2px 0 rgba(255,255,255,.3),inset 0 -2px 0 rgba(0,0,0,.25)}}
-.btn small{{font:400 25px G;color:#DCE6FF;padding-left:18px;border-left:1px solid rgba(255,255,255,.3)}}
+.cols{{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 90px);
+  -webkit-mask-image:radial-gradient(75% 60% at 50% 45%,#000,transparent 85%)}}
+.glow{{position:absolute;left:50%;border-radius:50%;background:radial-gradient(closest-side,rgba(20,100,220,.34),transparent);filter:blur(20px)}}
+.nav{{display:flex;align-items:center;gap:14px;padding:12px 22px;border-radius:999px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);font:500 24px G;color:#d8e8fb}}
+.nav i{{width:10px;height:10px;border-radius:50%;background:#34d27b;box-shadow:0 0 10px #34d27b}}
+.pill{{display:inline-flex;align-items:center;gap:14px;padding:12px 26px 12px 12px;border-radius:999px;background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.10);font:500 26px G;color:#d8e8fb;letter-spacing:.3px}}
+.pill .d{{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)}}
+h1{{font:500 96px/1.04 IT;letter-spacing:-2.5px;text-align:center}}
+h1 span{{background:linear-gradient(96deg,#E2EFFD,#A4CCF8 32%,#54A0F1 68%,#0E64C0);-webkit-background-clip:text;color:transparent}}
+.tile{{position:absolute;border-radius:56px;background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);border:1px solid rgba(194,221,250,.35);
+  box-shadow:0 0 0 18px rgba(40,120,240,.06),0 0 140px rgba(40,130,255,.55),inset 0 2px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25)}}
+.ring{{position:absolute;border-radius:50%;border:1px solid rgba(117,178,244,.14)}}
+.card{{position:absolute;background:linear-gradient(180deg,#121319,#0c0d11);border:1px solid rgba(255,255,255,.09);border-radius:24px;padding:20px 22px;
+  box-shadow:0 30px 60px rgba(0,0,0,.5)}}
+.k{{font:400 20px G;color:#8b8f98}} .v{{font:500 32px G;color:#fff}}
+.tag{{display:inline-flex;align-items:center;gap:14px;padding:12px 26px 12px 12px;border-radius:999px;background:rgba(8,10,16,.82);
+  border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px);box-shadow:0 20px 50px rgba(0,0,0,.5)}}
+.tag .d{{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)}}
+.info{{display:flex;gap:16px;justify-content:center}}
+.info div{{padding:18px 26px;border-radius:18px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.09);min-width:220px}}
+.info small{{display:block;font:500 18px G;letter-spacing:2px;color:#75B2F4;text-transform:uppercase}} .info b{{display:block;margin-top:6px;font:500 28px G}}
+.btns{{display:flex;gap:18px;justify-content:center}}
+.bp{{display:inline-flex;align-items:center;gap:14px;padding:26px 48px;border-radius:18px;font:500 32px G;color:#fff;background:linear-gradient(180deg,#55A0F1 0%,#0C65C4 50%,#104F92 100%);
+  border:1px solid rgba(194,221,250,.28);box-shadow:0 18px 50px -14px rgba(12,101,196,.95),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.25)}}
+.bs{{padding:26px 44px;border-radius:18px;font:500 32px G;color:#fff;background:#111216;border:1px solid rgba(255,255,255,.12)}}
 '''
-CAL = '<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>'
-GRAIN = '<svg class="grain" width="1080" height="1920"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>'
+TT = '<svg viewBox="0 0 24 24" width="24" height="24" fill="#fff"><path d="M16.6 5.8A4.3 4.3 0 0 1 15 3.2h-2.7v11.6a2.3 2.3 0 1 1-2.4-2.3c.2 0 .5 0 .7.1V9.8a5.1 5.1 0 1 0 4.4 5V9.2c1 .7 2.2 1.1 3.5 1.1V7.6c-.8 0-1.6-.3-2.3-.8z"/></svg>'
+HOME = '<svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="#75B2F4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>'
 
-def chart(h, y0):
-    pts = [(0, 300), (120, 270), (220, 285), (330, 220), (440, 235), (560, 160), (670, 175), (780, 100), (900, 60), (1080, 0)]
-    d = 'M' + ' L'.join(f'{x} {y}' for x, y in pts)
-    return (f'<svg class="abs" style="left:0;top:{y0}px" width="1080" height="360" viewBox="0 0 1080 360">'
-            '<defs><linearGradient id="cf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3D72FF" stop-opacity=".28"/><stop offset="1" stop-color="#3D72FF" stop-opacity="0"/></linearGradient>'
-            '<linearGradient id="cs" x1="0" x2="1"><stop offset="0" stop-color="#3D72FF" stop-opacity="0"/><stop offset=".5" stop-color="#6E9BFF"/><stop offset="1" stop-color="#BFD3FF"/></linearGradient>'
-            '<filter id="gl"><feGaussianBlur stdDeviation="6"/></filter></defs>'
-            f'<path d="{d} L1080 360 L0 360z" fill="url(#cf)"/>'
-            f'<path d="{d}" fill="none" stroke="#5B8CFF" stroke-width="8" opacity=".5" filter="url(#gl)"/>'
-            f'<path d="{d}" fill="none" stroke="url(#cs)" stroke-width="3"/></svg>')
-
-def header():
-    return (f'<div class="abs" style="left:64px;top:26px;display:flex;align-items:center;gap:16px">'
-            f'<span style="width:62px;height:62px;border-radius:17px;display:grid;place-items:center;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92);box-shadow:0 0 40px rgba(40,130,255,.45)">{mk(34)}</span>'
-            f'<span style="font:600 40px IT;letter-spacing:7px">TAPP</span></div>'
-            f'<div class="tab"><i></i>Webinar Gratis · <b style="font-weight:600;color:#fff">Live di Discord</b></div>')
+def wire(d):
+    return (f'<path d="{d}" fill="none" stroke="url(#w)" stroke-width="2.2"/>'
+            f'<path d="{d}" fill="none" stroke="#5aa6ff" stroke-width="7" opacity=".12"/>')
 
 def poster(h, y):
-    cw, ch = 540, y['card_h']; cx = (1080 - cw) // 2; pw = y.get('pw', 580); lift = 90 + (pw - 560) // 3
-    import math; d = math.tan(math.radians(8)) * ch / 2; L = (1080 - pw) // 2 + 10
-    clip = (f"polygon(0 0,{pw}px 0,{cx+cw+d-L:.0f}px {lift}px,{cx+cw-d-L:.0f}px {lift+ch}px,"
-            f"{cx-d-L:.0f}px {lift+ch}px,{cx+d-L:.0f}px {lift}px)")
-    return f'''<!doctype html><meta charset="utf-8"><style>{CSS}body{{height:{h}px}}</style><body>
-<div class="grid"></div><div class="cone" style="height:{y['card'] + ch}px"></div>
-{chart(h, h - 420)}
-<div class="abs" style="left:50%;top:{y['card'] - 60}px;width:1000px;height:1000px;margin-left:-500px;border-radius:50%;background:radial-gradient(closest-side,rgba(60,110,255,.32),transparent)"></div>
-{GRAIN}
-{header()}
-<div class="abs" style="left:0;right:0;top:{y['tag']}px;text-align:center"><span class="tag">#TAPPTalks</span></div>
-<div class="abs eb" style="left:0;right:0;top:{y['t1']}px">Side Hustle dari Rumah</div>
-<div class="abs t2" style="left:0;right:0;top:{y['t2']}px">Clipping<br><span>Tanpa Modal</span></div>
-<div class="ghost" style="left:{cx + 26}px;top:{y['card'] + 26}px;width:{cw}px;height:{ch}px"></div>
-<div class="card" style="left:{cx}px;top:{y['card']}px;width:{cw}px;height:{ch}px"></div>
-<div class="abs" style="left:{(1080 - pw)//2 + 10}px;top:{y['card'] - lift}px;width:{pw}px;height:{ch + lift}px;clip-path:{clip}">
-  <img src="{SPK}" style="width:{pw}px;display:block;-webkit-mask-image:linear-gradient(180deg,#000 60%,transparent 86%)"></div>
-<div class="lbl" style="left:{cx + 64}px;top:{y['card'] + 26}px">PEMBICARA</div>
-<div class="who" style="left:{cx + 12}px;top:{y['card'] + ch - 150}px"><b>{a.nama}</b><span>{a.peran}</span></div>
-<div class="info" style="top:{y['info']}px">
-  <div class="pane"><span class="ico">{CAL}</span><div><div class="k">{a.tanggal}</div><div class="s">{a.jam}</div></div></div>
-  <div class="pane" style="flex:.82"><span class="ico">{DC.replace('38', '36')}</span><div><div class="k">Online via Discord</div><div class="s">Gratis untuk umum</div></div></div></div>
-<div class="btn" style="top:{y['btn']}px">{DC}Gabung Discord<small>Link di bio</small></div>
+    tx, tw, ty, th, lift = y['tx'], y['tw'], y['ty'], y['th'], y['lift']; pw = tw + 70
+    cx, cy = tx + tw / 2, ty + th / 2
+    lc, rc = y['lc'], y['rc']   # (left, top) of the HUD cards
+    w1 = f"M{lc[0] + 250} {lc[1] + 60} C {tx - 10} {lc[1] + 60}, {tx - 40} {cy - 40}, {tx} {cy - 40}"
+    w2 = f"M{tx + tw} {cy + 60} C {tx + tw + 40} {cy + 60}, {rc[0] - 30} {rc[1] + 60}, {rc[0]} {rc[1] + 60}"
+    return f'''<!doctype html><meta charset="utf-8"><style>{CSS}body{{height:{h}px}}</style><body><div class="cols"></div>
+<div class="glow" style="top:{ty - 200}px;width:1000px;height:{th + 420}px;margin-left:-500px"></div>
+<div class="ring" style="left:{cx - th * .85}px;top:{cy - th * .85}px;width:{th * 1.7}px;height:{th * 1.7}px"></div>
+<div class="ring" style="left:{cx - th * 1.2}px;top:{cy - th * 1.2}px;width:{th * 2.4}px;height:{th * 2.4}px;border-color:rgba(117,178,244,.07)"></div>
+<div class="abs" style="left:64px;top:44px;display:flex;align-items:center;gap:14px">
+  <span style="width:56px;height:56px;border-radius:15px;display:grid;place-items:center;background:linear-gradient(180deg,#55A0F1,#0C65C4 50%,#104F92)">{mk(31)}</span>
+  <span style="font:600 36px IT;letter-spacing:.5px">TAPP</span></div>
+<div class="abs" style="right:64px;top:48px"><span class="nav"><i></i>Webinar Gratis · Live</span></div>
+<div class="abs" style="left:0;right:0;top:{y['pill']}px;text-align:center"><span class="pill"><span class="d">{mk(20)}</span>#TAPPTalks · Belajar clipping</span></div>
+<h1 class="abs" style="left:0;right:0;top:{y['h1']}px">Side Hustle dari Rumah<br><span>Tanpa Modal</span></h1>
+<svg class="abs" style="left:0;top:0" width="1080" height="{h}"><defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#75B2F4" stop-opacity=".2"/><stop offset=".5" stop-color="#75B2F4"/><stop offset="1" stop-color="#75B2F4" stop-opacity=".25"/></linearGradient></defs>
+{wire(w1)}{wire(w2)}<circle cx="{lc[0] + 250}" cy="{lc[1] + 60}" r="5" fill="#9cc8f7"/><circle cx="{rc[0]}" cy="{rc[1] + 60}" r="5" fill="#9cc8f7"/></svg>
+<div class="tile" style="left:{tx}px;top:{ty}px;width:{tw}px;height:{th}px"></div>
+<div class="abs" style="left:{tx}px;top:{ty - lift}px;width:{tw}px;height:{th + lift}px;overflow:hidden;border-radius:0 0 56px 56px">
+  <img src="{SPK}" style="display:block;width:{pw}px;margin-left:-35px;-webkit-mask-image:linear-gradient(180deg,#000 62%,transparent 92%)"></div>
+<div class="card" style="left:{lc[0]}px;top:{lc[1]}px;width:250px"><div style="display:flex;gap:10px;align-items:center;font:500 22px G">{TT}@akunkamu</div>
+  <div class="k" style="margin-top:12px">Qualified views</div><div class="v">86K</div></div>
+<div class="card" style="left:{rc[0]}px;top:{rc[1]}px;width:250px;text-align:center">{HOME}<div class="v" style="font-size:26px;margin-top:4px">Dari rumah</div><div class="k" style="font-size:18px">Tanpa modal · cukup HP</div></div>
+<div class="abs" style="left:0;right:0;top:{ty + th - 46}px;text-align:center"><span class="tag"><span class="d">{mk(26)}</span><span style="text-align:left"><b style="display:block;font:500 28px G">{a.nama}</b><span style="font:400 20px G;color:#8fb9ee">Pembicara · {a.peran}</span></span></span></div>
+<div class="abs" style="left:0;right:0;top:{y['info']}px"><div class="info"><div><small>Tanggal</small><b>{a.tanggal}</b></div><div><small>Jam</small><b>{a.jam}</b></div><div><small>Via</small><b>Discord</b></div></div></div>
+<div class="abs" style="left:0;right:0;top:{y['btn']}px"><div class="btns"><span class="bp">{DC}Gabung Discord</span><span class="bs">Link di bio</span></div></div>
 </body>'''
 
-feed = poster(1350, dict(tag=142, t1=226, t2=284, card=590, card_h=380, info=1036, btn=1196))
-story = poster(1920, dict(tag=230, t1=330, t2=394, card=780, card_h=580, info=1450, btn=1630, pw=700))
+feed = poster(1350, dict(pill=150, h1=228, tx=350, tw=380, ty=610, th=360, lift=130, lc=(40, 600), rc=(790, 790), info=1056, btn=1190))
+story = poster(1920, dict(pill=250, h1=336, tx=310, tw=460, ty=880, th=480, lift=170, lc=(40, 860), rc=(790, 1180), info=1500, btn=1660))
 
 OUT.mkdir(parents=True, exist_ok=True)
 from playwright.sync_api import sync_playwright
