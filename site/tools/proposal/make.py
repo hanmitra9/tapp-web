@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""Formal brand proposal (A4 PDF, Indonesian official-letter style) for TAPP.
+"""Formal brand proposal (A4 PDF) following Indonesian proposal / official-letter conventions.
 
-usage: make.py OUT_DIR [--for "Nama Mitra"] [--nomor 001] [--penanda "Nama"] [--jabatan "Founder"] [--kota Kota]
-No money amounts by design: rates are agreed at the meeting.
+usage: make.py OUT_DIR [--for "Nama Mitra"] [--nomor 001] [--penanda "Nama"] [--jabatan "Founder"] [--kota Denpasar]
+
+Layout: cover, surat pengantar (unnumbered), daftar isi (roman), BAB I-V each on a new page (arabic),
+lampiran. Margins 4-4-3-3 cm, Times 12 pt, 1.5 spacing. No money amounts by design.
 """
-import argparse, datetime, html, pathlib, base64, re
+import argparse, base64, datetime, html, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 A = ROOT / 'assets'
@@ -14,288 +16,291 @@ ap.add_argument('--for', dest='brand', default='')
 ap.add_argument('--nomor', default='001')
 ap.add_argument('--penanda', default='')
 ap.add_argument('--jabatan', default='Founder')
-ap.add_argument('--kota', default='')
+ap.add_argument('--kota', default='Denpasar')
 a = ap.parse_args()
 
 E = html.escape
 BLUE, NAVY = '#0C6ED7', '#0B2A55'
 BULAN = 'Januari Februari Maret April Mei Juni Juli Agustus September Oktober November Desember'.split()
-ROMAWI = 'I II III IV V VI VII VIII IX X XI XII'.split()
+ROMAWI = 'I II III IV V VI VII VIII IX X'.split()
 d = datetime.date.today()
 TGL = f'{d.day} {BULAN[d.month-1]} {d.year}'
-TEMPAT_TGL = f'{E(a.kota)}, {TGL}' if a.kota else f'……………………, {TGL}'
-NOMOR = f'{a.nomor}/TAPP/PRP/{ROMAWI[d.month-1]}/{d.year}'
-DOTS = '……………………………………'
-MITRA = E(a.brand) if a.brand else DOTS        # where a name is written out
+KOTA = E(a.kota)
+TEMPAT_TGL = f'{KOTA}, {TGL}'
+NOMOR = f'{a.nomor}/TAPP/PRP/{ROMAWI[d.month-1] if d.month <= 10 else ("XI", "XII")[d.month-11]}/{d.year}'
+DOTS = '…………………………………………'
+MITRA = E(a.brand) if a.brand else DOTS
 SIGN = E(a.penanda) if a.penanda else DOTS
 JAB = E(a.jabatan)
+EMAIL, WA, WEB = 'tappcreators@gmail.com', '+62 823-2916-0953', 'tappcreators.com'
 
 mark_w = (A / 'tapp-mark-white.svg').read_text()
-def tile(px):
+def logo(px):
     b64 = base64.b64encode(mark_w.encode()).decode()
-    return (f'<div style="width:{px}px;height:{px}px;border-radius:{px*.24:.0f}px;background:linear-gradient(160deg,#3D93F0,{BLUE} 60%,#0A57AD);'
+    return (f'<div style="width:{px}px;height:{px}px;border-radius:{px*.22:.0f}px;background:{BLUE};flex:none;'
             f'display:flex;align-items:center;justify-content:center;-webkit-print-color-adjust:exact;print-color-adjust:exact">'
             f'<img src="data:image/svg+xml;base64,{b64}" style="width:{px*.58:.0f}px"></div>')
 
-SERIF = "'Liberation Serif','Tinos','FreeSerif','Times New Roman',serif"
-SANS = "'Inter','Liberation Sans',sans-serif"
-TAG = 'Platform Distribusi Konten Video Pendek Berbasis Kreator'
+SERIF = "'Liberation Serif','Tinos','Times New Roman',serif"
 
-# Foreign terms are italicised (PUEBI). Applied to text outside tags only.
-FOREIGN = ['qualified views', 'bot', 'brief', 'pilot', 'realtime', 'e-mail', 'endorsement', 'influencer', 'online']
+FOREIGN = ['qualified views', 'bot', 'brief', 'pilot', 'realtime', 'endorsement', 'influencer']
 def italic(htm):
     pat = re.compile(r'(?<![\w-])(' + '|'.join(map(re.escape, FOREIGN)) + r')(?![\w-])', re.I)
-    return ''.join(seg if seg.startswith('<') else pat.sub(r'<i>\1</i>', seg) for seg in re.split(r'(<[^>]+>)', htm))
+    out, depth = [], 0
+    for seg in re.split(r'(<[^>]+>)', htm):
+        if seg.startswith('<'):
+            depth += 1 if seg.lower() == '<i>' else -1 if seg.lower() == '</i>' else 0
+            out.append(seg)
+        else:
+            out.append(seg if depth else pat.sub(r'<i>\1</i>', seg))
+    return ''.join(out)
 
-# ---- running header / footer (Chromium header templates: inline styles only) ----
-HEADER = f'''<div style="width:100%;margin:0 16mm 0 22mm;font-family:{SANS};-webkit-print-color-adjust:exact">
- <div style="display:flex;align-items:center;gap:14px;padding-bottom:7px">
-  {tile(62)}
-  <div style="flex:1;text-align:center">
-   <div style="font:800 30px {SANS};letter-spacing:8px;color:{NAVY}">TAPP</div>
-   <div style="font:600 12px {SANS};color:{NAVY};margin-top:1px">{TAG}</div>
-   <div style="font:400 10.5px {SANS};color:#444;margin-top:2px">Situs: tappcreators.com &nbsp;·&nbsp; WhatsApp: +62 823-2916-0953 &nbsp;·&nbsp; Instagram: @tappcreators</div>
+# ---- kop surat (running header) and page-number footers ----
+KOP = f'''<div style="width:100%;margin:0 30mm 0 40mm;font-family:{SERIF};color:#000;-webkit-print-color-adjust:exact">
+ <div style="display:flex;align-items:center;gap:14px;padding-bottom:6px">
+  {logo(58)}
+  <div style="flex:1;text-align:center;line-height:1.3">
+   <div style="font-weight:700;font-size:24px;letter-spacing:6px;color:{NAVY}">TAPP</div>
+   <div style="font-weight:700;font-size:10.5px;white-space:nowrap">PLATFORM DISTRIBUSI KONTEN VIDEO PENDEK BERBASIS KREATOR</div>
+   <div style="font-size:9.5px;white-space:nowrap">Laman: {WEB} &nbsp;|&nbsp; Surel: {EMAIL} &nbsp;|&nbsp; WhatsApp: {WA}</div>
   </div>
-  <div style="width:62px"></div>
+  <div style="width:30px;flex:none"></div>
  </div>
- <div style="height:3px;background:{NAVY}"></div><div style="height:1px;background:{NAVY};margin-top:2px"></div>
+ <div style="height:3px;background:#000"></div><div style="height:1px;background:#000;margin-top:2px"></div>
 </div>'''
-FOOTER = f'''<div style="width:100%;margin:0 16mm 0 22mm;font-family:{SERIF};font-size:10.5px;color:#444;border-top:1px solid #999;padding-top:5px;display:flex">
- <i style="flex:1">Proposal Penawaran Kerja Sama TAPP · Nomor {NOMOR}</i>
- <span>Halaman <span class="pageNumber"></span> dari <span class="totalPages"></span></span></div>'''
+def footer(content): return f'<div style="width:100%;text-align:center;font-family:{SERIF};font-size:12px;color:#000">{content}</div>'
+NO_FOOT = '<div></div>'
+MARGIN = dict(top='42mm', bottom='26mm', left='40mm', right='30mm')
 
 CSS = f'''
 *{{box-sizing:border-box}}
 body{{margin:0;font-family:{SERIF};font-size:12pt;line-height:1.5;color:#000}}
-.pg{{page-break-after:always}} .pg:last-child{{page-break-after:auto}}
-h2{{font-size:12pt;margin:16pt 0 6pt;display:flex;page-break-after:avoid;text-transform:uppercase}}
-h2 .n{{width:34pt;flex:none}}
-h3{{font-size:12pt;margin:8pt 0 4pt 34pt;page-break-after:avoid;display:flex}} h3 .n{{width:18pt;flex:none}}
-.in{{margin-left:34pt}} .in2{{margin-left:52pt}} p{{margin:0 0 6pt;text-align:justify}} .ind{{text-indent:1.25cm}}
-ol,ul{{margin:2pt 0 8pt 52pt;padding-left:20pt}} li{{margin:2pt 0;text-align:justify;padding-left:2pt}}
-ol.a{{list-style:lower-alpha}}
-table.t{{border-collapse:collapse;width:calc(100% - 52pt);margin:6pt 0 4pt 52pt;font-size:11pt;line-height:1.4;page-break-inside:avoid}}
-table.t th,table.t td{{border:1px solid #000;padding:4pt 6pt;vertical-align:top;text-align:left}}
-table.t th{{background:#E6ECF5;-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:center;font-weight:700}}
-table.t td.c{{text-align:center}}
-.cap{{margin:0 0 10pt 52pt;font-size:10.5pt;font-style:italic}}
-.kv td{{padding:1pt 6pt 1pt 0;vertical-align:top}}
-.title{{text-align:center;font-weight:700;font-size:13pt;line-height:1.5;margin:0 0 16pt}}
-.sig{{display:flex;justify-content:space-between;text-align:center;margin-top:18pt;page-break-inside:avoid}}
-.sig .b{{width:46%}} .sig .sp{{height:72pt}} .sig .nm{{font-weight:700;text-decoration:underline}}
-.line{{display:inline-block;border-bottom:1px dotted #000;flex:1;height:14pt}}
-.f{{display:flex;gap:6pt;margin:4pt 0 4pt 22pt;align-items:flex-end}} .f .l{{width:170pt;flex:none}}
-.box{{display:inline-block;width:10pt;height:10pt;border:1px solid #000;margin:0 4pt -1pt 0}}
-.tr{{display:flex;align-items:baseline;margin:4pt 0}} .tr .no{{width:34pt;flex:none}} .tr .lead{{flex:1;border-bottom:1.2px dotted #000;margin:0 6pt;transform:translateY(-3pt)}} .tr .pn{{width:20pt;text-align:right}}
+.np{{break-before:page}}
+.bab{{text-align:center;font-weight:700;font-size:12pt;line-height:1.5;margin:0 0 18pt}}
+h3{{font-size:12pt;font-weight:700;margin:10pt 0 3pt;display:flex;break-after:avoid}} h3 .n{{width:22pt;flex:none}}
+p{{margin:0 0 4pt;text-align:justify}} .ind{{text-indent:1.25cm}} .sub{{padding-left:22pt}}
+ol{{margin:2pt 0 8pt 22pt;padding-left:22pt}} li{{margin:1pt 0;text-align:justify;padding-left:2pt}}
 p:has(+ol){{break-after:avoid}}
-.stamp{{width:80pt;height:44pt;border:1px dashed #777;margin:6pt auto 0;font-size:9pt;color:#555;display:flex;align-items:center;justify-content:center}}
+.cap{{text-align:center;font-weight:700;margin:12pt 0 4pt;break-after:avoid}}
+table.t{{border-collapse:collapse;width:100%;margin:0 0 6pt;font-size:11pt;line-height:1.35}} table.t tr{{break-inside:avoid}}
+table.t th,table.t td{{border:1px solid #000;padding:4pt 6pt;vertical-align:top;text-align:left}}
+table.t th{{text-align:center;font-weight:700;background:#EDEDED;-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+table.t td.c{{text-align:center}}
+.src{{font-size:10.5pt;margin:0 0 10pt}}
+.formula{{text-align:center;margin:8pt 0 10pt;font-weight:700}}
+.kv{{border-collapse:collapse}} .kv td{{padding:0 6pt 0 0;vertical-align:top}}
+.ttd{{display:flex;justify-content:flex-end;margin-top:18pt;break-inside:avoid}}
+.ttd .b{{width:62mm;text-align:left}} .ttd .sp{{height:60pt}} .nm{{font-weight:700;text-decoration:underline}}
+.ttd2{{display:flex;justify-content:space-between;margin-top:16pt;break-inside:avoid;text-align:center}}
+.ttd2 .b{{width:46%}} .ttd2 .sp{{height:56pt}}
+.f{{display:flex;margin:1pt 0}} .f .l{{width:160pt;flex:none}} .f .c{{width:12pt;flex:none}} .f .v{{flex:1;border-bottom:1px dotted #000}}
+.box{{display:inline-block;width:10pt;height:10pt;border:1px solid #000;margin:0 4pt -1pt 0}}
+.tr{{display:flex;align-items:baseline;margin:3pt 0}} .tr .lead{{flex:1;border-bottom:1.2px dotted #000;margin:0 6pt;transform:translateY(-3pt)}} .tr .pn{{width:22pt;text-align:right}}
 '''
+def html_doc(body, extra=''): return f'<!doctype html><meta charset="utf-8"><style>{CSS}{extra}</style>{italic(body)}'
 
-def page(body): return f'<section class="pg">{italic(body)}</section>'
-def sig(lt, ln, ls, rt, rn, rs):
-    return (f'<div class="sig"><div class="b">{lt}<div class="sp"></div><div class="nm">{ln}</div>{ls}</div>'
-            f'<div class="b">{rt}<div class="sp"></div><div class="nm">{rn}</div>{rs}</div></div>')
-def sign_right(top=''):
-    return (f'<div class="sig" style="justify-content:flex-end"><div class="b">{top}Hormat kami,<br>TAPP'
-            f'<div class="sp"></div><div class="nm">{SIGN}</div>{JAB}</div></div>')
+def ttd(top=''):
+    return (f'<div class="ttd"><div class="b">{top}Hormat kami,<br>TAPP<div class="sp"></div>'
+            f'<div class="nm">{SIGN}</div>{JAB}</div></div>')
 
-# ---------------- cover (separate PDF, no header) ----------------
-COVER = f'''<!doctype html><meta charset="utf-8"><style>{CSS}
-@page{{size:A4;margin:0}}
-.cv{{height:297mm;padding:36mm 24mm 28mm;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative}}
-.bar{{position:absolute;left:0;right:0;height:8mm;background:{NAVY};-webkit-print-color-adjust:exact;print-color-adjust:exact}}
-</style><div class="cv"><div class="bar" style="top:0"></div>
- <div style="font:700 24pt {SERIF};letter-spacing:3pt">PROPOSAL</div>
- <div style="font:700 17pt {SERIF};margin-top:6pt;line-height:1.35">PENAWARAN KERJA SAMA<br>PROGRAM DISTRIBUSI KONTEN MELALUI KREATOR</div>
- <div style="width:70mm;height:1.5pt;background:#000;margin:14pt 0 0"></div>
- <div style="margin:48pt 0 16pt">{tile(180)}</div>
- <div style="font:800 32pt {SANS};letter-spacing:12pt;color:{NAVY};margin-left:12pt">TAPP</div>
- <div style="font:400 12pt {SERIF};margin-top:2pt">{TAG}</div>
- <div style="margin-top:auto;line-height:1.55">
-  <div style="font:400 12pt {SERIF}">Diajukan kepada:</div>
-  <div style="font:700 14pt {SERIF};margin:2pt 0 22pt">Yth. Pimpinan {MITRA}</div>
-  <div style="font:400 12pt {SERIF}">Disusun oleh:</div>
-  <div style="font:700 14pt {SERIF};margin:2pt 0 22pt">TAPP</div>
-  <div style="font:400 11pt {SERIF}">Narahubung: WhatsApp +62 823-2916-0953 &nbsp;|&nbsp; tappcreators.com</div>
-  <div style="font:700 12pt {SERIF};margin-top:12pt">{d.year}</div>
- </div><div class="bar" style="bottom:0"></div></div>'''
+# ---------------- halaman sampul ----------------
+COVER = html_doc(f'''<div style="height:297mm;padding:40mm 30mm 32mm 40mm;display:flex;flex-direction:column;align-items:center;text-align:center">
+ <div style="font-weight:700;font-size:16pt;line-height:1.6">PROPOSAL<br>PENAWARAN KERJA SAMA<br>PROGRAM DISTRIBUSI KONTEN MELALUI KREATOR</div>
+ <div style="margin:64pt 0 14pt">{logo(170)}</div>
+ <div style="font-weight:700;font-size:22pt;letter-spacing:8pt;color:{NAVY};margin-left:8pt">TAPP</div>
+ <div style="margin-top:56pt;line-height:1.6">Diajukan kepada:<br><b>Yth. Pimpinan {MITRA}</b></div>
+ <div style="margin-top:auto;font-weight:700;line-height:1.6">TAPP<br>{KOTA.upper()}<br>{d.year}</div>
+</div>''', '@page{size:A4;margin:0}')
 
 # ---------------- surat pengantar ----------------
-SURAT = page(f'''
-<p style="text-align:right;margin:0 0 10pt">{TEMPAT_TGL}</p>
+SURAT = html_doc(f'''
+<p style="text-align:right;margin:0 0 12pt">{TEMPAT_TGL}</p>
 <table class="kv">
-<tr><td style="width:62pt">Nomor</td><td>:</td><td>{NOMOR}</td></tr>
+<tr><td style="width:58pt">Nomor</td><td>:</td><td>{NOMOR}</td></tr>
+<tr><td>Sifat</td><td>:</td><td>Biasa</td></tr>
 <tr><td>Lampiran</td><td>:</td><td>1 (satu) berkas</td></tr>
-<tr><td>Perihal</td><td>:</td><td><b>Penawaran Kerja Sama Program Distribusi Konten</b></td></tr></table>
-<p style="margin:16pt 0 16pt;text-align:left">Kepada Yth.<br><b>Pimpinan {MITRA}</b><br>di Tempat</p>
-<p>Dengan hormat,</p>
-<p class="ind">Seiring meningkatnya peran video pendek dalam keputusan konsumen, TAPP selaku penyedia platform distribusi konten video pendek berbasis kreator bermaksud mengajukan penawaran kerja sama kepada {MITRA} (selanjutnya disebut “Mitra”) dalam bentuk program distribusi konten melalui kreator.</p>
-<p class="ind">Melalui program ini, materi Mitra akan diolah menjadi klip video pendek oleh kreator terverifikasi dan dipublikasikan melalui akun TikTok, Instagram, dan YouTube milik para kreator. Biaya yang dibebankan kepada Mitra hanya didasarkan pada tayangan yang telah lolos verifikasi, dengan anggaran yang ditetapkan sejak awal dan laporan yang dapat dipantau setiap hari.</p>
+<tr><td>Hal</td><td>:</td><td>Penawaran Kerja Sama Program Distribusi Konten</td></tr></table>
+<p style="margin:18pt 0;text-align:left">Yth. Pimpinan {MITRA}<br>di Tempat</p>
+<p class="ind">Dengan hormat, seiring meningkatnya peran video pendek dalam keputusan konsumen, TAPP selaku penyedia platform distribusi konten video pendek berbasis kreator bermaksud mengajukan penawaran kerja sama kepada {MITRA} (selanjutnya disebut “Mitra”) dalam bentuk program distribusi konten melalui kreator.</p>
+<p class="ind">Melalui program ini, materi Mitra akan diolah menjadi klip video pendek oleh kreator terverifikasi dan dipublikasikan melalui akun TikTok, Instagram, dan YouTube milik para kreator. Biaya yang dibebankan kepada Mitra hanya didasarkan pada tayangan yang telah lolos verifikasi, dengan anggaran yang ditetapkan sejak awal serta laporan yang dapat dipantau setiap hari.</p>
 <p class="ind">Sebagai bahan pertimbangan, bersama surat ini kami lampirkan proposal yang memuat ruang lingkup, mekanisme, skema biaya, serta usulan program uji coba. Kami berharap dapat diberikan kesempatan untuk memaparkan penawaran ini secara langsung pada waktu yang Bapak/Ibu tentukan.</p>
-<p class="ind">Demikian surat penawaran ini kami sampaikan. Atas perhatian dan kesempatan yang Bapak/Ibu berikan, kami ucapkan terima kasih.</p>
-{sign_right()}''')
+<p class="ind">Demikian surat ini kami sampaikan. Atas perhatian dan kesempatan yang Bapak/Ibu berikan, kami ucapkan terima kasih.</p>
+{ttd()}''')
 
-# ---------------- content (BAB) ----------------
-S = []
-def bab(title, body): S.append((title, body))
+# ---------------- BAB ----------------
+BABS = []   # (title, [subsection titles], html)
+def bab(title, body):
+    subs = re.findall(r'<h3><span class="n">([A-Z])\.</span>([^<]+)</h3>', body)
+    BABS.append((title, subs, body))
+def h(letter, t): return f'<h3><span class="n">{letter}.</span>{t}</h3>'
 
-bab('Pendahuluan', '''
-<h3><span class="n">A.</span>Latar Belakang</h3>
-<p class="in ind">Video pendek telah menjadi salah satu sarana utama masyarakat Indonesia dalam menemukan produk, tempat, dan layanan baru. Konten yang dibuat oleh individu dan tersebar secara alami melalui algoritma platform cenderung memperoleh kepercayaan yang lebih tinggi dibandingkan iklan yang secara jelas ditandai sebagai iklan.</p>
-<p class="in ind">Namun demikian, metode distribusi yang umum digunakan oleh perusahaan masih memiliki sejumlah keterbatasan. Iklan berbayar mudah dilewati oleh audiens dan anggarannya tetap terpakai meskipun hasilnya belum optimal. Kerja sama <i>endorsement</i> dengan <i>influencer</i> umumnya dikenakan biaya tetap per unggahan tanpa memperhatikan jumlah tayangan yang dihasilkan, serta hanya menjangkau satu atau beberapa akun. Selain itu, tayangan palsu dan <i>bot</i> sulit untuk diperiksa, sementara pelaporan sering kali hanya berupa tangkapan layar.</p>
-<p class="in ind">Berdasarkan kondisi tersebut, TAPP menawarkan model distribusi konten melalui banyak kreator secara bersamaan, dengan biaya yang mengikuti hasil yang telah terverifikasi.</p>
-<h3><span class="n">B.</span>Profil TAPP</h3>
-<p class="in ind">TAPP merupakan platform yang mempertemukan perusahaan dengan kreator terverifikasi untuk mendistribusikan materi perusahaan dalam bentuk klip video pendek di TikTok, Instagram, dan YouTube. Seluruh proses, mulai dari pembukaan kampanye, pengumpulan klip, verifikasi tayangan, hingga pelaporan, dijalankan melalui sistem TAPP dan dapat dipantau langsung oleh perusahaan.</p>''')
+bab('PENDAHULUAN', f'''
+{h('A', 'Latar Belakang')}
+<p class="ind">Video pendek telah menjadi salah satu sarana utama masyarakat Indonesia dalam menemukan produk, tempat, dan layanan baru. Konten yang dibuat oleh individu dan tersebar secara alami melalui algoritma platform cenderung memperoleh kepercayaan yang lebih tinggi dibandingkan iklan yang secara jelas ditandai sebagai iklan.</p>
+<p class="ind">Namun demikian, metode distribusi yang umum digunakan oleh perusahaan masih memiliki sejumlah keterbatasan. Iklan berbayar mudah dilewati oleh audiens dan anggarannya tetap terpakai meskipun hasilnya belum optimal. Kerja sama endorsement dengan influencer umumnya dikenakan biaya tetap per unggahan tanpa memperhatikan jumlah tayangan yang dihasilkan, serta hanya menjangkau satu atau beberapa akun. Selain itu, tayangan palsu dan bot sulit diperiksa, sementara pelaporan sering kali hanya berupa tangkapan layar. Berdasarkan kondisi tersebut, TAPP menawarkan model distribusi konten melalui banyak kreator secara bersamaan, dengan biaya yang mengikuti hasil yang telah terverifikasi.</p>
+{h('B', 'Profil TAPP')}
+<p class="ind">TAPP merupakan platform yang mempertemukan perusahaan dengan kreator terverifikasi untuk mendistribusikan materi perusahaan dalam bentuk klip video pendek di TikTok, Instagram, dan YouTube. Seluruh proses, mulai dari pembukaan kampanye, pengumpulan klip, verifikasi tayangan, hingga pelaporan, dijalankan melalui sistem TAPP dan dapat dipantau langsung oleh perusahaan.</p>
+{h('C', 'Maksud dan Tujuan')}
+<p class="ind">Proposal ini dimaksudkan sebagai penawaran resmi kerja sama program distribusi konten melalui kreator antara TAPP dan Mitra. Adapun tujuan kerja sama ini adalah sebagai berikut.</p>
+<ol><li>Memperluas jangkauan materi Mitra melalui banyak akun kreator secara bersamaan.</li>
+<li>Menghadirkan konten yang bersifat alami sehingga lebih mudah diterima oleh audiens.</li>
+<li>Memastikan biaya distribusi sebanding dengan hasil serta memberikan keterbukaan informasi melalui dasbor dan laporan harian.</li></ol>''')
 
-bab('Maksud dan Tujuan', '''
-<h3><span class="n">A.</span>Maksud</h3>
-<p class="in ind">Proposal ini dimaksudkan sebagai penawaran resmi kerja sama program distribusi konten melalui kreator antara TAPP dan Mitra.</p>
-<h3><span class="n">B.</span>Tujuan</h3>
-<p class="in">Kerja sama ini bertujuan untuk:</p>
-<ol><li>memperluas jangkauan materi Mitra melalui banyak akun kreator secara bersamaan;</li>
-<li>menghadirkan konten yang bersifat alami sehingga lebih mudah diterima oleh audiens;</li>
-<li>memastikan biaya distribusi sebanding dengan hasil, yaitu hanya untuk tayangan yang lolos verifikasi; dan</li>
-<li>memberikan keterbukaan informasi melalui dasbor dan laporan harian.</li></ol>''')
-
-bab('Ruang Lingkup Kerja Sama', '''
-<h3><span class="n">A.</span>Bentuk Layanan</h3>
-<p class="in ind">TAPP menyelenggarakan kampanye distribusi konten, yaitu kegiatan pengolahan satu materi Mitra menjadi banyak klip video pendek oleh banyak kreator, yang kemudian dipublikasikan melalui akun media sosial milik kreator masing-masing.</p>
-<h3><span class="n">B.</span>Mekanisme Pelaksanaan</h3>
-<ol><li><b>Penyerahan materi.</b> Mitra menyerahkan materi (video, siniar, atau foto), arahan (<i>brief</i>) dan aturan konten, serta platform tujuan.</li>
-<li><b>Pembukaan kampanye.</b> TAPP membuka kampanye bagi kreator terverifikasi sesuai arahan yang telah disepakati.</li>
-<li><b>Pembuatan dan publikasi klip.</b> Kreator membuat klip dari materi Mitra dan memublikasikannya di TikTok, Instagram, atau YouTube.</li>
-<li><b>Verifikasi tayangan.</b> Sistem TAPP menyaring tayangan yang tidak wajar, antara lain yang berasal dari <i>bot</i>, akun palsu, atau akun yang tidak relevan. Hanya tayangan terverifikasi (<i>qualified views</i>) yang diperhitungkan.</li>
-<li><b>Penggunaan anggaran.</b> Anggaran terpakai sesuai jumlah tayangan terverifikasi. Apabila anggaran telah habis, kampanye berhenti secara otomatis.</li></ol>
-<h3><span class="n">C.</span>Keluaran</h3>
-<table class="t"><tr><th style="width:7%">No.</th><th style="width:30%">Keluaran</th><th>Uraian</th></tr>
+bab('RUANG LINGKUP KERJA SAMA', f'''
+{h('A', 'Bentuk Layanan')}
+<p class="ind">TAPP menyelenggarakan kampanye distribusi konten, yaitu kegiatan pengolahan satu materi Mitra menjadi banyak klip video pendek oleh banyak kreator, yang kemudian dipublikasikan melalui akun media sosial milik kreator masing-masing.</p>
+{h('B', 'Mekanisme Pelaksanaan')}
+<p class="ind">Pelaksanaan kampanye dilakukan melalui tahapan sebagai berikut.</p>
+<ol><li>Mitra menyerahkan materi berupa video, siniar, atau foto, beserta arahan (brief), aturan konten, dan platform tujuan.</li>
+<li>TAPP membuka kampanye bagi kreator terverifikasi sesuai arahan yang telah disepakati.</li>
+<li>Kreator membuat klip dari materi Mitra dan memublikasikannya di TikTok, Instagram, atau YouTube.</li>
+<li>Sistem TAPP menyaring tayangan yang tidak wajar, antara lain yang berasal dari bot, akun palsu, atau akun yang tidak relevan. Hanya tayangan terverifikasi (qualified views) yang diperhitungkan.</li>
+<li>Anggaran terpakai sesuai jumlah tayangan terverifikasi. Apabila anggaran telah habis, kampanye berhenti secara otomatis.</li></ol>
+{h('C', 'Keluaran Layanan')}
+<p class="ind">Keluaran yang diterima Mitra disajikan pada Tabel 1.</p>
+<div class="cap">Tabel 1. Keluaran Layanan TAPP</div>
+<table class="t"><thead><tr><th style="width:9%">No.</th><th style="width:30%">Keluaran</th><th>Uraian</th></tr></thead>
 <tr><td class="c">1.</td><td>Penyusunan kampanye</td><td>Arahan, aturan konten, platform, dan durasi disusun bersama Mitra</td></tr>
 <tr><td class="c">2.</td><td>Distribusi klip</td><td>Klip dibuat dan dipublikasikan oleh kreator terverifikasi TAPP</td></tr>
-<tr><td class="c">3.</td><td>Verifikasi tayangan</td><td>Penyaringan <i>bot</i> dan tayangan tidak wajar sebelum diperhitungkan</td></tr>
-<tr><td class="c">4.</td><td>Dasbor Mitra</td><td>Akses <i>realtime</i> terhadap jumlah klip, tayangan, dan anggaran terpakai</td></tr>
+<tr><td class="c">3.</td><td>Verifikasi tayangan</td><td>Penyaringan bot dan tayangan tidak wajar sebelum diperhitungkan</td></tr>
+<tr><td class="c">4.</td><td>Dasbor Mitra</td><td>Akses realtime terhadap jumlah klip, tayangan, dan anggaran terpakai</td></tr>
 <tr><td class="c">5.</td><td>Laporan harian</td><td>Ringkasan kinerja kampanye yang dikirim melalui surel setiap hari</td></tr>
 <tr><td class="c">6.</td><td>Laporan akhir</td><td>Rekapitulasi hasil kampanye dan sisa anggaran</td></tr>
 <tr><td class="c">7.</td><td>Manajer akun</td><td>Satu narahubung khusus untuk koordinasi selama kampanye berlangsung</td></tr></table>
-<p class="cap">Tabel 1. Keluaran layanan TAPP</p>''')
-
-bab('Keunggulan Layanan', '''
-<p class="in ind">Perbandingan layanan TAPP dengan metode distribusi yang umum digunakan disajikan pada tabel berikut.</p>
-<table class="t"><tr><th style="width:24%">Aspek</th><th style="width:24%">Iklan Berbayar</th><th style="width:24%"><i>Endorsement</i></th><th>TAPP</th></tr>
+{h('D', 'Keunggulan Layanan')}
+<p class="ind">Perbandingan layanan TAPP dengan metode distribusi yang umum digunakan disajikan pada Tabel 2.</p>
+<div class="cap">Tabel 2. Perbandingan Metode Distribusi Konten</div>
+<table class="t"><thead><tr><th style="width:25%">Aspek</th><th style="width:24%">Iklan Berbayar</th><th style="width:24%">Endorsement</th><th>TAPP</th></tr></thead>
 <tr><td>Dasar pembayaran</td><td>Per tayang atau klik</td><td>Biaya tetap per unggahan</td><td>Per 1.000 tayangan terverifikasi</td></tr>
 <tr><td>Kesan bagi audiens</td><td>Ditandai sebagai iklan</td><td>Bersifat alami</td><td>Bersifat alami, dari akun kreator</td></tr>
 <tr><td>Apabila tayangan rendah</td><td>Anggaran tetap terpakai</td><td>Biaya tetap dibayarkan</td><td>Hanya membayar yang tercapai</td></tr>
 <tr><td>Jumlah akun</td><td>Akun perusahaan</td><td>Satu atau beberapa akun</td><td>Banyak kreator sekaligus</td></tr>
-<tr><td>Penanganan <i>bot</i></td><td>Diatur oleh platform</td><td>Sulit diperiksa</td><td>Disaring sebelum dibayar</td></tr>
-<tr><td>Pelaporan</td><td>Dasbor iklan</td><td>Tangkapan layar kreator</td><td>Dasbor dan laporan harian</td></tr></table>
-<p class="cap">Tabel 2. Perbandingan metode distribusi konten</p>''')
+<tr><td>Penanganan bot</td><td>Diatur oleh platform</td><td>Sulit diperiksa</td><td>Disaring sebelum dibayar</td></tr>
+<tr><td>Pelaporan</td><td>Dasbor iklan</td><td>Tangkapan layar kreator</td><td>Dasbor dan laporan harian</td></tr></table>''')
 
-bab('Skema Biaya', '''
-<p class="in ind">Mitra hanya dikenakan biaya atas tayangan yang lolos verifikasi. Biaya tayangan dihitung dengan rumus sebagai berikut:</p>
-<p style="text-align:center;margin:8pt 0 10pt 34pt;font-weight:700">Biaya Tayangan = (Jumlah Tayangan Terverifikasi ÷ 1.000) × Tarif per 1.000 Tayangan</p>
-<table class="t"><tr><th style="width:7%">No.</th><th style="width:28%">Komponen</th><th>Uraian</th></tr>
+bab('SKEMA BIAYA DAN PELAKSANAAN', f'''
+{h('A', 'Skema Biaya')}
+<p class="ind">Mitra hanya dikenakan biaya atas tayangan yang lolos verifikasi. Biaya tayangan dihitung dengan rumus sebagai berikut.</p>
+<p class="formula">Biaya Tayangan = (Jumlah Tayangan Terverifikasi ÷ 1.000) × Tarif per 1.000 Tayangan</p>
+<p class="ind">Komponen biaya kampanye disajikan pada Tabel 3. Besaran tarif per 1.000 tayangan dan biaya layanan disepakati dalam pertemuan kedua belah pihak dengan menyesuaikan platform, kategori konten, dan arahan kampanye.</p>
+<div class="cap">Tabel 3. Komponen Biaya Kampanye</div>
+<table class="t"><thead><tr><th style="width:9%">No.</th><th style="width:28%">Komponen</th><th>Uraian</th></tr></thead>
 <tr><td class="c">1.</td><td>Setoran anggaran</td><td>Besaran anggaran kampanye ditentukan oleh Mitra dan disetorkan di awal</td></tr>
-<tr><td class="c">2.</td><td>Biaya layanan</td><td>Bagian dari setoran untuk layanan TAPP, meliputi kreator, verifikasi, penyaringan <i>bot</i>, dan manajer akun</td></tr>
+<tr><td class="c">2.</td><td>Biaya layanan</td><td>Bagian dari setoran untuk layanan TAPP, meliputi kreator, verifikasi, penyaringan bot, dan manajer akun</td></tr>
 <tr><td class="c">3.</td><td>Anggaran tayangan</td><td>Sisa setoran yang hanya digunakan untuk tayangan terverifikasi</td></tr>
 <tr><td class="c">4.</td><td>Pengembalian sisa</td><td>Anggaran tayangan yang tidak terpakai pada akhir kampanye dikembalikan kepada Mitra</td></tr></table>
-<p class="cap">Tabel 3. Komponen biaya kampanye</p>
-<p class="in ind">Besaran tarif per 1.000 tayangan dan biaya layanan akan disepakati dalam pertemuan kedua belah pihak, dengan menyesuaikan platform, kategori konten, dan arahan kampanye.</p>''')
-
-bab('Program Uji Coba', '''
-<p class="in ind">Sebagai langkah awal, TAPP mengusulkan pelaksanaan satu kampanye uji coba (<i>pilot</i>) dengan ketentuan sebagai berikut:</p>
-<ol><li><b>Anggaran terbatas.</b> Kampanye dimulai dengan anggaran yang disesuaikan dengan kebutuhan Mitra, dan tetap hanya membayar tayangan yang lolos verifikasi.</li>
-<li><b>Satu materi dan satu tujuan.</b> Kampanye difokuskan pada satu produk atau promosi agar hasilnya mudah dievaluasi.</li>
-<li><b>Pengukuran biaya per tayangan.</b> Biaya per tayangan terverifikasi dibandingkan dengan saluran pemasaran yang telah digunakan Mitra.</li>
-<li><b>Keputusan lanjutan.</b> Apabila hasilnya sesuai dengan harapan, anggaran dapat ditingkatkan. Apabila tidak, sisa anggaran dikembalikan kepada Mitra.</li></ol>''')
-
-bab('Jadwal Pelaksanaan', '''
-<p class="in ind">Perkiraan jadwal pelaksanaan kampanye uji coba adalah sebagai berikut:</p>
-<table class="t"><tr><th style="width:7%">No.</th><th style="width:24%">Tahapan</th><th style="width:21%">Waktu</th><th>Kegiatan</th></tr>
+{h('B', 'Program Uji Coba')}
+<p class="ind">Sebagai langkah awal, TAPP mengusulkan pelaksanaan satu kampanye uji coba (pilot) dengan ketentuan sebagai berikut.</p>
+<ol><li>Kampanye dimulai dengan anggaran terbatas yang disesuaikan dengan kebutuhan Mitra dan tetap hanya membayar tayangan yang lolos verifikasi.</li>
+<li>Kampanye difokuskan pada satu produk atau promosi agar hasilnya mudah dievaluasi.</li>
+<li>Biaya per tayangan terverifikasi dibandingkan dengan saluran pemasaran yang telah digunakan Mitra.</li>
+<li>Apabila hasilnya sesuai dengan harapan, anggaran dapat ditingkatkan. Apabila tidak, sisa anggaran dikembalikan kepada Mitra.</li></ol>
+{h('C', 'Jadwal Pelaksanaan')}
+<p class="ind">Perkiraan jadwal pelaksanaan kampanye uji coba disajikan pada Tabel 4.</p>
+<div class="cap">Tabel 4. Jadwal Pelaksanaan Kampanye Uji Coba</div>
+<table class="t"><thead><tr><th style="width:9%">No.</th><th style="width:22%">Tahapan</th><th style="width:22%">Waktu</th><th>Kegiatan</th></tr></thead>
 <tr><td class="c">1.</td><td>Pertemuan awal</td><td>Hari ke-1</td><td>Penyepakatan tujuan, audiens, platform, dan tarif</td></tr>
-<tr><td class="c">2.</td><td>Persiapan</td><td>Hari ke-2 s.d. ke-3</td><td>Penyerahan materi dan arahan, serta penyetoran anggaran</td></tr>
+<tr><td class="c">2.</td><td>Persiapan</td><td>Hari ke-2 s.d. ke-3</td><td>Penyerahan materi dan arahan serta penyetoran anggaran</td></tr>
 <tr><td class="c">3.</td><td>Pelaksanaan</td><td>Hari ke-3 s.d. ke-5</td><td>Kreator mulai mengambil kampanye dan memublikasikan klip</td></tr>
 <tr><td class="c">4.</td><td>Pelaporan</td><td>Setiap hari</td><td>Pemantauan melalui dasbor dan laporan harian melalui surel</td></tr>
 <tr><td class="c">5.</td><td>Evaluasi</td><td>Akhir kampanye</td><td>Penyampaian laporan akhir dan pengembalian sisa anggaran</td></tr></table>
-<p class="cap">Tabel 4. Jadwal pelaksanaan. Waktu bersifat perkiraan dan menyesuaikan kesiapan materi dari Mitra.</p>''')
+<p class="src">Keterangan: waktu bersifat perkiraan dan menyesuaikan kesiapan materi dari Mitra.</p>''')
 
-bab('Hak dan Kewajiban Para Pihak', '''
-<h3><span class="n">A.</span>Kewajiban TAPP</h3>
+bab('HAK, KEWAJIBAN, DAN KETENTUAN UMUM', f'''
+{h('A', 'Kewajiban TAPP')}
 <ol><li>Menyiapkan kampanye dan membukanya bagi kreator terverifikasi.</li>
 <li>Memastikan klip yang dipublikasikan sesuai dengan aturan konten yang telah disepakati.</li>
 <li>Menyaring tayangan yang tidak wajar sebelum diperhitungkan sebagai biaya.</li>
 <li>Menyediakan akses dasbor, laporan harian, dan laporan akhir.</li>
 <li>Mengembalikan sisa anggaran tayangan yang tidak terpakai.</li></ol>
-<h3><span class="n">B.</span>Kewajiban Mitra</h3>
+{h('B', 'Kewajiban Mitra')}
 <ol><li>Menyerahkan materi dan arahan sebelum kampanye dimulai.</li>
 <li>Menyetorkan anggaran kampanye di awal sesuai kesepakatan.</li>
 <li>Memberikan masukan atau persetujuan konten apabila diperlukan.</li>
 <li>Menunjuk satu narahubung untuk keperluan koordinasi.</li>
 <li>Menjamin bahwa materi yang diserahkan tidak melanggar hak kekayaan intelektual pihak lain.</li></ol>
-<h3><span class="n">C.</span>Hak Para Pihak</h3>
-<ol><li>Mitra berhak memantau hasil kampanye secara <i>realtime</i> serta meminta penurunan klip yang melanggar aturan konten.</li>
-<li>TAPP berhak menghentikan kampanye secara otomatis apabila anggaran tayangan telah habis.</li></ol>''')
-
-bab('Ketentuan Umum', '''
+{h('C', 'Hak Para Pihak')}
+<ol><li>Mitra berhak memantau hasil kampanye secara realtime serta meminta penurunan klip yang melanggar aturan konten.</li>
+<li>TAPP berhak menghentikan kampanye secara otomatis apabila anggaran tayangan telah habis.</li></ol>
+{h('D', 'Ketentuan Umum')}
 <ol><li>Sisa anggaran yang tidak terpakai pada akhir kampanye dikembalikan kepada Mitra.</li>
 <li>Klip yang melanggar aturan konten tidak diperhitungkan dan dapat diminta untuk diturunkan.</li>
 <li>Para pihak wajib menjaga kerahasiaan data dan informasi yang diperoleh selama kerja sama berlangsung.</li>
 <li>Tarif, durasi, dan aturan konten dituangkan dalam perjanjian kerja sama tertulis sebelum kampanye dimulai.</li>
 <li>Hal-hal yang belum diatur dalam proposal ini akan ditetapkan kemudian berdasarkan kesepakatan kedua belah pihak.</li></ol>''')
 
-bab('Penutup', f'''
-<p class="in ind">Demikian proposal penawaran kerja sama ini kami sampaikan. Kami berharap proposal ini dapat menjadi bahan pertimbangan bagi Bapak/Ibu dalam menjalin kerja sama dengan TAPP. Kami terbuka untuk berdiskusi lebih lanjut serta menyesuaikan penawaran ini dengan kebutuhan Mitra.</p>
-<p class="in ind">Untuk keperluan penjadwalan pertemuan, Bapak/Ibu dapat menghubungi kami melalui WhatsApp +62 823-2916-0953 atau melalui laman tappcreators.com/meeting.html. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
-{sign_right(f'{TEMPAT_TGL}<br><br>')}''')
+bab('PENUTUP', f'''
+<p class="ind">Demikian proposal penawaran kerja sama ini kami sampaikan. Kami berharap proposal ini dapat menjadi bahan pertimbangan bagi Bapak/Ibu dalam menjalin kerja sama dengan TAPP. Kami terbuka untuk berdiskusi lebih lanjut serta menyesuaikan penawaran ini dengan kebutuhan Mitra.</p>
+<p class="ind">Untuk keperluan penjadwalan pertemuan, Bapak/Ibu dapat menghubungi kami melalui WhatsApp {WA}, surel {EMAIL}, atau laman {WEB}/meeting.html. Atas perhatian dan kerja sama Bapak/Ibu, kami ucapkan terima kasih.</p>
+{ttd(f'{TEMPAT_TGL}<br>')}''')
 
-def f(label, val=''):
-    return f'<div class="f"><span class="l">{label}</span>:<span class="line">{val}</span></div>'
-FORM = page(f'''<div class="title">LAMPIRAN<br>SURAT PERNYATAAN MINAT KERJA SAMA</div>
+def f(label, val=''): return f'<div class="f"><span class="l">{label}</span><span class="c">:</span><span class="v">{val}</span></div>'
+LAMPIRAN = f'''<div class="np"></div><div style="line-height:1.35">
+<table class="kv" style="margin-left:auto;font-size:11pt;line-height:1.35"><tr><td>Lampiran</td><td>:</td><td>Proposal Nomor {NOMOR}</td></tr>
+<tr><td>Tanggal</td><td>:</td><td>{TGL}</td></tr></table>
+<div class="bab" style="margin-top:18pt">SURAT PERNYATAAN MINAT KERJA SAMA</div>
 <p>Yang bertanda tangan di bawah ini:</p>
-{f('Nama', '')}{f('Jabatan')}{f('Nama Perusahaan / Merek', MITRA if a.brand else '')}{f('Alamat Perusahaan')}{f('Nomor Telepon / WhatsApp')}{f('Surel')}
-<p style="margin-top:10pt" class="ind">Dengan ini menyatakan berminat untuk melaksanakan kerja sama program distribusi konten melalui kreator bersama TAPP, sebagaimana tercantum dalam Proposal Nomor {NOMOR}, dengan rincian sebagai berikut:</p>
-<div class="f"><span class="l">Jenis Kerja Sama</span>:<span style="flex:1"><span class="box"></span>Kampanye Uji Coba &nbsp;&nbsp;&nbsp; <span class="box"></span>Kampanye Reguler</span></div>
-<div class="f"><span class="l">Platform</span>:<span style="flex:1"><span class="box"></span>TikTok &nbsp;&nbsp;&nbsp; <span class="box"></span>Instagram &nbsp;&nbsp;&nbsp; <span class="box"></span>YouTube</span></div>
-{f('Produk / Materi')}{f('Periode Kampanye')}{f('Tarif per 1.000 Tayangan')}{f('Anggaran Kampanye')}
-<p style="margin-top:10pt" class="ind">Tarif dan anggaran diisi sesuai hasil pertemuan kedua belah pihak. Surat pernyataan ini menjadi dasar penyusunan perjanjian kerja sama tertulis dan belum menimbulkan kewajiban pembayaran.</p>
-<p style="text-align:right;margin-top:8pt">……………………, …………………… {d.year}</p>
-{sig('Pihak Pertama,<br>TAPP', SIGN, f'<div>{JAB}</div>', 'Pihak Kedua,<br>Mitra', DOTS, '<div>Nama, Jabatan, dan Cap Perusahaan</div>')}''')
+{f('Nama')}{f('Jabatan')}{f('Nama Perusahaan', MITRA if a.brand else '')}{f('Alamat Perusahaan')}{f('Nomor Telepon')}{f('Surel')}
+<p class="ind" style="margin-top:10pt">dengan ini menyatakan berminat untuk melaksanakan kerja sama program distribusi konten melalui kreator bersama TAPP sebagaimana tercantum dalam proposal tersebut di atas, dengan rincian sebagai berikut.</p>
+<div class="f"><span class="l">Jenis Kerja Sama</span><span class="c">:</span><span style="flex:1"><span class="box"></span>Kampanye Uji Coba &nbsp;&nbsp; <span class="box"></span>Kampanye Reguler</span></div>
+<div class="f"><span class="l">Platform</span><span class="c">:</span><span style="flex:1"><span class="box"></span>TikTok &nbsp;&nbsp; <span class="box"></span>Instagram &nbsp;&nbsp; <span class="box"></span>YouTube</span></div>
+{f('Produk/Materi')}{f('Periode Kampanye')}{f('Tarif per 1.000 Tayangan')}{f('Anggaran Kampanye')}
+<p class="ind" style="margin-top:10pt">Tarif dan anggaran diisi sesuai hasil pertemuan kedua belah pihak. Surat pernyataan ini menjadi dasar penyusunan perjanjian kerja sama tertulis dan belum menimbulkan kewajiban pembayaran.</p>
+<p style="text-align:right;margin-top:6pt">………………………, ………………………… {d.year}</p>
+<div class="ttd2"><div class="b">Pihak Pertama,<br>TAPP<div class="sp"></div><div class="nm">{SIGN}</div>{JAB}</div>
+<div class="b">Pihak Kedua,<br>Mitra<div class="sp"></div><div class="nm">{DOTS}</div>Nama, Jabatan, dan Cap Perusahaan</div></div></div>'''
 
-def doc(toc_pages):
-    def row(no, t, n): return f'<div class="tr"><span class="no">{no}</span><span>{t}</span><span class="lead"></span><span class="pn">{n}</span></div>'
-    rows = ''.join(row(f'{ROMAWI[i]}.', t.upper(), toc_pages.get(t, '')) for i, (t, _) in enumerate(S))
-    daftar = page('<div class="title">DAFTAR ISI</div>' + row('', 'SURAT PENGANTAR', 1) + row('', 'DAFTAR ISI', 2) + rows
-                  + row('', 'LAMPIRAN: SURAT PERNYATAAN MINAT KERJA SAMA', toc_pages.get('LAMPIRAN', '')))
-    body = page('<div class="title">PROPOSAL PENAWARAN KERJA SAMA<br>PROGRAM DISTRIBUSI KONTEN MELALUI KREATOR</div>' +
-                ''.join(('<div style="page-break-inside:avoid">' if t == 'Penutup' else '<div>') +
-                        f'<h2><span class="n">{ROMAWI[i]}.</span>{t}</h2>{b}</div>' for i, (t, b) in enumerate(S)))
-    return f'<!doctype html><meta charset="utf-8"><style>{CSS}</style>{SURAT}{daftar}{body}{FORM}'
+def body_html():
+    parts = []
+    for i, (t, _, b) in enumerate(BABS):
+        parts.append(f'<div class="{"np" if i else ""}"><div class="bab">BAB {ROMAWI[i]}<br>{t}</div>{b}</div>')
+    return html_doc(''.join(parts) + LAMPIRAN)
+
+def toc_html(pages):
+    def row(t, n, ind=0, bold=False):
+        return (f'<div class="tr" style="padding-left:{ind}pt;{"font-weight:700" if bold else ""}"><span>{t}</span>'
+                f'<span class="lead"></span><span class="pn">{n}</span></div>')
+    r = [row('HALAMAN SAMPUL', '', 0, True), row('SURAT PENGANTAR', '', 0, True), row('DAFTAR ISI', 'i', 0, True)]
+    for i, (t, subs, _) in enumerate(BABS):
+        r.append(row(f'BAB {ROMAWI[i]} {t}', pages.get(('bab', i), ''), 0, True))
+        r += [row(f'{l}. {s}', pages.get(('sub', i, l), ''), 22) for l, s in subs]
+    r.append(row('LAMPIRAN', pages.get('lamp', ''), 0, True))
+    r.append(row('Surat Pernyataan Minat Kerja Sama', pages.get('lamp', ''), 22))
+    return html_doc('<div class="bab">DAFTAR ISI</div>' + ''.join(r))
 
 out = pathlib.Path(a.out); out.mkdir(parents=True, exist_ok=True)
 from playwright.sync_api import sync_playwright
 from pypdf import PdfReader, PdfWriter
-def render(pg, htm, path, header):
-    f_ = out / '_tmp.html'; f_.write_text(htm); pg.goto(f_.as_uri()); pg.wait_for_timeout(300)
-    kw = dict(display_header_footer=True, header_template=HEADER, footer_template=FOOTER,
-              margin=dict(top='40mm', bottom='24mm', left='30mm', right='22mm')) if header else {}
-    pg.pdf(path=str(path), format='A4', print_background=True, **kw); f_.unlink()
+
+def render(pg, htm, path, foot=None):
+    tmp = out / '_tmp.html'; tmp.write_text(htm); pg.goto(tmp.as_uri()); pg.wait_for_timeout(300)
+    kw = {} if foot is None else dict(display_header_footer=True, header_template=KOP, footer_template=foot, margin=MARGIN)
+    pg.pdf(path=str(path), format='A4', print_background=True, **kw); tmp.unlink()
 
 with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path='/opt/pw-browsers/chromium'); pg = b.new_page()
-    render(pg, COVER, out / '_cover.pdf', False)
-    render(pg, doc({}), out / '_body.pdf', True)
-    # second pass: find the page each chapter starts on for the table of contents
-    texts = [re.sub(r'\s+', ' ', x.extract_text() or '') for x in PdfReader(str(out / '_body.pdf')).pages]
-    found = {}
-    for i, (t, _) in enumerate(S):
-        key = f'{ROMAWI[i]}. {t.upper()}'
-        for n, tx in enumerate(texts[2:], start=3):
-            if key in tx or f'{ROMAWI[i]}.{t.upper()}' in tx: found[t] = n; break
-    found['LAMPIRAN'] = len(texts)
-    render(pg, doc(found), out / '_body.pdf', True)
-    b.close()
+    br = pw.chromium.launch(executable_path='/opt/pw-browsers/chromium'); pg = br.new_page()
+    render(pg, COVER, out / '_1.pdf')
+    render(pg, SURAT, out / '_2.pdf', NO_FOOT)
+    render(pg, body_html(), out / '_4.pdf', footer('<span class="pageNumber"></span>'))
+    texts = [re.sub(r'\s+', ' ', x.extract_text() or '') for x in PdfReader(str(out / '_4.pdf')).pages]
+    pages, start = {}, 0
+    for i, (t, subs, _) in enumerate(BABS):
+        for n in range(start, len(texts)):
+            if f'BAB {ROMAWI[i]} ' in texts[n] and t.split()[0].rstrip(',') in texts[n]:
+                start = n; break
+        pages[('bab', i)] = start + 1
+        for l, s in subs:
+            for n in range(start, len(texts)):
+                if f'{l}.{s}' in texts[n].replace(f'{l}. ', f'{l}.'): pages[('sub', i, l)] = n + 1; break
+    pages['lamp'] = len(texts)
+    render(pg, toc_html(pages), out / '_3.pdf', footer('i'))
+    br.close()
+
 w = PdfWriter()
-for part in ('_cover.pdf', '_body.pdf'):
-    for x in PdfReader(str(out / part)).pages: w.add_page(x)
+for part in ('_1', '_2', '_3', '_4'):
+    for x in PdfReader(str(out / f'{part}.pdf')).pages: w.add_page(x)
+    (out / f'{part}.pdf').unlink()
 w.add_metadata({'/Title': 'Proposal Penawaran Kerja Sama TAPP', '/Author': 'TAPP'})
 name = 'Proposal-TAPP' + (f'-{re.sub(r"[^A-Za-z0-9]", "", a.brand)}' if a.brand else '') + '.pdf'
 with open(out / name, 'wb') as fh: w.write(fh)
-for x in ('_cover.pdf', '_body.pdf'): (out / x).unlink()
-print('wrote', out / name, len(w.pages), 'pages; toc', found)
+print('wrote', out / name, len(w.pages), 'pages', pages)
