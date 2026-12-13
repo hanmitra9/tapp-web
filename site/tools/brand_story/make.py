@@ -20,6 +20,7 @@ WA = '+62 823-2916-0953'
 CSS = f'''
 @font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTight-Variable.woff2')}}
 @font-face{{font-family:G;src:url('{R.as_uri()}/assets/fonts/Geist-Variable.woff2')}}
+@font-face{{font-family:SI;font-style:italic;src:url('{(H / "InstrumentSerif-Italic.woff2").as_uri()}')}}
 @font-face{{font-family:Sig;src:url('{(H / "MonsieurLaDoulaise.woff2").as_uri()}')}}
 *{{margin:0;padding:0;box-sizing:border-box}}
 body{{width:1080px;height:1920px;overflow:hidden;position:relative;color:#fff;font-family:G;
@@ -47,9 +48,9 @@ cover = page(f'''
 
 manifesto = page(f'''
 {MARK_SVG.replace('class="ghost"', 'class="ghost" style="left:-80px;top:1420px;width:1300px;height:1200px"')}
-<div style="position:absolute;left:96px;right:90px;top:320px;font:400 86px/1.24 Sig;color:rgba(255,255,255,.88)">
+<div style="position:absolute;left:96px;right:90px;top:320px;font:italic 400 74px/1.22 SI;color:rgba(255,255,255,.72)">
   <span style="color:#fff">Kami percaya konten yang bagus layak mendapat jangkauan yang luas.</span>
-  Karena itu kami menghubungkan brand dengan kreator, agar kontenmu tayang di banyak akun dengan views yang terukur.
+  TAPP dibangun untuk menghubungkan brand dengan jaringan kreator, menyebarkan kontenmu di TikTok, Reels, dan Shorts, dengan views yang terukur.
 </div>
 <div style="position:absolute;left:96px;top:1090px;font:400 250px/1 Sig;color:rgba(255,255,255,.9);transform:rotate(-4deg)">tapp</div>
 ''')
