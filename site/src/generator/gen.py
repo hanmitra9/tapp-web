@@ -4,7 +4,7 @@ sys.path.insert(0, str(HERE))
 from parts import *
 from hero2 import hero_creator_visual, hero_brand_visual
 from hub import hero_hub, LEVELS, TIER_CSS
-from brandhub import hero_brand, steps_tabs
+from brandhub import hero_brand
 from footer import footer, CSS as FOOT_CSS
 MENU_CSS = (HERE / 'menu.css').read_text()
 GLOBE = open(HERE / 'globe.svg.frag').read()
@@ -375,8 +375,6 @@ a{{color:inherit;text-decoration:none}}
     {head("Campaign Selesai", "Brand Yang Sudah", "Jalan Bareng TAPP", "Brand yang sudah menjalankan campaign clipping bersama creator TAPP.")}
     <div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 860px; margin: 0 auto">{''.join(done_card(c) for c in FINISHED)}</div>
   </section>
-
-  {steps_tabs(VIS_B[3])}
 
   <section id="kontak" class="sec pad" style="max-width: 1180px; margin: 0 auto; padding: 56px 64px 24px">
     {BRAND_CONTACT}
