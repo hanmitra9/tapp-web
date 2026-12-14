@@ -350,9 +350,5 @@ def _ledger():
 
 PORTFOLIO = f'''<section id="portofolio" class="sec pad" style="max-width: 1180px; margin: 0 auto; padding: 72px 64px">
     {head("Creator Profile", "Profilmu Adalah", "CV Clipping-mu", "Setiap clip yang lolos, view yang terverifikasi, dan bayaran yang masuk tersimpan otomatis. Bukti kerja yang tumbuh sendiri tiap kali kamu posting.")}
-    <div class="pgrid" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px) minmax(0, 1fr); gap: 48px; align-items: center">
-      <div class="pcol" style="display: flex; flex-direction: column">{_spec('Clip Portfolio', '24 clip lolos', 'Semua clip yang diterima tersusun rapi, lengkap dengan views dan penghasilannya.', 'l')}{_spec('Approval Rate', '94%', 'Dihitung otomatis dari setiap review. Makin tinggi, makin banyak campaign terbuka.', 'l')}</div>
-      <div class="pmid" style="position: relative; display: flex; justify-content: center"><div aria-hidden="true" style="position: absolute; inset: -40px; background: radial-gradient(closest-side, rgba(12,101,196,0.28), transparent 70%); pointer-events: none"></div>{_dash()}</div>
-      <div class="pcol" style="display: flex; flex-direction: column">{_spec('Reliability Score', '92 / 100', 'Konsistensi posting dan kualitas clip, terbaca brand sebelum mereka memilih creator.', 'r')}{_ledger()}</div>
-    </div>
+    <div class="pmid" style="position: relative; display: flex; justify-content: center"><div aria-hidden="true" style="position: absolute; inset: -40px; background: radial-gradient(closest-side, rgba(12,101,196,0.28), transparent 70%); pointer-events: none"></div>{_dash()}</div>
   </section>'''
