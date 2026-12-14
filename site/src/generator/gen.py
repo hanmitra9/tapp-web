@@ -379,9 +379,9 @@ a{{color:inherit;text-decoration:none}}
 {FX3}
   </section>
 
-  <section id="selesai-brand" class="sec pad" style="max-width: 1280px; margin: 0 auto; padding: 24px 64px 72px">
-    {head("Campaign Selesai", "Brand Yang Sudah", "Jalan Bareng TAPP", "Brand yang sudah menjalankan campaign clipping bersama creator TAPP.")}
-    <div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 860px; margin: 0 auto">{''.join(done_card(c) for c in FINISHED)}</div>
+  <section id="dipercaya" class="sec pad" style="max-width: 1180px; margin: 0 auto; padding: 40px 64px 72px">
+    <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 36px"><i style="flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.12))"></i><h2 style="font-size: 26px; line-height: 32px; font-weight: 600; letter-spacing: -0.6px; text-align: center">Dipercaya oleh Brand</h2><i style="flex: 1; height: 1px; background: linear-gradient(90deg, rgba(255,255,255,0.12), transparent)"></i></div>
+    <div style="display: flex; justify-content: center; gap: 14px">{''.join(f'<div style="flex: 0 1 220px; min-width: 0; padding: 26px 16px 22px; border-radius: 20px; {CARD}; display: flex; flex-direction: column; align-items: center; gap: 14px"><img src="{c[1]}" alt="{c[0]}" loading="lazy" width="72" height="72" style="width: 72px; height: 72px; border-radius: 20px; object-fit: cover; box-shadow: 0 14px 30px -12px rgba(0,0,0,0.9), 0 0 0 1px rgba(255,255,255,0.1)"><b style="font-size: 15px; font-weight: 600">{c[0]}</b></div>' for c in FINISHED)}</div>
   </section>
 
   {steps_tabs(VIS_B[3])}
