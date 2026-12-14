@@ -315,8 +315,12 @@ POINTS = [
 ]
 
 def _dash():
-    tiles = ''.join(f'<div style="flex: 1; min-width: 0">{clip(110, 170, k, "", v, "tt", colors=c, small=True)}</div>'
-                    for k, v, c in [('quote', '128K', ('#4497F0', '#07203C')), ('reaction', '86K', ('#F97316', '#431407')), ('compare', '98K', ('#06B6D4', '#083344'))])
+    # Real talking-head clips (photo + burned-in captions, assets/clips/), styled like the 9:16 tiles.
+    tile = lambda n, v: (f'<div style="flex: 1; min-width: 0"><div style="position: relative; width: 110px; height: 170px; border-radius: 12px; overflow: hidden; background: #07070D; border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 30px 70px -24px rgba(0,0,0,0.9), 0 0 0 1px rgba(117,178,244,0.08)">'
+                         f'<img src="assets/clips/clip-{n}.jpg?v=1" alt="" loading="lazy" width="110" height="170" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover">'
+                         f'<div style="position: absolute; inset: 0; background: linear-gradient(180deg, transparent 70%, rgba(0,0,0,0.6))"></div>'
+                         f'<span class="tabular" style="position: absolute; left: 8px; bottom: 7px; display: flex; align-items: center; gap: 5px; font-size: 10px; font-weight: 600; color: #FFFFFF">{EYE}{v}</span></div></div>')
+    tiles = ''.join(tile(n, v) for n, v in [(1, '128K'), (2, '86K'), (3, '98K')])
     stat = lambda l, v, extra='': f'<span style="display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 14px; background: #15151B; border: 1px solid rgba(255,255,255,0.06)"><span style="font-size: 11px; font-weight: 500; color: #8A8A93">{l}</span><b class="tabular" style="font-size: 18px{extra}">{v}</b></span>'
     return f'''<div class="pdash" style="width: 100%; max-width: 440px; padding: 18px; border-radius: 18px; {CARD}; display: flex; flex-direction: column; gap: 14px; box-shadow: 0 40px 90px -40px rgba(12,101,196,0.8), inset 0 1px 0 rgba(255,255,255,0.05)">
       <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
