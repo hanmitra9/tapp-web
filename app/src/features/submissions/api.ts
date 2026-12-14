@@ -9,11 +9,15 @@ export type MySubmission = {
   status: SubmissionStatus; review_reason: string | null; reviewed_at: string | null;
   content_state: 'live' | 'deleted' | 'private' | 'unknown';
   qualified_views: number; earned: number; raw_views: number | null; last_metrics_at: string | null; created_at: string;
+  // 0091: preview card
+  thumb_url?: string | null; brand_logo_url?: string | null; post_author?: string | null; check_views?: number | null;
+  min_views_to_qualify?: number | null; cpm?: number | null; max_earning_per_submission?: number | null; auto_hold_reason?: string | null;
 };
 
 const n = (x: unknown) => (x == null ? null : Number(x));
 const normalize = (r: MySubmission): MySubmission => ({
   ...r, qualified_views: Number(r.qualified_views ?? 0), earned: Number(r.earned ?? 0), raw_views: n(r.raw_views),
+  check_views: n(r.check_views), min_views_to_qualify: n(r.min_views_to_qualify), cpm: n(r.cpm), max_earning_per_submission: n(r.max_earning_per_submission),
 });
 
 export async function fetchMySubmissions(campaignId?: string, limit = 50): Promise<MySubmission[]> {

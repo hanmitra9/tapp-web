@@ -15,7 +15,8 @@ const json = (status: number, body: unknown) => new Response(JSON.stringify(body
 const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36';
 
 type Result = { status: 'ok' | 'not_owner' | 'not_found' | 'unreadable'; author?: string | null; views?: number | null; likes?: number | null; comments?: number | null; shares?: number | null; note?: string;
-  posted_at?: string | null };   // when the platform says the post was published (0072: checked against the join time)
+  posted_at?: string | null;   // when the platform says the post was published (0072: checked against the join time)
+  thumb?: string | null };     // 0091: the post's cover image (platform CDN URL), copied once into clip-thumbs
 // Unix seconds → ISO, ignoring values that can't be a real post time.
 const fromUnix = (n: number | null | undefined) => (n && n > 1.2e9 && n < 4e9 ? new Date(n * 1000).toISOString() : null);
 
@@ -41,7 +42,8 @@ async function tiktok(url: string, handle: string | null): Promise<Result> {
   const stats = html.match(/"stats"\s*:\s*\{[^{}]*"playCount"[^{}]*\}/)?.[0] ?? '';
   const at = html.slice(html.indexOf('"itemStruct"')).match(/"createTime":"?(\d{9,11})"?/)?.[1];
   const c = { author, views: num(stats, 'playCount'), likes: num(stats, 'diggCount'), comments: num(stats, 'commentCount'), shares: num(stats, 'shareCount'),
-    posted_at: fromUnix(at ? Number(at) : null) };
+    posted_at: fromUnix(at ? Number(at) : null),
+    thumb: html.slice(html.indexOf('"itemStruct"')).match(/"(?:originCover|cover)":"(https:[^"]+)"/)?.[1]?.replace(/\\u002F/g, '/') ?? null };
   if (handle && author && !same(author, handle)) return { status: 'not_owner', ...c, note: `Diposting oleh @${author}, bukan @${handle}` };
   return { status: c.views == null ? 'unreadable' : 'ok', ...c };
 }
@@ -62,9 +64,10 @@ async function youtube(url: string, handle: string | null): Promise<Result> {
   const author = html.match(/"ownerProfileUrl":"https?:\/\/www\.youtube\.com\/@([^"]+)"/)?.[1] ?? null;
   const up = html.match(/"(?:uploadDate|publishDate)":"(\d{4}-\d{2}-\d{2}[^"]*)"/)?.[1];
   const posted_at = up && !Number.isNaN(Date.parse(up)) ? new Date(up).toISOString() : null;
-  if (views == null) return { status: 'unreadable', author, note: 'Views YouTube tidak terbaca' };
-  if (handle && author && !same(author, handle)) return { status: 'not_owner', author, views, posted_at, note: `Diposting oleh @${author}, bukan @${handle}` };
-  return { status: 'ok', author, views, likes: null, comments: null, shares: null, posted_at };
+  const thumb = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+  if (views == null) return { status: 'unreadable', author, thumb, note: 'Views YouTube tidak terbaca' };
+  if (handle && author && !same(author, handle)) return { status: 'not_owner', author, views, posted_at, thumb, note: `Diposting oleh @${author}, bukan @${handle}` };
+  return { status: 'ok', author, views, likes: null, comments: null, shares: null, posted_at, thumb };
 }
 
 async function instagram(url: string, handle: string | null): Promise<Result> {
@@ -82,13 +85,38 @@ async function instagram(url: string, handle: string | null): Promise<Result> {
     if (!n) return { status: 'unreadable', note: `Postingan tidak ada di 12 postingan terbaru @${handle}; dicek manual` };
     const v = n.video_view_count ?? n.video_play_count ?? null;
     return { status: 'ok', author: handle, views: typeof v === 'number' ? v : null, likes: n.edge_liked_by?.count ?? n.edge_media_preview_like?.count ?? null, comments: n.edge_media_to_comment?.count ?? null, shares: null,
-      posted_at: fromUnix(typeof n.taken_at_timestamp === 'number' ? n.taken_at_timestamp : null) };
+      posted_at: fromUnix(typeof n.taken_at_timestamp === 'number' ? n.taken_at_timestamp : null),
+      thumb: (n.thumbnail_resources as { src: string; config_width: number }[] | undefined)?.find((t) => t.config_width >= 480)?.src ?? n.thumbnail_src ?? n.display_url ?? null };
   } catch { return { status: 'unreadable', note: 'Instagram tidak bisa dibaca otomatis' }; }
 }
 
 // deno-lint-ignore no-explicit-any
 type Sb = any;
-type Sub = { id: string; creator_id: string; platform: string; post_url: string };
+type Sub = { id: string; creator_id: string; platform: string; post_url: string; thumb_url?: string | null };
+
+// TikTok's cover URL in the page can be missing; oEmbed has one too.
+async function ttOembedThumb(url: string) {
+  try {
+    const r = await fetch(`https://www.tiktok.com/oembed?url=${encodeURIComponent(url)}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(10_000) });
+    return r.ok ? ((await r.json())?.thumbnail_url as string | undefined) ?? null : null;
+  } catch { return null; }
+}
+// Platform CDN links expire: keep our own copy (public bucket clip-thumbs) and put its URL on the submission.
+async function saveThumb(sb: Sb, s: Sub, src: string | null | undefined) {
+  if (!src || !/^https:\/\//.test(src)) return;
+  try {
+    const r = await fetch(src, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(12_000) });
+    const type = (r.headers.get('content-type') ?? '').split(';')[0];
+    if (!r.ok || !['image/jpeg', 'image/png', 'image/webp'].includes(type)) return;
+    const buf = new Uint8Array(await r.arrayBuffer());
+    if (buf.length < 500 || buf.length > 1_000_000) return;
+    const path = `${s.id}.${type.split('/')[1].replace('jpeg', 'jpg')}`;
+    const { error } = await sb.storage.from('clip-thumbs').upload(path, buf, { contentType: type, upsert: true });
+    if (error) return;
+    const url = sb.storage.from('clip-thumbs').getPublicUrl(path).data.publicUrl as string;
+    await sb.from('submissions').update({ thumb_url: `${url}?v=${Date.now().toString(36)}` }).eq('id', s.id);
+  } catch { /* the card falls back to a plain cover */ }
+}
 
 // Check one submission, save the latest result and append the counters to the views history (0042).
 async function check(sb: Sb, s: Sub) {
@@ -103,6 +131,9 @@ async function check(sb: Sb, s: Sub) {
     ...(r.posted_at ? { posted_at: r.posted_at } : {}) };   // keep an earlier reading when this one has no date
   const { error } = await sb.from('submission_checks').upsert(row);
   if (error) return null;
+  if (!s.thumb_url && r.status !== 'not_found') {
+    await saveThumb(sb, s, r.thumb ?? (s.platform === 'tiktok' ? await ttOembedThumb(s.post_url) : null));
+  }
   if (row.views != null || row.status === 'not_found') {
     await sb.from('submission_check_log').insert({ submission_id: s.id, status: row.status, views: row.views, likes: row.likes,
       comments: row.comments, shares: row.shares, checked_at: row.checked_at });
@@ -129,7 +160,7 @@ Deno.serve(async (req) => {
     const list = ((ids ?? []) as (string | { due_submission_checks: string })[]).map((x) => typeof x === 'string' ? x : x.due_submission_checks);
     let done = 0;
     for (const id of list) {
-      const { data: s } = await sb.from('submissions').select('id, creator_id, platform, post_url').eq('id', id).maybeSingle();
+      const { data: s } = await sb.from('submissions').select('id, creator_id, platform, post_url, thumb_url').eq('id', id).maybeSingle();
       if (s && await check(sb, s)) done++;
       await new Promise((r) => setTimeout(r, 800));   // be gentle with the platforms
     }
@@ -141,7 +172,7 @@ Deno.serve(async (req) => {
   if (!u?.user) return json(401, { error: 'unauthorized' });
   const { submission_id } = body as { submission_id?: unknown };
   if (typeof submission_id !== 'string') return json(400, { error: 'submission_id_required' });
-  const { data: s } = await sb.from('submissions').select('id, creator_id, platform, post_url').eq('id', submission_id).maybeSingle();
+  const { data: s } = await sb.from('submissions').select('id, creator_id, platform, post_url, thumb_url').eq('id', submission_id).maybeSingle();
   if (!s) return json(404, { error: 'submission_not_found' });
   if (s.creator_id !== u.user.id) {
     const { data: me } = await sb.from('profiles').select('role').eq('id', u.user.id).maybeSingle();

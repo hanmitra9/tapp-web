@@ -52,6 +52,7 @@ export default function Workspace() {
   const [guide, setGuide] = useState(() => { try { return !globalThis.localStorage?.getItem(seenKey); } catch { return false; } });
   const closeGuide = () => { setGuide(false); try { globalThis.localStorage?.setItem(seenKey, '1'); } catch { /* storage off */ } };
   const [making, setMaking] = useState(false);
+  const [tab, setTab] = useState<SubTab>('all');
 
   if (!q.data) return <Screen scroll={false}><Header title="Workspace" /><LoadState error={q.error} onRetry={q.reload} /></Screen>;
   const { c, assets, subs } = q.data;
@@ -116,7 +117,8 @@ export default function Workspace() {
       </Section>
 
       <Section title="Submission kamu">
-        {subs.length ? subs.map((s) => (
+        {subs.length > 1 ? <SubTabs subs={subs} tab={tab} onChange={setTab} /> : null}
+        {subs.length ? subs.filter((s) => inTab(s.status, tab)).map((s) => (
           <SubmissionRow key={s.id} s={s}
             onResubmit={s.status === 'needs_changes' && !block ? () => submit(s.id) : undefined}
             onWithdraw={s.status === 'pending_review' || s.status === 'needs_changes' ? () => withdraw(s.id) : undefined}
@@ -127,6 +129,27 @@ export default function Workspace() {
         )}
       </Section>
     </Screen>
+  );
+}
+
+type SubTab = 'all' | 'pending' | 'approved';
+const inTab = (st: string, t: SubTab) => t === 'all'
+  || (t === 'pending' ? ['pending_review', 'needs_changes', 'flagged'].includes(st) : ['approved', 'tracking', 'completed'].includes(st));
+function SubTabs({ subs, tab, onChange }: { subs: { status: string }[]; tab: SubTab; onChange: (t: SubTab) => void }) {
+  const tabs: [SubTab, string][] = [['all', 'Semua'], ['pending', 'Pending'], ['approved', 'Diterima']];
+  return (
+    <View style={styles.tabs} accessibilityRole="tablist">
+      {tabs.map(([k, label]) => {
+        const on = tab === k;
+        const n = subs.filter((s) => inTab(s.status, k)).length;
+        return (
+          <Pressable key={k} onPress={() => onChange(k)} accessibilityRole="tab" accessibilityState={{ selected: on }} style={[styles.tab, on && styles.tabOn]}>
+            <Text style={[styles.tabText, on && { color: color.text }]}>{label}</Text>
+            <View style={[styles.tabCount, on && { borderColor: color.text }]}><Text style={[styles.tabCountText, on && { color: color.text }]}>{n}</Text></View>
+          </Pressable>
+        );
+      })}
+    </View>
   );
 }
 
@@ -165,6 +188,12 @@ function AssetRow({ a }: { a: Asset }) {
 }
 
 const styles = StyleSheet.create({
+  tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: color.border, marginBottom: space.lg },
+  tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: space.md, borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
+  tabOn: { borderBottomColor: color.blue },
+  tabText: { ...type.label, color: color.textMuted },
+  tabCount: { minWidth: 20, paddingHorizontal: 6, borderRadius: 10, borderWidth: 1, borderColor: color.borderStrong, alignItems: 'center' },
+  tabCountText: { ...type.caption, color: color.textMuted, fontVariant: ['tabular-nums'] },
   wHero: { borderRadius: radius.xl, padding: space.xl, gap: 4, overflow: 'hidden', backgroundColor: color.blueDeep },
   wBrand: { ...type.caption, color: 'rgba(255,255,255,0.78)' },
   wTitle: { ...type.title, color: '#FFFFFF', maxWidth: '85%' },
