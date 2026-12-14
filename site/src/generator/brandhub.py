@@ -1,5 +1,5 @@
 # Brand-side hero (budget simulator) and tabbed "cara kerja", in the same hub style as the creator page.
-from parts import ICON, BLOB_WHITE, FLOAT, CARD
+from parts import ICON, BLOB_WHITE, FLOAT, CARD, head
 from hub import _btn, _mini_mark
 from hero2 import hero_brand_visual
 import re as _re
@@ -106,26 +106,23 @@ STEPS = [
 ]
 
 def steps_tabs(report_visual):
-    tabs = ''.join(f'<button role="tab" aria-selected="{{{{bsteps.{i}.on}}}}" onClick="{{{{bsteps.{i}.pick}}}}" style="{{{{bsteps.{i}.tab}}}}"><span class="tabular" style="opacity: 0.6; margin-right: 6px">0{i+1}</span>{t[0]}</button>' for i, t in enumerate(STEPS))
-    panels = ''.join(f'''<div role="tabpanel" class="bpanel" style="{{{{bsteps.{i}.panel}}}}">
-      <div style="display: flex; flex-direction: column; gap: 14px; justify-content: center; padding: 8px 8px 8px 4px">
-        <span style="font-size: 13px; font-weight: 600; color: #75B2F4">Langkah {i+1} dari 4</span>
-        <h3 style="font-size: 30px; line-height: 36px; font-weight: 600; letter-spacing: -0.6px">{t[1]}</h3>
-        <p style="font-size: 16px; line-height: 25px; color: #9A9AA5; font-weight: 400; max-width: 420px">{t[2]}</p>
-        <div style="display: flex; gap: 10px; margin-top: 6px">{_btn("Jadwalkan Meeting", "meeting.html")}</div>
+    # Vertical rail: number + line on the left, copy, then the step's visual. No tabs: every step is visible.
+    rows = ''.join(f'''<div class="brail" style="display: grid; grid-template-columns: 96px minmax(0, 0.9fr) minmax(0, 1.1fr); gap: 36px; align-items: center; position: relative; padding: 34px 0; border-top: 1px solid rgba(255,255,255,0.07)">
+      <div class="bnum" style="align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: 12px">
+        <span class="tabular" style="width: 56px; height: 56px; border-radius: 28px; display: inline-flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; color: #C2DDFA; background: radial-gradient(circle at 30% 25%, rgba(117,178,244,0.22), #0C0C10 72%); box-shadow: inset 0 0 0 1px rgba(117,178,244,0.45), 0 0 24px rgba(12,101,196,0.45)">0{i+1}</span>
+        {'<i style="flex: 1; width: 1px; background: linear-gradient(180deg, rgba(117,178,244,0.6), rgba(117,178,244,0))"></i>' if i < 3 else ''}
       </div>
-      <div style="display: flex; align-items: center; justify-content: center; min-height: 340px; padding: 24px; border-radius: 18px; background: radial-gradient(70% 70% at 50% 40%, rgba(12,101,196,0.22), transparent 70%), #0A0A0E; border: 1px solid rgba(117,178,244,0.16)">{t[3] if t[3] else report_visual}</div>
+      <div style="display: flex; flex-direction: column; gap: 12px">
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #75B2F4">{t[0]}</span>
+        <h3 style="font-size: 28px; line-height: 34px; font-weight: 600; letter-spacing: -0.6px">{t[1]}</h3>
+        <p style="font-size: 16px; line-height: 25px; color: #9A9AA5; font-weight: 400; max-width: 420px">{t[2]}</p>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: center; min-height: 300px; padding: 24px; border-radius: 22px; background: radial-gradient(70% 70% at 50% 40%, rgba(12,101,196,0.20), transparent 70%), #0A0A0E; border: 1px solid rgba(117,178,244,0.14)">{t[3] if t[3] else report_visual}</div>
     </div>''' for i, t in enumerate(STEPS))
     return f'''<section id="alur" class="sec pad" style="max-width: 1180px; margin: 0 auto; padding: 72px 64px">
-    <div style="display: flex; flex-direction: column; gap: 18px; align-items: flex-start; max-width: 760px; margin-bottom: 36px">
-      <span class="eyebrow">How It Works</span>
-      <h2 class="h2" style="font-size: 50px; line-height: 56px; font-weight: 600; letter-spacing: -1.5px">Dari Meeting Pertama <br><span style="color: #75B2F4">Sampai Laporan Pertama</span></h2>
-      <p style="font-size: 17px; line-height: 27px; color: #9A9AA5; font-weight: 400; max-width: 600px">Kamu tentukan arah, tarif, dan budget. Kami urus creator, verifikasi views, dan pembayarannya.</p>
-    </div>
-    <div style="border-radius: 18px; padding: 10px; {CARD}">
-      <div class="btabs" role="tablist" aria-label="Langkah campaign" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; padding: 4px; margin-bottom: 10px">{tabs}</div>
-      {panels}
-    </div>
+    {head("How It Works", "Dari Meeting Pertama", "Sampai Laporan Pertama", "Kamu tentukan arah, tarif, dan budget. Kami urus creator, verifikasi views, dan pembayarannya.")}
+    <div>{rows}</div>
+    <div style="display: flex; justify-content: center; padding-top: 34px; border-top: 1px solid rgba(255,255,255,0.07)">{_btn("Jadwalkan Meeting", "meeting.html")}</div>
   </section>'''
 
 def _wall():

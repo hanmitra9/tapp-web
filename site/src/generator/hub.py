@@ -1,6 +1,6 @@
 # Creator-side sections in the "hub" layout: centered TAPP mark wired to floating cards, level arc, portfolio.
 import math
-from parts import ICON, BLOB_WHITE, FLOAT, CARD
+from parts import ICON, BLOB_WHITE, FLOAT, CARD, head
 from hero2 import clip, EYE
 
 def _btn(label, href, primary=True):
@@ -338,16 +338,21 @@ def _dash():
       <div class="ctiles" style="display: flex; gap: 8px; overflow: hidden">{tiles}</div>
     </div>'''
 
+def _spec(label, value, body, side):
+    al = 'align-items: flex-end; text-align: right' if side == 'l' else 'align-items: flex-start; text-align: left'
+    dot = f'<i style="position: absolute; top: 22px; {"right: -29px" if side == "l" else "left: -29px"}; width: 9px; height: 9px; border-radius: 5px; background: #75B2F4; box-shadow: 0 0 0 4px rgba(117,178,244,0.14), 0 0 12px #75B2F4"></i>'
+    return f'<div class="pspec" style="position: relative; display: flex; flex-direction: column; gap: 6px; {al}; padding: 18px 0; border-top: 1px solid rgba(255,255,255,0.08)">{dot}<span style="font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #75B2F4">{label}</span><b class="tabular" style="font-size: 24px; font-weight: 600; letter-spacing: -0.5px">{value}</b><span style="font-size: 14px; line-height: 21px; color: #9A9AA5; font-weight: 400; max-width: 260px">{body}</span></div>'
+
+def _ledger():
+    rows = [('12 Des', 'Rp385.200'), ('05 Des', 'Rp258.000'), ('28 Nov', 'Rp219.000')]
+    r = ''.join(f'<span style="display: flex; justify-content: space-between; gap: 18px; width: 100%; max-width: 240px; padding: 7px 0; border-bottom: 1px dashed rgba(255,255,255,0.08); font-size: 13px; font-weight: 500"><span style="color: #8A8A93">{d}</span><span class="tabular">{v}</span></span>' for d, v in rows)
+    return f'<div class="pspec" style="position: relative; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 18px 0; border-top: 1px solid rgba(255,255,255,0.08)"><i style="position: absolute; top: 22px; left: -29px; width: 9px; height: 9px; border-radius: 5px; background: #75B2F4; box-shadow: 0 0 0 4px rgba(117,178,244,0.14), 0 0 12px #75B2F4"></i><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #75B2F4">Payout History</span><span style="font-size: 14px; line-height: 21px; color: #9A9AA5; font-weight: 400; max-width: 260px; margin-bottom: 4px">Setiap transfer tercatat dengan clip dan tanggalnya.</span>{r}</div>'
+
 PORTFOLIO = f'''<section id="portofolio" class="sec pad" style="max-width: 1180px; margin: 0 auto; padding: 72px 64px">
-    <div class="g2" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center">
-      <div style="display: flex; flex-direction: column; gap: 18px; align-items: flex-start">
-        <span class="eyebrow">Creator Profile</span>
-        <h2 class="h2" style="font-size: 44px; line-height: 50px; font-weight: 600; letter-spacing: -1.4px">Portofolio Yang <br><span style="color: #75B2F4">Bicara Lewat Data</span></h2>
-        <p style="font-size: 17px; line-height: 27px; color: #9A9AA5; font-weight: 400; max-width: 480px">Setiap clip yang lolos, setiap view yang terverifikasi, dan setiap bayaran tersimpan di profilmu. Bukti kerja yang bisa kamu tunjukkan ke siapa pun.</p>
-        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px; width: 100%">
-          {''.join(f'<div style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 18px; background: #0F0F13; border: 1px solid rgba(255,255,255,0.07)"><span class="tabular" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; background: rgba(12,101,196,0.18); border: 1px solid rgba(117,178,244,0.35); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #C2DDFA">0{i+1}</span><span style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 16px">{t}</b><span style="font-size: 14px; line-height: 21px; color: #9A9AA5; font-weight: 400">{b}</span></span></div>' for i, (t, b) in enumerate(POINTS))}
-        </div>
-      </div>
-      <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">{_dash()}</div>
+    {head("Creator Profile", "Profilmu Adalah", "CV Clipping-mu", "Setiap clip yang lolos, view yang terverifikasi, dan bayaran yang masuk tersimpan otomatis. Bukti kerja yang tumbuh sendiri tiap kali kamu posting.")}
+    <div class="pgrid" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 440px) minmax(0, 1fr); gap: 48px; align-items: center">
+      <div class="pcol" style="display: flex; flex-direction: column">{_spec('Clip Portfolio', '24 clip lolos', 'Semua clip yang diterima tersusun rapi, lengkap dengan views dan penghasilannya.', 'l')}{_spec('Approval Rate', '94%', 'Dihitung otomatis dari setiap review. Makin tinggi, makin banyak campaign terbuka.', 'l')}</div>
+      <div class="pmid" style="position: relative; display: flex; justify-content: center"><div aria-hidden="true" style="position: absolute; inset: -40px; background: radial-gradient(closest-side, rgba(12,101,196,0.28), transparent 70%); pointer-events: none"></div>{_dash()}</div>
+      <div class="pcol" style="display: flex; flex-direction: column">{_spec('Reliability Score', '92 / 100', 'Konsistensi posting dan kualitas clip, terbaca brand sebelum mereka memilih creator.', 'r')}{_ledger()}</div>
     </div>
   </section>'''
