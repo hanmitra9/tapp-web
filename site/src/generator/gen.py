@@ -3,8 +3,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from parts import *
 from hero2 import hero_creator_visual, hero_brand_visual
-from hub import hero_hub, LEVELS, TIER_CSS
-from brandhub import hero_brand
+from hub import hero_hub, LEVELS, PORTFOLIO, TIER_CSS
+from brandhub import hero_brand, steps_tabs
 from footer import footer, CSS as FOOT_CSS
 MENU_CSS = (HERE / 'menu.css').read_text()
 GLOBE = open(HERE / 'globe.svg.frag').read()
@@ -215,7 +215,7 @@ a{{color:inherit;text-decoration:none}}
 @keyframes bob{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-6px)}}}}
 @media (max-width: 1240px){{ .lp .hstage{{transform:scale(0.82);transform-origin:center top}} .lp .hstage-wrap{{height:330px !important}} }}
 @media (min-width: 600px) and (max-width: 900px){{ .lp .hstage-wrap .hstage{{transform:scale(0.66) !important}} .lp .hero2 .hstage-wrap{{height:270px !important}} }}
-@media (max-width: 1240px){{ .lp .bpanel{{gap:20px !important}} }}
+@media (max-width: 1240px){{ .lp .brail{{gap:24px !important}} .lp .pgrid{{gap:32px !important}} }}
 
 /* premium layer: layered black, gradient accents, grain */
 .lp{{background:radial-gradient(1100px 620px at 50% -6%,rgba(9,110,218,0.20),rgba(12,101,196,0.05) 45%,transparent 70%),radial-gradient(800px 700px at 100% 38%,rgba(12,101,196,0.07),transparent 65%),radial-gradient(800px 700px at 0% 72%,rgba(13,98,188,0.06),transparent 65%),linear-gradient(180deg,#0B0B12 0%,#07070A 22%,#050507 60%,#08080D 100%) !important}}
@@ -306,8 +306,14 @@ a{{color:inherit;text-decoration:none}}
   .lp .hm{{display:flex !important}}
   .lp .dlabel{{display:none}}
   .lp .hero-hb{{font-size:36px !important;line-height:41px !important;letter-spacing:-1px !important}}
-  .lp .btabs{{grid-template-columns:repeat(4,minmax(150px,1fr)) !important;overflow-x:auto}}
-  .lp .bpanel{{grid-template-columns:minmax(0,1fr) !important}}
+  .lp .brail{{grid-template-columns:minmax(0,1fr) !important;gap:18px !important;padding:28px 0 !important}}
+  .lp .bnum{{flex-direction:row !important}}
+  .lp .bnum i{{display:none}}
+  .lp .brail > div:last-child{{min-height:0 !important;padding:16px !important}}
+  .lp .pgrid{{grid-template-columns:minmax(0,1fr) !important;gap:8px !important}}
+  .lp .pmid{{order:-1;margin-bottom:24px}}
+  .lp .pspec{{align-items:flex-start !important;text-align:left !important}}
+  .lp .pspec > i{{display:none}}
   .lp .bstats{{grid-template-columns:minmax(0,1fr) !important;gap:12px;text-align:left !important}}
   .lp .bstats > span{{border:0 !important}}
   .lp .bvis-meet{{grid-template-columns:minmax(0,1fr) !important}}
@@ -356,6 +362,8 @@ a{{color:inherit;text-decoration:none}}
 
   {LEVELS}
 
+  {PORTFOLIO}
+
   <section id="daftar" class="sec" style="padding: 88px 0 40px">
 {WALL}
   </section>
@@ -375,6 +383,8 @@ a{{color:inherit;text-decoration:none}}
     {head("Campaign Selesai", "Brand Yang Sudah", "Jalan Bareng TAPP", "Brand yang sudah menjalankan campaign clipping bersama creator TAPP.")}
     <div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; max-width: 860px; margin: 0 auto">{''.join(done_card(c) for c in FINISHED)}</div>
   </section>
+
+  {steps_tabs(VIS_B[3])}
 
   <section id="kontak" class="sec pad" style="max-width: 1180px; margin: 0 auto; padding: 56px 64px 24px">
     {BRAND_CONTACT}
