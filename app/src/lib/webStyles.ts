@@ -19,6 +19,7 @@ if (typeof document !== 'undefined' && !document.getElementById('tapp-web-styles
     face('BebasNeue', 'BebasNeue-Regular.woff2'),
     `@font-face{font-family:'InterTight';src:url('${base}/fonts/InterTight-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}`,
     // Premium surfaces, opted in with dataSet={{ tapp: '…' }} (RN styles can't express layered backgrounds / masks / blur).
+    `[data-tapp~="shelf"]{scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}[data-tapp~="shelf"]::-webkit-scrollbar{display:none}[data-tapp~="snap"]{scroll-snap-align:start}`,
     `[data-tapp~="lift"]{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}`,
     `[data-tapp~="lift"]:hover{transform:translateY(-3px);border-color:rgba(117,178,244,0.35)!important;box-shadow:0 24px 48px -24px rgba(12,101,196,0.55)!important}`,
     `[data-tapp~="spotlight"]{background:radial-gradient(closest-side,rgba(117,178,244,0.38),rgba(47,134,232,0.12) 55%,transparent);filter:blur(8px)}`,

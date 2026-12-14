@@ -2,7 +2,7 @@ import type React from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { Header } from '@/components/Header';
@@ -53,6 +53,7 @@ export default function Workspace() {
   const closeGuide = () => { setGuide(false); try { globalThis.localStorage?.setItem(seenKey, '1'); } catch { /* storage off */ } };
   const [making, setMaking] = useState(false);
   const [tab, setTab] = useState<SubTab>('all');
+  const [rowW, setRowW] = useState(0);
 
   if (!q.data) return <Screen scroll={false}><Header title="Workspace" /><LoadState error={q.error} onRetry={q.reload} /></Screen>;
   const { c, assets, subs } = q.data;
@@ -118,13 +119,29 @@ export default function Workspace() {
 
       <Section title="Submission kamu">
         {subs.length > 1 ? <SubTabs subs={subs} tab={tab} onChange={setTab} /> : null}
-        {subs.length ? subs.filter((s) => inTab(s.status, tab)).map((s) => (
-          <SubmissionRow key={s.id} s={s}
-            onResubmit={s.status === 'needs_changes' && !block ? () => submit(s.id) : undefined}
-            onWithdraw={s.status === 'pending_review' || s.status === 'needs_changes' ? () => withdraw(s.id) : undefined}
-            onDispute={s.status === 'rejected' || s.status === 'flagged'
-              ? () => router.push({ pathname: '/dispute', params: { submission: s.id, reason: s.review_reason ?? '' } }) : undefined} />
-        )) : (
+        {subs.length ? (() => {
+          // Cards slide sideways (like a reel shelf); the next card peeks in so it reads as swipeable.
+          const shown = subs.filter((s) => inTab(s.status, tab));
+          const cardW = shown.length > 1 ? Math.min(340, Math.max(240, rowW - 56)) : Math.min(420, rowW || 340);
+          return (
+            <View onLayout={(e) => setRowW(e.nativeEvent.layout.width)}>
+              {shown.length ? (
+                <ScrollView key={tab} horizontal showsHorizontalScrollIndicator={false} decelerationRate="fast" snapToInterval={cardW + space.md}
+                  snapToAlignment="start" style={styles.shelf} {...web('shelf')} contentContainerStyle={{ gap: space.md }}>
+                  {shown.map((s) => (
+                    <View key={s.id} style={{ width: cardW }} {...web('snap')}>
+                      <SubmissionRow s={s}
+                        onResubmit={s.status === 'needs_changes' && !block ? () => submit(s.id) : undefined}
+                        onWithdraw={s.status === 'pending_review' || s.status === 'needs_changes' ? () => withdraw(s.id) : undefined}
+                        onDispute={s.status === 'rejected' || s.status === 'flagged'
+                          ? () => router.push({ pathname: '/dispute', params: { submission: s.id, reason: s.review_reason ?? '' } }) : undefined} />
+                    </View>
+                  ))}
+                </ScrollView>
+              ) : <Text style={styles.muted}>Belum ada submission di sini.</Text>}
+            </View>
+          );
+        })() : (
           <EmptyState title="Belum ada submission" body={block ? 'Submission belum bisa dikirim saat ini.' : 'Posting klip, lalu submit di sini.'} />
         )}
       </Section>
@@ -188,6 +205,7 @@ function AssetRow({ a }: { a: Asset }) {
 }
 
 const styles = StyleSheet.create({
+  shelf: { marginHorizontal: -2, paddingHorizontal: 2 },
   tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: color.border, marginBottom: space.lg },
   tab: { flex: 1, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, paddingVertical: space.md, borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
   tabOn: { borderBottomColor: color.blue },
