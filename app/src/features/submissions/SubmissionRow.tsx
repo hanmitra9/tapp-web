@@ -1,3 +1,4 @@
+import { FoundingPill } from '@/components/FoundingBadge';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -108,6 +109,7 @@ export function SubmissionRow({ s, showCampaign, onResubmit, onWithdraw, onDispu
               {s.post_author ? `@${s.post_author}` : platformLabel(s.platform)}{when ? <Text style={styles.when}>  •  {when}</Text> : null}
             </Text>
           </View>
+          {s.creator_founding ? <View style={{ marginTop: 6 }}><FoundingPill /></View> : null}
         </View>
         {alert ? <View style={styles.alert}><Text style={styles.alertText}>{alert}</Text></View> : null}
       </Pressable>

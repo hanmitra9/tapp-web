@@ -19,7 +19,7 @@ const sub = (o: Record<string, unknown>) => ({
   min_views_to_qualify: 1000, cpm: 4000, max_earning_per_submission: null, auto_hold_reason: null, check_views: null, ...o,
 });
 const SUBS = [
-  sub({ id: 's1', post_url: 'https://www.tiktok.com/@rani/video/1', status: 'pending_review', thumb_url: '/assets/clips/clip-1.jpg', post_author: 'rani', check_views: 115181, creator_avatar_url: '/assets/clips/clip-1.jpg' }),
+  sub({ id: 's1', post_url: 'https://www.tiktok.com/@rani/video/1', status: 'pending_review', thumb_url: '/assets/clips/clip-1.jpg', post_author: 'rani', check_views: 115181, creator_avatar_url: '/assets/clips/clip-1.jpg', creator_founding: true }),
   sub({ id: 's2', post_url: 'https://www.tiktok.com/@rani/video/2', status: 'tracking', thumb_url: null, post_author: 'rani', raw_views: 48200, published_at: ago(4) }),
   sub({ id: 's3', post_url: 'https://www.tiktok.com/@rani/video/3', status: 'flagged', thumb_url: null, post_author: 'rani', raw_views: 300, auto_hold_reason: 'views_spike' }),
 ];

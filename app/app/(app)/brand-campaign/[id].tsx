@@ -1,3 +1,4 @@
+import { FoundingPill } from '@/components/FoundingBadge';
 import Feather from '@expo/vector-icons/Feather';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
@@ -206,7 +207,10 @@ function SubRow({ k }: { k: Clip }) {
     <Pressable onPress={() => Linking.openURL(k.post_url).catch(() => {})} accessibilityRole="link" style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
       <View style={styles.avatar}><Text style={styles.avatarText}>{(k.creator_username ?? 'k').charAt(0).toUpperCase()}</Text></View>
       <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
-        <Text style={styles.rowTitle} numberOfLines={1}>{handle(k)}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 }}>
+          <Text style={[styles.rowTitle, { flexShrink: 1 }]} numberOfLines={1}>{handle(k)}</Text>
+          {k.creator_founding ? <FoundingPill compact /> : null}
+        </View>
         <Text style={styles.cap} numberOfLines={1}>{platformLabel(k.platform as Platform)} · {compact(k.raw_views)} views</Text>
       </View>
       <View style={{ alignItems: 'flex-end', gap: 4 }}>
