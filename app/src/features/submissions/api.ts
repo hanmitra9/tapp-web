@@ -12,6 +12,7 @@ export type MySubmission = {
   // 0091: preview card
   thumb_url?: string | null; brand_logo_url?: string | null; post_author?: string | null; check_views?: number | null;
   min_views_to_qualify?: number | null; cpm?: number | null; max_earning_per_submission?: number | null; auto_hold_reason?: string | null;
+  creator_avatar_url?: string | null;   // 0092
 };
 
 const n = (x: unknown) => (x == null ? null : Number(x));

@@ -102,7 +102,8 @@ export function SubmissionRow({ s, showCampaign, onResubmit, onWithdraw, onDispu
 
         <View style={[styles.bottom, alert ? { bottom: 40 } : null]}>
           <View style={styles.handle}>
-            <View style={styles.dot}><Text style={styles.dotText}>{(s.post_author ?? platformLabel(s.platform)).slice(0, 1).toUpperCase()}</Text></View>
+            {s.creator_avatar_url ? <Image source={{ uri: s.creator_avatar_url }} style={styles.dot} accessibilityIgnoresInvertColors />
+              : <View style={styles.dot}><Text style={styles.dotText}>{(s.post_author ?? platformLabel(s.platform)).slice(0, 1).toUpperCase()}</Text></View>}
             <Text style={styles.handleText} numberOfLines={1}>
               {s.post_author ? `@${s.post_author}` : platformLabel(s.platform)}{when ? <Text style={styles.when}>  •  {when}</Text> : null}
             </Text>
@@ -176,7 +177,7 @@ const styles = StyleSheet.create({
   play: { width: 46, height: 46, borderRadius: 23, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   bottom: { position: 'absolute', left: space.md, right: space.md, bottom: space.md },
   handle: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
-  dot: { width: 20, height: 20, borderRadius: 10, backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
+  dot: { width: 22, height: 22, borderRadius: 11, borderWidth: 1, borderColor: 'rgba(255,255,255,0.6)', backgroundColor: 'rgba(255,255,255,0.9)', alignItems: 'center', justifyContent: 'center' },
   dotText: { fontFamily: font.semibold, fontSize: 10, color: '#111' },
   handleText: { fontFamily: font.medium, fontSize: 13, color: '#fff', flexShrink: 1 },
   when: { fontFamily: font.regular, color: 'rgba(255,255,255,0.7)' },

@@ -19,7 +19,7 @@ const sub = (o: Record<string, unknown>) => ({
   min_views_to_qualify: 1000, cpm: 4000, max_earning_per_submission: null, auto_hold_reason: null, check_views: null, ...o,
 });
 const SUBS = [
-  sub({ id: 's1', post_url: 'https://www.tiktok.com/@rani/video/1', status: 'pending_review', thumb_url: '/assets/clips/clip-1.jpg', post_author: 'rani', check_views: 115181 }),
+  sub({ id: 's1', post_url: 'https://www.tiktok.com/@rani/video/1', status: 'pending_review', thumb_url: '/assets/clips/clip-1.jpg', post_author: 'rani', check_views: 115181, creator_avatar_url: '/assets/clips/clip-1.jpg' }),
   sub({ id: 's2', post_url: 'https://www.tiktok.com/@rani/video/2', status: 'tracking', thumb_url: null, post_author: 'rani', raw_views: 48200, published_at: ago(4) }),
   sub({ id: 's3', post_url: 'https://www.tiktok.com/@rani/video/3', status: 'flagged', thumb_url: null, post_author: 'rani', raw_views: 300, auto_hold_reason: 'views_spike' }),
 ];
@@ -30,6 +30,7 @@ test('workspace shows each submission as a preview card with status tabs', async
   await page.goto(`/workspace/${CID}`);
   await expect(page.getByText('@rani').first()).toBeVisible();
   await expect(page.getByText('115.181')).toBeVisible();
+  await expect(page.locator('img[src="/assets/clips/clip-1.jpg"]')).toHaveCount(2);   // thumb + profile photo
   await expect(page.getByText('Rp460.724')).toBeVisible();          // 115.181 views × Rp4.000 / 1K
   await expect(page.getByText('Menunggu Diproses')).toBeVisible();
   await expect(page.getByText('Views Tidak Wajar · Diperiksa')).toBeVisible();
