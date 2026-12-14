@@ -56,7 +56,7 @@ export default function Register() {
   return (
     <Screen width="narrow" footer={<Button label="Buat akun" onPress={submit} loading={busy} />}>
       <Header title={isBrand ? 'Buat akun brand' : 'Buat akun kreator'}
-        subtitle={isBrand ? 'Pakai email yang diundang tim TAPP.' : 'Lanjut isi profil & hubungkan sosmed.'} />
+        subtitle={isBrand ? 'Pakai email yang diundang tim TAPP.' : 'Cukup 3 isian, langsung bisa ambil campaign.'} />
       <View style={styles.form}>
       <Notice tone="error" message={error} />
       <TextField label="Nama lengkap" value={name} onChangeText={setName} autoComplete="name" textContentType="name"
