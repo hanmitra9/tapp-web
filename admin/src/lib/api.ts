@@ -255,6 +255,7 @@ export async function ensureBrand(name: string): Promise<string> {
   }
   throw new Error('brand_slug_taken');
 }
+export const deleteBrand = (id: string) => rpc('admin_delete_brand', { p_brand_id: id });
 export async function saveBrand(b: Partial<Brand> & { name: string; slug: string }) {
   const row = { name: b.name.trim(), slug: b.slug.trim().toLowerCase(), website: b.website?.trim() || null, logo_url: b.logo_url?.trim() || null, status: b.status ?? 'active' };
   const q = b.id ? supabase.from('brands').update(row).eq('id', b.id) : supabase.from('brands').insert(row);
