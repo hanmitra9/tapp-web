@@ -386,11 +386,6 @@ a{{color:inherit;text-decoration:none}}
 {FX3}
   </section>
 
-  <section id="dipercaya" class="sec" style="padding: 56px 0 80px">
-    <h2 class="pad" style="font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -0.8px; text-align: center; padding: 0 20px; margin-bottom: 44px">Dipercaya oleh Berbagai Brand</h2>
-    <div class="lgm" aria-label="Brand yang bekerja sama dengan TAPP"><div class="lgt">{''.join(''.join(f'<span class="lgi"{"" if k == 0 else ' aria-hidden="true"'}><img src="{src}" alt="{n if k == 0 else ""}" loading="lazy" height="72"></span>' for n, src in [('Paradium', 'assets/brands/paradium-logo.png'), ('Halte Kopi', 'assets/brands/halte-kopi-logo.png')]) for k in range(10))}</div></div>
-  </section>
-
   {steps_tabs(VIS_B[3])}
 
   <section id="kontak" class="sec pad" style="max-width: 1180px; margin: 0 auto; padding: 56px 64px 24px">
