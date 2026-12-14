@@ -187,7 +187,7 @@ const styles = StyleSheet.create({
   statLabel: { ...type.caption, color: color.textSecondary },
   viewsRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   statValue: { fontFamily: font.display, fontSize: 19, fontWeight: '700', color: color.text, fontVariant: ['tabular-nums'] },
-  minRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.md },
+  minRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'flex-end', justifyContent: 'space-between', gap: space.sm },
   minPill: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: space.md, paddingVertical: 7, borderRadius: radius.sm, backgroundColor: color.bg },
   minText: { ...type.label, color: color.text, fontVariant: ['tabular-nums'] },
   bar: { paddingVertical: space.md, borderRadius: radius.sm, alignItems: 'center' },
