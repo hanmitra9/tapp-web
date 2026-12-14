@@ -42,10 +42,10 @@ def header(active):
     on = lambda k: ' on' if k == active else ''
     return f'''<header class="top">
   <a class="logo" href="index.html" aria-label="TAPP beranda"><img src="assets/tapp-mark.svg" alt=""></a>
-  <nav><a class="nl{on('campaigns')}" href="campaigns.html">Campaigns</a><a class="nl" href="index.html#alur">Cara Kerja</a><a class="nl{on('blog')}" href="blog.html">Blog</a><a class="nl{on('contact')}" href="contact.html">Contact</a><a class="nl" href="#app:/login">Log In</a></nav>
+  <nav><a class="nl{on('campaigns')}" href="campaigns.html">Campaigns</a><a class="nl{on('webinar')}" href="webinar.html">Webinar</a><a class="nl" href="index.html#alur">Cara Kerja</a><a class="nl{on('blog')}" href="blog.html">Blog</a><a class="nl{on('contact')}" href="contact.html">Contact</a><a class="nl" href="#app:/login">Log In</a></nav>
   <a class="btn" href="#app:/register" style="height: 42px; padding: 0 20px; font-size: 14px">Sign Up</a>
   <button type="button" class="hb" aria-label="Buka menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span></button>
-  <div class="mmenu" id="mmenu"><nav class="mm-links"><a href="campaigns.html">Campaigns</a><a href="index.html#alur">Cara Kerja</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a></nav><div class="mm-act"><a class="mm-btn ghost" href="#app:/login">Log In</a><a class="mm-btn pri" href="#app:/register">Sign Up</a></div></div>
+  <div class="mmenu" id="mmenu"><nav class="mm-links"><a href="campaigns.html">Campaigns</a><a href="webinar.html">Webinar</a><a href="index.html#alur">Cara Kerja</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a></nav><div class="mm-act"><a class="mm-btn ghost" href="#app:/login">Log In</a><a class="mm-btn pri" href="#app:/register">Sign Up</a></div></div>
 </header>'''
 
 FOOT = footer('assets/tapp-mark.svg', 'index.html') + '''
@@ -526,7 +526,7 @@ MEETING = head('Jadwalkan Meeting dengan TAPP', 'Pilih jadwal 30–60 menit deng
 (ROOT / 'meeting.html').write_text(MEETING.replace('__SITE_URL__', SITE_URL))
 
 # ───────────────────────────── Webinar registration (/webinar) ─────────────────────────────
-WEBINAR = head('Daftar Webinar Gratis TAPP: Side Hustle dari Rumah, Tanpa Modal', 'Webinar gratis bareng Arya Satria (Co-Founder TAPP): cara dapat cuan dari HP lewat clipping. Minggu, 27 Desember 2026, 19.00 WIB, online.', 'webinar') + header('') + '''
+WEBINAR = head('Daftar Webinar Gratis TAPP: Side Hustle dari Rumah, Tanpa Modal', 'Webinar gratis bareng Arya Satria (Co-Founder TAPP): cara dapat cuan dari HP lewat clipping. Minggu, 27 Desember 2026, 19.00 WIB, online.', 'webinar') + header('webinar') + '''
 <main>
   <section id="eplist" class="epl">
     <span class="pill">#TAPPTalks · Webinar Series</span>
