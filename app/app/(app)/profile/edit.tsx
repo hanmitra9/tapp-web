@@ -43,7 +43,7 @@ export default function EditProfile() {
   const patch = (p: Partial<Form>) => setForm((x) => (x ? { ...x, ...p } : x));
 
   const errs = {
-    fullName: validateName(f.fullName), username: validateUsername(f.username), city: f.city.trim().length >= 2 ? null : 'Pilih kota.',
+    fullName: validateName(f.fullName), username: validateUsername(f.username), city: !f.city.trim() || f.city.trim().length >= 2 ? null : 'Nama kota terlalu pendek.',
   };
   const invalid = Object.values(errs).some(Boolean) || usernameStatus === 'taken';
 

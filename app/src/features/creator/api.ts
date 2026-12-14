@@ -149,25 +149,16 @@ export async function uploadAvatar(uid: string, localUri: string): Promise<strin
   return url;
 }
 
-export type ProfileInput = {
-  fullName: string; username: string; city: string; mainPlatform: Platform; niches: string[]; categories: string[];
-  contentStyle: string; audience: Audience; experience: Experience | null;
-};
-
-export async function completeOnboarding(i: ProfileInput) {
-  const { error } = await supabase.rpc('complete_creator_onboarding', {
-    p_full_name: i.fullName.trim(), p_username: i.username.trim().toLowerCase(), p_country: 'ID',
-    p_main_platform: i.mainPlatform, p_niches: i.niches, p_content_categories: i.categories,
-    p_content_style: i.contentStyle.trim() || null, p_audience: i.audience, p_experience_level: i.experience,
-  });
+// 0093: no onboarding form. Username is generated and the account is active at once; socials are asked when joining
+// a campaign and the payout method when withdrawing.
+export async function quickStart() {
+  const { error } = await supabase.rpc('quick_start_creator');
   if (error) throw error;
-  const { data: u } = await supabase.auth.getUser();
-  if (u.user) await supabase.from('profiles').update({ city: i.city.trim() }).eq('id', u.user.id);
 }
 
 export async function updateProfile(uid: string, i: { fullName: string; username: string; city: string }) {
   const p = await supabase.from('profiles').update({
-    full_name: i.fullName.trim(), username: i.username.trim().toLowerCase(), country: 'ID', city: i.city.trim(),
+    full_name: i.fullName.trim(), username: i.username.trim().toLowerCase(), country: 'ID', city: i.city.trim() || null,
   }).eq('id', uid).select('id');
   if (p.error) throw p.error;
   if (!p.data?.length) throw { code: 'profile_locked' };
