@@ -203,12 +203,10 @@ a{{color:inherit;text-decoration:none}}
 .lp .lgm{{position:relative;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent);mask-image:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent)}}
 .lp .lgt{{display:flex;width:max-content;animation:mqx 28s linear infinite}}
 .lp .lgm:hover .lgt{{animation-play-state:paused}}
-.lp .lgi{{display:inline-flex;align-items:center;gap:16px;padding:0 48px;opacity:.88;transition:opacity .2s}}
-.lp .lgi:hover{{opacity:1}}
-.lp .lgi img{{width:64px;height:64px;border-radius:18px;object-fit:cover;box-shadow:0 12px 30px -12px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.08)}}
-.lp .lgi b{{font-size:26px;font-weight:600;letter-spacing:-.6px;white-space:nowrap;color:#F4F4F5}}
+.lp .lgi{{display:inline-flex;align-items:center;padding:0 56px}}
+.lp .lgi img{{height:72px;width:auto;display:block}}
 @media (prefers-reduced-motion: reduce){{.lp .lgt{{animation:none}}}}
-@media (max-width: 900px){{.lp .lgi{{padding:0 28px;gap:12px}} .lp .lgi img{{width:52px;height:52px;border-radius:15px}} .lp .lgi b{{font-size:21px}} #dipercaya h2{{font-size:26px !important;line-height:32px !important}}}}
+@media (max-width: 900px){{.lp .lgi{{padding:0 30px}} .lp .lgi img{{height:56px}} #dipercaya h2{{font-size:26px !important;line-height:32px !important}}}}
 @keyframes mqx{{from{{transform:translateX(0)}}to{{transform:translateX(-50%)}}}}
 .lp .sweep{{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(151,197,247,0.55),rgba(151,197,247,0) 28%,transparent);animation:spin 5s linear infinite}}
 .lp .blip{{animation:blip 5s ease-in-out infinite}}
@@ -389,8 +387,8 @@ a{{color:inherit;text-decoration:none}}
   </section>
 
   <section id="dipercaya" class="sec" style="padding: 56px 0 80px">
-    <h2 class="pad" style="font-size: 34px; line-height: 40px; font-weight: 600; letter-spacing: -1px; text-align: center; padding: 0 20px; margin-bottom: 44px">Dipercaya oleh Berbagai Brand</h2>
-    <div class="lgm" aria-label="Brand yang bekerja sama dengan TAPP"><div class="lgt">{''.join(''.join(f'<span class="lgi"{"" if k == 0 else ' aria-hidden="true"'}><img src="{c[1]}" alt="{c[0] if k == 0 else ""}" loading="lazy" width="64" height="64"><b>{c[0]}</b></span>' for c in FINISHED) for k in range(8))}</div></div>
+    <h2 class="pad" style="font-size: 34px; line-height: 40px; font-weight: 400; letter-spacing: -0.8px; text-align: center; padding: 0 20px; margin-bottom: 44px">Dipercaya oleh Berbagai Brand</h2>
+    <div class="lgm" aria-label="Brand yang bekerja sama dengan TAPP"><div class="lgt">{''.join(''.join(f'<span class="lgi"{"" if k == 0 else ' aria-hidden="true"'}><img src="{src}" alt="{n if k == 0 else ""}" loading="lazy" height="72"></span>' for n, src in [('Paradium', 'assets/brands/paradium-logo.png'), ('Halte Kopi', 'assets/brands/halte-kopi-logo.png')]) for k in range(10))}</div></div>
   </section>
 
   {steps_tabs(VIS_B[3])}
