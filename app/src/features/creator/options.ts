@@ -58,7 +58,7 @@ export const LANGUAGES: Option[] = [
   { value: 'su', label: 'Sunda' }, { value: 'ms', label: 'Melayu' },
 ];
 
-export const BANKS = ['BCA', 'Mandiri'];
+export const BANKS = ['BCA', 'Mandiri', 'BNI'];
 export const EWALLETS = ['GoPay', 'ShopeePay', 'DANA'];
 
 export const labelOf = (opts: Option[], v: string) => opts.find((o) => o.value === v)?.label ?? v;
