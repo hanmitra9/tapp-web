@@ -3,7 +3,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 from parts import *
 from hero2 import hero_creator_visual, hero_brand_visual
-from hub import hero_hub, LEVELS, PORTFOLIO, TIER_CSS
+from hub import hero_hub, LEVELS, TIER_CSS
 from brandhub import hero_brand, steps_tabs
 from footer import footer, CSS as FOOT_CSS
 MENU_CSS = (HERE / 'menu.css').read_text()
@@ -355,8 +355,6 @@ a{{color:inherit;text-decoration:none}}
   </section>
 
   {LEVELS}
-
-  {PORTFOLIO}
 
   <section id="daftar" class="sec" style="padding: 88px 0 40px">
 {WALL}
