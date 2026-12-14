@@ -58,7 +58,7 @@ def art(kind, c1, c2):
 COVERS = {'tapp': 'assets/banners/tapp-mega-v4.jpg'}   # campaign cover images (same as the campaign's banner)
 
 CAMPAIGNS = [
-  # the real first campaign: Rp3.000 / 1K views, claim from 5.000 views, paid up to 100K views per clip
+  # the real first campaign: Rp3.000 / 1K views, claim from 1.000 views, paid up to 100K views per clip
   ('tapp', '#092A4E', '#0C65C4', 'TAPP<br>Campaign', '', 'TAPP', '#0C65C4', 'Clipping', 'TAPP TALKS', 'Rp3.000', ['tt', 'ig', 'yt'], 'SEMUA KREATOR', None, None),
 ]
 
@@ -83,7 +83,7 @@ def campaign_card(c):
           {'' if n is None else f"<span style='display: inline-flex; align-items: center; gap: 4px; color: #B4B4BD; font-size: 12px; font-weight: 600'>{ICON['user']}{n}</span>"}
         </div>
         <div class="tabular" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 4px">
-          <span style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 500; color: #8A8A93">Minimal klaim</span><b style="font-size: 15px">5.000 views</b></span>
+          <span style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 500; color: #8A8A93">Minimal klaim</span><b style="font-size: 15px">1.000 views</b></span>
           <span style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 500; color: #8A8A93">Maks. per clip</span><b style="font-size: 15px">100K views</b></span>
         </div>
         <div data-budget="{title}" style="display: flex; flex-direction: column; gap: 6px; margin-top: auto">

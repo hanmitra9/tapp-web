@@ -57,7 +57,7 @@ POSTS = [
 <h2>Bagaimana TAPP memantau</h2>
 <p>Setiap clip dicek otomatis saat disubmit, lalu diulang setiap 6 jam selama 30 hari. Riwayat views ini membantu tim TAPP melihat pola yang wajar dan yang tidak. Hasil akhirnya tetap direview manusia sebelum bayaran dihitung.</p>
 <h2>Aturan tiap campaign</h2>
-<p>Setiap campaign bisa punya minimal views dan batas bayaran per clip. Di TAPP Talks, misalnya, clip mulai dihitung setelah 5.000 views dan dibayar sampai 100K views per clip. Aturannya selalu tertulis di halaman detail campaign sebelum kamu bergabung.</p>
+<p>Setiap campaign bisa punya minimal views dan batas bayaran per clip. Di TAPP Talks, misalnya, clip mulai dihitung setelah 1.000 views dan dibayar sampai 100K views per clip. Aturannya selalu tertulis di halaman detail campaign sebelum kamu bergabung.</p>
 '''),
 
   dict(slug='sistem-level-creator', cat='Produk', date='2026-10-01', cover='level', popular=True,
@@ -167,7 +167,7 @@ POSTS = [
 <h2>Ringkasan campaign</h2>
 <ul>
 <li><b>Tarif</b>: Rp3.000 per 1.000 qualified views.</li>
-<li><b>Minimal views</b>: clip mulai dihitung setelah 5.000 views.</li>
+<li><b>Minimal views</b>: clip mulai dihitung setelah 1.000 views.</li>
 <li><b>Batas per clip</b>: dibayar sampai 100K views.</li>
 <li><b>Pencairan</b>: bayaran masuk saldo; saat menarik hanya ada biaya transfer Rp5.000, plus bonus level.</li>
 <li><b>Platform</b>: TikTok, Instagram, dan YouTube.</li>

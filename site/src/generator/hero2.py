@@ -56,7 +56,7 @@ def hero_brand_visual():
   <div class="tabular" style="display: flex; flex-direction: column; font-size: 13px; font-weight: 500">
     <span style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.07)"><span style="color: #9A9AA5">Platform</span><span>TikTok, IG, YouTube</span></span>
     <span style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.07)"><span style="color: #9A9AA5">Tarif</span><span>Rp3.000 /1K views</span></span>
-    <span style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.07)"><span style="color: #9A9AA5">Minimal klaim</span><span>5.000 views</span></span>
+    <span style="display: flex; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid rgba(255,255,255,0.07)"><span style="color: #9A9AA5">Minimal klaim</span><span>1.000 views</span></span>
     <span style="display: flex; justify-content: space-between; padding: 7px 0"><span style="color: #9A9AA5">Maks. per clip</span><span>100K views</span></span>
   </div>
   <span class="tabular" style="display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-radius: 12px; background: rgba(52,208,122,0.12); border: 1px solid rgba(52,208,122,0.35); font-size: 13px; font-weight: 600; color: #7CF0B0"><span style="width: 8px; height: 8px; border-radius: 4px; background: #34D07A; box-shadow: 0 0 10px #34D07A"></span>Terbuka untuk semua creator</span>
