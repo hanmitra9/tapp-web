@@ -7,7 +7,7 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: UID, role: 'authenticated', aal: 'aal1', exp: Math.floor(now / 1000) + 3600 })}.sig`;
 const user = { id: UID, aud: 'authenticated', role: 'authenticated', email: 'kreator@example.com', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
 const DESC = 'Campaign resmi TAPP. Ambil video di bagian Konten sumber, potong jadi klip 9:16 yang menarik, posting di TikTok, Instagram Reels, atau YouTube Shorts dari akun yang sudah terhubung, lalu submit link-nya di TAPP.';
-const base = { id: CID, title: 'TAPP Mega Campaign', objective: 'Kenalkan TAPP ke creator dan penonton short-form lewat klip dari video resmi TAPP.', description: DESC,
+const base = { id: CID, title: 'TAPP Talks', objective: 'Kenalkan TAPP ke creator dan penonton short-form lewat klip dari video resmi TAPP.', description: DESC,
   category: 'entertainment', content_type: 'clipping', status: 'active', cpm: 3000, budget: 5000000, remaining: 4200000, min_views_to_qualify: 5000,
   max_earning_per_submission: 300000, starts_at: new Date(now - 3 * DAY).toISOString(), ends_at: null, submission_deadline: null,
   guidelines_do: ['Format vertikal 9:16, durasi 15–90 detik', 'Hook kuat di 3 detik pertama', 'Tambahkan subtitle atau teks supaya mudah diikuti', 'Sebut TAPP dan ajak penonton daftar di tappcreators.com', 'Caption: mention @tappcreators dan pakai #tappcreators'],
@@ -24,7 +24,7 @@ const sub = (id, status, qv, earned, ago) => ({ id, campaign_id: CID, campaign_t
 
 const IG = (v) => ({ id: 'p2', platform: 'instagram', handle: 'rani.clips', profile_url: 'https://instagram.com/rani.clips', followers: 3400,
   verified_at: v ? '2026-12-10T00:00:00Z' : null, bio_code: v ? null : 'TAPP-7K2QXM', bio_status: v ? 'verified' : 'code_issued', bio_note: null });
-const CAPS = ['TAPP Mega Campaign: clip #1', 'Kenalan sama TAPP', 'Dibayar dari views? Cek ini', 'Cara gabung TAPP', 'TAPP Mega Campaign: clip #2', 'Clip di TikTok, Reels, Shorts'];
+const CAPS = ['TAPP Talks: clip #1', 'Kenalan sama TAPP', 'Dibayar dari views? Cek ini', 'Cara gabung TAPP', 'TAPP Talks: clip #2', 'Clip di TikTok, Reels, Shorts'];
 const VIDEOS = CAPS.map((c, i) => ({ platform: 'instagram', url: `https://www.instagram.com/reel/DQx${i}AbCdEf/`, thumb: `https://thumbs.tapp.test/t${i + 1}.jpg`,
   caption: c, author: 'rani.clips', views: [12400, 8100, 23900, 5300, 3100, 1800][i], likes: [980, 610, 2100, 410, 220, 130][i], comments: [41, 22, 96, 18, 9, 4][i],
   posted_at: new Date(now - (i * 0.25 + 0.1) * DAY).toISOString() }));
@@ -40,7 +40,7 @@ function data(joined, accounts) {
     creator_platforms: accounts, app_settings: null,
     campaign_feed: [{ ...feedItem, joined: !!joined }], campaign_participation: [{ campaign_id: CID, creators_joined: 12, initials: ['A', 'D', 'B', 'F'] }],
     get_campaign: { ...base, membership: joined ? { status: 'joined', joined_at: new Date(now - 2 * DAY).toISOString() } : null },
-    campaign_assets: joined ? [{ id: 'a1', kind: 'link', title: 'Bahan editing TAPP (Google Drive)', url: 'https://drive.google.com/drive/folders/x', storage_path: null }] : [],
+    campaign_assets: joined ? [{ id: 'a1', kind: 'video', title: 'TAPP Talks #1 (50 dtk)', url: 'https://tappcreators.com/assets/talks/tapp-talks-1.mp4', storage_path: null }] : [],
     my_submissions: joined === 'subs' ? subs : [],
     campaign_creators: joined ? [{ id: 'cc1', status: 'joined', joined_at: new Date(now - DAY).toISOString(), campaign: { id: CID, title: base.title, status: 'active', cpm: 3000, submission_deadline: null, brand: { name: 'TAPP' } } }] : [],
     join_campaign: null, submit_content: { id: 'new1' }, issue_bio_code: { code: 'TAPP-7K2QXM', status: 'code_issued' },
@@ -97,7 +97,7 @@ const btn = (name) => (p) => p.getByRole('button', { name }).last();
   }, (p) => p.getByRole('button', { name: /Salin kode/ }));
   await shot(br, '5-workspace', `/workspace/${CID}`, true, [IG(true)], async (p) => {
     await p.getByText('Konten sumber', { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: 'center' })); await p.waitForTimeout(500);
-  }, (p) => p.getByText('Bahan editing TAPP (Google Drive)').locator('xpath=ancestor::*[@role="button" or @role="link"][1]'));
+  }, (p) => p.getByText('TAPP Talks #1 (50 dtk)').locator('xpath=ancestor::*[@role="button" or @role="link"][1]'));
   const pick = async (p) => {
     await p.getByText(CAPS[0]).first().click(); await p.waitForTimeout(300);
     await p.getByText('Pilih Video', { exact: true }).first().evaluate((el) => el.scrollIntoView({ block: 'start' })); await p.waitForTimeout(400);

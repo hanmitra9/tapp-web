@@ -14,7 +14,7 @@ SH = OUT / 'shots'
 MARK = (R / 'assets/tapp-mark-white.svg').read_text()
 
 STEPS = [
-  ('1-feed', 'Pilih', 'Campaign', 'Buka menu <b>Campaign</b> dan pilih yang cocok. Contoh: <b>TAPP Mega Campaign</b>.'),
+  ('1-feed', 'Pilih', 'Campaign', 'Buka menu <b>Campaign</b> dan pilih yang cocok. Contoh: <b>TAPP Talks</b>.'),
   ('2-detail', 'Cek Detail,', 'Lalu Ambil', 'Lihat tarif per 1.000 views, platform, dan sisa budget. Tekan <b>Ambil Campaign</b>.'),
   ('3b-panduan', 'Baca', 'Panduannya', 'Wajib dibaca sebelum posting: format 9:16, hook, dan aturan caption.'),
   ('2b-guide', 'Download', 'Konten Sumber', 'Ambil bahan video di <b>Konten sumber</b>, lalu edit jadi klip vertikal yang menarik.'),
@@ -59,7 +59,7 @@ slides = []
 slides.append(frame(0, f'''
 <div class="head" style="top:150px"><div class="kick">Panduan Creator</div>
 <h1 style="font-size:104px;margin:18px 0 22px">Cara Ikut<br><span>Campaign TAPP</span></h1>
-<div class="sub">Step by step dari pilih campaign sampai klipmu dibayar,<br>pakai contoh <b>TAPP Mega Campaign</b>.</div></div>
+<div class="sub">Step by step dari pilih campaign sampai klipmu dibayar,<br>pakai contoh <b>TAPP Talks</b>.</div></div>
 <div class="phone" style="top:640px;left:330px;transform:rotate(-8deg);width:360px"><img src="{shot('2-detail')}"></div>
 <div class="phone" style="top:600px;left:540px;transform:rotate(6deg);width:380px"><img src="{shot('1-feed')}"></div>'''))
 for k, (name, a, b, sub) in enumerate(STEPS):
