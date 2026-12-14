@@ -59,7 +59,7 @@ COVERS = {'tapp': 'assets/banners/tapp-mega-v4.jpg'}   # campaign cover images (
 
 CAMPAIGNS = [
   # the real first campaign: Rp3.000 / 1K views, claim from 5.000 views, paid up to 100K views per clip
-  ('tapp', '#092A4E', '#0C65C4', 'TAPP<br>Campaign', '', 'TAPP', '#0C65C4', 'Clipping', 'TAPP MEGA CAMPAIGN', 'Rp3.000', ['tt', 'ig', 'yt'], 'SEMUA KREATOR', None, None),
+  ('tapp', '#092A4E', '#0C65C4', 'TAPP<br>Campaign', '', 'TAPP', '#0C65C4', 'Clipping', 'TAPP TALKS', 'Rp3.000', ['tt', 'ig', 'yt'], 'SEMUA KREATOR', None, None),
 ]
 
 def campaign_card(c):

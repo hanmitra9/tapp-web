@@ -6,7 +6,7 @@ const b64 = (o) => Buffer.from(JSON.stringify(o)).toString('base64url');
 const token = `${b64({ alg: 'HS256', typ: 'JWT' })}.${b64({ sub: UID, role: 'authenticated', aal: 'aal1', exp: Math.floor(now / 1000) + 3600 })}.sig`;
 const user = { id: UID, aud: 'authenticated', role: 'authenticated', email: 'kreator@example.com', app_metadata: {}, user_metadata: {}, created_at: '2026-01-01T00:00:00Z' };
 const DESC = 'Campaign resmi TAPP. Ambil video di bagian Konten sumber, potong jadi klip 9:16 yang menarik, posting di TikTok, Instagram Reels, atau YouTube Shorts dari akun yang sudah terhubung, lalu submit link-nya di TAPP.';
-const base = { id: CID, title: 'TAPP Mega Campaign', objective: 'Kenalkan TAPP ke creator dan penonton short-form lewat klip dari video resmi TAPP.', description: DESC,
+const base = { id: CID, title: 'TAPP Talks', objective: 'Kenalkan TAPP ke creator dan penonton short-form lewat klip dari video resmi TAPP.', description: DESC,
   category: 'entertainment', content_type: 'clipping', status: 'active', cpm: 3000, budget: 5000000, remaining: 4200000, min_views_to_qualify: 5000,
   max_earning_per_submission: 300000, starts_at: new Date(now - 3 * DAY).toISOString(), ends_at: null, submission_deadline: null,
   guidelines_do: ['Format vertikal 9:16, durasi 15–90 detik', 'Hook kuat di 3 detik pertama', 'Tambahkan subtitle atau teks supaya mudah diikuti', 'Sebut TAPP dan ajak penonton daftar di tappcreators.com', 'Caption: mention @tappcreators dan pakai #tappcreators'],
@@ -27,7 +27,7 @@ function data(joined) {
     creator_platforms: [TIKTOK], app_settings: null,
     campaign_feed: [{ ...feedItem, joined }], campaign_participation: [{ campaign_id: CID, creators_joined: 12, initials: ['A', 'D', 'B', 'F'] }],
     get_campaign: { ...base, membership: joined ? { status: 'joined', joined_at: new Date(now - DAY).toISOString() } : null },
-    campaign_assets: joined ? [{ id: 'a1', kind: 'link', title: 'Bahan editing TAPP (Google Drive)', url: 'https://drive.google.com/drive/folders/x', storage_path: null }] : [],
+    campaign_assets: joined ? [{ id: 'a1', kind: 'video', title: 'TAPP Talks #1 (50 dtk)', url: 'https://tappcreators.com/assets/talks/tapp-talks-1.mp4', storage_path: null }] : [],
     my_submissions: joined === 'subs' ? [sub('s1', 'pending_review', 0, 0, 0.1)] : [],
     campaign_creators: joined ? [{ id: 'cc1', status: 'joined', joined_at: new Date(now - DAY).toISOString(), campaign: { id: CID, title: base.title, status: 'active', cpm: 3000, submission_deadline: null, brand: { name: 'TAPP' } } }] : [],
     join_campaign: null, creator_home: { available: 0, active: 1, qualified_views: 0, total_earned: 0 },

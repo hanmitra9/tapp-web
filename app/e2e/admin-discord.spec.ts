@@ -6,7 +6,7 @@ test.beforeEach(async ({}, info) => { test.skip(info.project.name === 'phone', '
 
 test('admin connects Discord and posts a campaign', async ({ page }) => {
   let status = { connected: false, enabled: true, mention_all: false, webhook_hint: null as string | null, last_sent_at: null, last_status: null, last_error: null,
-    campaigns: [{ id: 'c1', title: 'TAPP Mega Campaign', posted_at: null as string | null }] };
+    campaigns: [{ id: 'c1', title: 'TAPP Talks', posted_at: null as string | null }] };
   const calls: [string, unknown][] = [];
   await signedInCreator(page, { profiles: { id: UID, full_name: 'Admin TAPP', role: 'admin' }, admin_announcements: [] }, { aal: 'aal2' });
   await page.route('**/rest/v1/rpc/admin_discord_status', (r) => r.fulfill({ json: status }));
