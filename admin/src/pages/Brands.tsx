@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { inviteBrandMember, listBrandPeople, listBrands, removeBrandMember, revokeBrandInvite, saveBrand, type Brand } from '../lib/api';
+import { deleteBrand, inviteBrandMember, listBrandPeople, listBrands, removeBrandMember, revokeBrandInvite, saveBrand, type Brand } from '../lib/api';
 import { adminError } from '../lib/errors';
 import { dt } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
@@ -10,6 +10,17 @@ export function Brands() {
   const list = useLoad(listBrands, []);
   const [editing, setEditing] = useState<Partial<Brand> | null>(null);
   const [people, setPeople] = useState<Brand | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  async function remove(b: Brand) {
+    if (!confirm(`Hapus brand "${b.name}" permanen? Akses dashboard brand ikut dihapus. Tidak bisa dibatalkan.`)) return;
+    setError(null);
+    try { await deleteBrand(b.id); if (people?.id === b.id) setPeople(null); if (editing?.id === b.id) setEditing(null); await list.reload(); }
+    catch (e) {
+      const m = adminError(e);
+      setError(m.includes('brand_has_campaigns') ? `Brand "${b.name}" masih punya campaign. Hapus campaign-nya dulu.`
+        : m.includes('brand_has_billing') ? `Brand "${b.name}" punya riwayat tagihan, jadi tidak bisa dihapus. Tangguhkan saja.` : m);
+    }
+  }
   return (
     <>
       <div className="page-head">
@@ -17,6 +28,7 @@ export function Brands() {
         <button className="btn" onClick={() => setEditing({ status: 'active' })}>Tambah brand</button>
       </div>
       {list.error ? <div className="notice error">{list.error}</div> : null}
+      {error ? <div className="notice error">{error}</div> : null}
       {people ? <BrandPeople b={people} onClose={() => setPeople(null)} /> : null}
       {editing ? <BrandForm b={editing} onDone={async () => { setEditing(null); await list.reload(); }} onCancel={() => setEditing(null)} /> : null}
       <table style={{ marginTop: 16 }}>
@@ -29,7 +41,8 @@ export function Brands() {
             <td>{dt(b.created_at)}</td>
             <td className="n"><div className="actions" style={{ justifyContent: 'flex-end' }}>
               <button className="btn secondary" onClick={() => setPeople(b)}>Akses brand</button>
-              <button className="btn secondary" onClick={() => setEditing(b)}>Ubah</button></div></td>
+              <button className="btn secondary" onClick={() => setEditing(b)}>Ubah</button>
+              <button className="btn danger" onClick={() => remove(b)}>Hapus</button></div></td>
           </tr>
         ))}</tbody>
       </table>
