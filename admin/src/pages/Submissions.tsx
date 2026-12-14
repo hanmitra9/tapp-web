@@ -1,3 +1,4 @@
+import { Founding } from '../lib/founding';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import {
@@ -72,7 +73,7 @@ export function Submissions({ mode }: { mode: 'review' | 'performance' }) {
           {list.data?.map((s) => (
             <button key={s.id} className={`list-item ${selected === s.id ? 'on' : ''}`} onClick={() => setSelected(s.id)}>
               <div className="row"><span className="title">{s.campaign_title}</span><span className={`badge ${STATUS[s.status].tone}`}>{STATUS[s.status].label}</span></div>
-              <div className="meta">@{s.creator_username ?? '—'} · {s.platform} · masuk {ago(s.created_at)}</div>
+              <div className="meta">{s.creator_founding ? <><Founding /> </> : null}@{s.creator_username ?? '—'} · {s.platform} · masuk {ago(s.created_at)}</div>
               {mode === 'review' && s.check ? <CheckLine c={s.check} /> : null}
               {s.status === 'completed' ? <div className="meta">Dibayar {idr(s.earned)} · {num(s.qualified_views)} views</div> : null}
               {mode === 'performance' ? <div className="meta">Raw {num(s.views)} · Qualified {num(s.qualified_views)} · metrik {ago(s.last_metrics_at)}</div> : null}
@@ -122,7 +123,7 @@ function Detail({ id, mode, onChanged }: { id: string; mode: 'review' | 'perform
         ? <div className="notice error" style={{ marginTop: 12 }}>Postingan terdeteksi {s.content_state === 'deleted' ? 'dihapus' : 'diprivat'}.</div> : null}
 
       <dl className="kv" style={{ marginTop: 16 }}>
-        <KV k="Kreator" v={<>{s.creator_name ?? '—'} · @{s.creator_username}<br /><span className="sub">{s.creator_status} · {s.creator_tier} · {s.creator_approved} disetujui / {s.creator_rejected} ditolak</span></>} />
+        <KV k="Kreator" v={<>{s.creator_name ?? '—'} · @{s.creator_username}{s.creator_founding ? <> <Founding /></> : null}<br /><span className="sub">{s.creator_status} · {s.creator_tier} · {s.creator_approved} disetujui / {s.creator_rejected} ditolak</span></>} />
         <KV k="Akun" v={<>{s.platform} @{s.account_handle ?? '—'}{s.account_followers != null ? <><br /><span className="sub">{num(s.account_followers)} followers</span></> : null}</>} />
         <KV k="Postingan" v={<a href={s.post_url} target="_blank" rel="noreferrer noopener">Buka postingan ↗</a>} />
         <KV k="Tanggal posting (dilaporkan)" v={dt(s.published_at)} />

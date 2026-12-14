@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useOutletContext } from 'react-router-dom';
-import { blacklistCreator, listCreators, setCreatorStatus, verifyPlatform, type AdminCreator, type CreatorStatus } from '../lib/api';
+import { blacklistCreator, listCreators, setCreatorStatus, setFoundingClipper, verifyPlatform, type AdminCreator, type CreatorStatus } from '../lib/api';
 import { adminError } from '../lib/errors';
+import { Founding } from '../lib/founding';
 import { dt, num } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
 
@@ -42,7 +43,7 @@ export function Creators() {
           {list.data && !list.data.length ? <div className="empty">Tidak ada kreator di sini.</div> : null}
           {list.data?.map((c) => (
             <button key={c.user_id} className={`list-item ${selected === c.user_id ? 'on' : ''}`} onClick={() => setSelected(c.user_id)}>
-              <div className="row"><span className="title">{c.profile?.full_name ?? '—'}</span><span className="sub">{c.tier}</span></div>
+              <div className="row"><span className="title">{c.profile?.full_name ?? '—'}</span>{c.profile?.founding_clipper_at ? <Founding label="Founding" /> : <span className="sub">{c.tier}</span>}</div>
               <div className="meta">@{c.profile?.username ?? '—'} · {c.platforms.map((p) => p.platform).join(', ') || 'tanpa akun'} · {c.niches.join(', ')}</div>
             </button>
           ))}
@@ -127,6 +128,8 @@ function CreatorDetail({ c, onChanged }: { c: AdminCreator; onChanged: () => Pro
         </table>
       </div>
 
+      <FoundingCard c={c} onDone={onChanged} />
+
       <BlacklistCard c={c} onDone={onChanged} />
 
       <dl className="kv" style={{ marginTop: 24 }}>
@@ -156,5 +159,24 @@ function CreatorDetail({ c, onChanged }: { c: AdminCreator; onChanged: () => Pro
         </div>
       ) : error ? <div className="notice error">{error}</div> : null}
     </>
+  );
+}
+
+// Founding Clipper badge (0096): shown next to their handle; their clips go to the top of the review queue.
+function FoundingCard({ c, onDone }: { c: AdminCreator; onDone: () => Promise<void> }) {
+  const on = !!c.profile?.founding_clipper_at;
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  async function go() {
+    setBusy(true); setError(null);
+    try { await setFoundingClipper(c.user_id, !on); await onDone(); } catch (e) { setError(adminError(e)); } finally { setBusy(false); }
+  }
+  return (
+    <div className="section">
+      <h3>Founding Clipper</h3>
+      <p className="sub" style={{ margin: 0 }}>{on ? <>Sejak {dt(c.profile?.founding_clipper_at ?? null)}. <Founding /></> : 'Badge khusus kreator awal. Clip mereka selalu muncul paling atas di antrian review.'}</p>
+      {error ? <div className="notice error">{error}</div> : null}
+      <div className="actions"><button className={`btn ${on ? 'secondary' : ''}`} disabled={busy} onClick={go}>{busy ? 'Menyimpan…' : on ? 'Cabut badge' : 'Beri badge Founding Clipper'}</button></div>
+    </div>
   );
 }

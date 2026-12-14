@@ -64,6 +64,8 @@ pre { color: var(--text-2); }
 .badge.blue { background: var(--blue-soft); color: var(--blue-light); }
 .badge.success { background: var(--success-soft); color: var(--success); }
 .badge.warning { background: var(--warning-soft); color: var(--warning); }
+.badge.founding { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 3px; background: linear-gradient(135deg, rgba(244,246,250,0.16), rgba(154,163,181,0.10)); color: #E4E8F0; border: 1px solid rgba(154,163,181,0.45); }
+.badge.founding img { width: 16px; height: 16px; }
 .badge.danger { background: var(--danger-soft); color: var(--danger); }
 
 .section { margin-top: 24px; display: grid; gap: 10px; }

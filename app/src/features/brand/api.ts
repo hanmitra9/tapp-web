@@ -10,7 +10,7 @@ export type BrandCampaign = {
   last_metrics_at: string | null; last_qualified_at: string | null;
 };
 export type Daily = { day: string; qualified_gain: number; spend: number };
-export type Clip = { submission_id: string; creator_username: string | null; platform: string; post_url: string; status: string;
+export type Clip = { submission_id: string; creator_username: string | null; creator_founding?: boolean; platform: string; post_url: string; status: string;
   published_at: string; raw_views: number; qualified_views: number; spend: number; pending_views: number; last_metrics_at: string | null };
 export type MyBrand = { id: string; name: string; logo_url: string | null; role: 'owner' | 'member' | 'viewer'; daily_report: boolean; weekly_report: boolean };
 

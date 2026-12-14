@@ -8,7 +8,7 @@ export type AdminSubmission = { check?: SubmissionCheck | null;
   content_state: string; qualified_views: number; earned: number; last_metrics_at: string | null; created_at: string;
   campaign_title: string; campaign_status: string; cpm: number; min_views_to_qualify: number; max_earning_per_submission: number | null;
   budget: number; campaign_earned: number; budget_override: boolean; submission_deadline: string | null; brand_name: string | null;
-  creator_name: string | null; creator_username: string | null; creator_status: string; creator_tier: string;
+  creator_name: string | null; creator_username: string | null; creator_status: string; creator_tier: string; creator_founding?: boolean;
   account_handle: string | null; account_followers: number | null; creator_approved: number; creator_rejected: number;
   latest_metric_id: string | null; views: number | null; likes: number | null; comments: number | null; shares: number | null; saves: number | null;
   metrics_captured_at: string | null; metric_count: number; auto_hold_reason: string | null; auto_hold_at: string | null;
@@ -32,9 +32,11 @@ export const heldValue = (s: { views?: number | null; qualified_views: number; c
   Math.floor((Math.max(0, Number(s.views ?? 0) - Number(s.qualified_views ?? 0)) * Number(s.cpm ?? 0)) / 1000);
 export async function listSubmissions(queue: Queue, search: string): Promise<AdminSubmission[]> {
   let q = supabase.from('admin_submissions').select('*').in('status', QUEUE_FILTER[queue]).limit(200);
-  // Review queues: oldest first (FIFO). Tracking: stalest metrics first.
+  // Review queues: Founding Clippers first, then oldest first (FIFO). Tracking: stalest metrics first.
   q = queue === 'tracking' ? q.order('last_metrics_at', { ascending: true, nullsFirst: true })
-    : queue === 'closed' || queue === 'paid' ? q.order('reviewed_at', { ascending: false }) : q.order('created_at', { ascending: true });
+    : queue === 'closed' || queue === 'paid' ? q.order('reviewed_at', { ascending: false })
+    // Founding Clippers (0096) go first, then oldest first.
+    : q.order('creator_founding', { ascending: false }).order('created_at', { ascending: true });
   if (queue === 'held') q = q.not('auto_hold_reason', 'is', null);
   const s = clean(search);
   if (s) q = q.or(`campaign_title.ilike.%${s}%,creator_username.ilike.%${s}%,post_url.ilike.%${s}%`);
@@ -173,19 +175,24 @@ export type AdminCreator = {
   user_id: string; status: CreatorStatus; status_reason: string | null; tier: string; reliability_score: number; main_platform: string | null; niches: string[];
   content_categories: string[]; content_style: string | null; experience_level: string | null; audience: Record<string, string[]>;
   onboarding_completed_at: string | null; created_at: string;
-  profile: { full_name: string | null; username: string | null; country: string | null; avatar_url: string | null } | null;
+  profile: { full_name: string | null; username: string | null; country: string | null; avatar_url: string | null; founding_clipper_at: string | null } | null;
   platforms: { id: string; platform: string; handle: string; profile_url: string | null; followers: number | null; verified_at: string | null }[];
   payout: { kind: string; provider: string; account_name: string }[];
 };
 export async function listCreators(status: CreatorStatus, search: string): Promise<AdminCreator[]> {
   let q = supabase.from('creator_profiles')
-    .select('user_id, status, status_reason, tier, reliability_score, main_platform, niches, content_categories, content_style, experience_level, audience, onboarding_completed_at, created_at, profile:profiles!inner(full_name, username, country, avatar_url), platforms:creator_platforms(id, platform, handle, profile_url, followers, verified_at), payout:creator_payout_methods(kind, provider, account_name)')
+    .select('user_id, status, status_reason, tier, reliability_score, main_platform, niches, content_categories, content_style, experience_level, audience, onboarding_completed_at, created_at, profile:profiles!inner(full_name, username, country, avatar_url, founding_clipper_at), platforms:creator_platforms(id, platform, handle, profile_url, followers, verified_at), payout:creator_payout_methods(kind, provider, account_name)')
     .eq('status', status).order(status === 'verified' ? 'onboarding_completed_at' : 'created_at', { ascending: status === 'verified' }).limit(200);
   const s = clean(search);
   if (s) q = q.or(`username.ilike.%${s}%,full_name.ilike.%${s}%`, { referencedTable: 'profiles' });
   const { data, error } = await q;
   if (error) throw error;
   return data as unknown as AdminCreator[];
+}
+// Founding Clipper badge (0096).
+export async function setFoundingClipper(userId: string, on: boolean) {
+  const { error } = await supabase.rpc('admin_set_founding_clipper', { p_user_id: userId, p_on: on });
+  if (error) throw error;
 }
 // ── Blacklist (0066) ──
 export type BlockEntry = { id: string; kind: 'email' | 'social' | 'account'; value: string; reason: string | null; creator_id: string | null; created_at: string };
