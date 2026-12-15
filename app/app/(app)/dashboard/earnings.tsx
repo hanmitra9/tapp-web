@@ -27,6 +27,7 @@ import { PaymentMethodSheet, ProviderTile } from '@/features/creator/PaymentMeth
 import { maskAccount } from '@/features/creator/handles';
 import { fetchEarnings } from '@/features/campaigns/earnings';
 import { fetchPayouts, fetchWithdrawTerms, OPEN, PAYOUT_STATUS, requestPayout, TIER_LABEL, uuid } from '@/features/payouts/api';
+import { PayoutTracker, WithdrawSheet } from '@/features/payouts/WithdrawSheet';
 import { web } from '@/theme/web';
 
 type Tab = 'withdraw' | 'income' | 'bonus';
@@ -51,6 +52,7 @@ export default function Payments() {
   const [tab, setTab] = useState<Tab>('withdraw');
   const [filter, setFilter] = useState<Filter>('pending');
   const [methodOpen, setMethodOpen] = useState(false);
+  const [withdrawOpen, setWithdrawOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [key] = useState(uuid);   // one key per screen visit: a double tap never creates two withdrawals
@@ -90,14 +92,11 @@ export default function Payments() {
     if (open) { showAlert('Sedang diproses', `Pencairan ${idr(open.amount + Number(open.bonus ?? 0) - (open.fee ?? 0))} masih ${PAYOUT_STATUS[open.status].label.toLowerCase()}. Maks 2x24 jam kerja.`); return; }
     if (!d.method) { setMethodOpen(true); return; }
     if (available < d.terms.min) { showAlert('Belum cukup', `Minimal penarikan ${idr(d.terms.min)}. Saldo kamu ${idr(available)}.`); return; }
-    showAlert('Tarik saldo?', `Saldo ${idr(available)}${bonus - refBonus ? ` + bonus level ${idr(bonus - refBonus)}` : ''}${refBonus ? ` + bonus referral ${idr(refBonus)}` : ''}${platformFee ? ` − fee ${d.terms.feePct}% ${idr(platformFee)}` : ''} − biaya transfer ${idr(d.terms.fee)}.\nDiterima ${idr(net)} ke ${d.method.provider}.`, [
-      { text: 'Batal', style: 'cancel' },
-      { text: 'Tarik', onPress: withdraw },
-    ]);
+    setError(null); setWithdrawOpen(true);
   }
   async function withdraw() {
     setBusy(true); setError(null);
-    try { await requestPayout(key); track('payout_requested', { amount: available }); await q.reload(); }
+    try { await requestPayout(key); track('payout_requested', { amount: available }); setWithdrawOpen(false); await q.reload(); }
     catch (e) { setError(errorMessage(e)); }
     finally { setBusy(false); }
   }
@@ -173,6 +172,7 @@ export default function Payments() {
           {open ? `Pencairan ${PAYOUT_STATUS[open.status].label.toLowerCase()} · maks 2x24 jam kerja` : `Min. tarik ${idr(d.terms.min)}${d.terms.max != null ? ` · maks ${idrCompact(d.terms.max)}/tarik` : ''} · biaya transfer ${idr(d.terms.fee)}`}
         </Text>
       ) : null}
+      {open ? <PayoutTracker p={open} /> : null}
 
       <View style={styles.card}>
         <Text style={styles.cardTitle}>Analitik pendapatan</Text>
@@ -267,6 +267,9 @@ export default function Payments() {
 
       {d?.level ? <View style={{ marginTop: space.lg }}><LevelProgress p={d.level} /></View> : null}
 
+      <WithdrawSheet visible={withdrawOpen} method={d?.method ?? null} busy={busy} error={withdrawOpen ? error : null}
+        b={d ? { balance: take, levelBonus: bonus - refBonus, levelPct: d.terms.bonusPct, refBonus, feePct: d.terms.feePct, platformFee, transferFee: d.terms.fee, net } : null}
+        onConfirm={withdraw} onClose={() => { if (!busy) setWithdrawOpen(false); }} />
       <PaymentMethodSheet uid={uid} current={d?.method ?? null} visible={methodOpen} onClose={() => setMethodOpen(false)} onSaved={() => void q.reload()} />
       <ShareCardSheet card={shareCard} onClose={closeCard} onShare={share} title="Total payout"
         body="Simpan atau bagikan ke story." />
