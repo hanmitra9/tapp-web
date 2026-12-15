@@ -520,6 +520,17 @@ export async function listConnections(status: ConnStatus | null, search: string)
   const rows = await rpc<Record<string, unknown>[]>('admin_platform_connections', { p_status: status, p_search: search.trim() || null });
   return (rows ?? []).map((r) => ({ ...r, tracked: Number(r.tracked ?? 0) }) as unknown as Connection);
 }
+// Linked accounts (0103): what creators connected with the bio code.
+export type AccountFilter = 'verified' | 'pending' | 'all';
+export type LinkedAccount = { id: string; creator_id: string; full_name: string | null; username: string | null; founding: boolean; platform: string;
+  handle: string; profile_url: string | null; followers: number | null; verified_at: string | null; bio_status: string | null; bio_note: string | null;
+  linked_at: string; clips: number; clips_paid: number; last_check_at: string | null; other_creators: number };
+export async function listLinkedAccounts(filter: AccountFilter, search: string): Promise<LinkedAccount[]> {
+  const rows = await rpc<Record<string, unknown>[]>('admin_linked_accounts', { p_filter: filter, p_search: search.trim() || null });
+  return (rows ?? []).map((r) => ({ ...r, followers: r.followers == null ? null : Number(r.followers), clips: Number(r.clips ?? 0),
+    clips_paid: Number(r.clips_paid ?? 0), other_creators: Number(r.other_creators ?? 0) }) as LinkedAccount);
+}
+export const unverifyPlatform = (id: string, reason: string) => rpc('admin_unverify_platform', { p_platform_id: id, p_reason: reason });
 export const disconnectPlatform = (id: string, reason: string, unverify: boolean) =>
   rpc('admin_disconnect_platform', { p_connection_id: id, p_reason: reason, p_unverify: unverify });
 
