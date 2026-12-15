@@ -49,7 +49,7 @@ export function Creators() {
           {list.data?.map((c) => (
             <button key={c.user_id} className={`list-item ${selected === c.user_id ? 'on' : ''}`} onClick={() => setSelected(c.user_id)}>
               <div className="row"><span className="title">{c.profile?.full_name ?? '—'}</span>{c.profile?.founding_clipper_at ? <Founding label="Founding" /> : <span className="sub">{c.tier}</span>}</div>
-              <div className="meta">@{c.profile?.username ?? '—'} · {c.platforms.map((p) => p.platform).join(', ') || 'tanpa akun'} · {c.niches.join(', ')}</div>
+              <div className="meta">@{c.profile?.username ?? '—'} · {c.platforms.map((p) => p.platform).join(', ') || 'tanpa akun'}</div>
             </button>
           ))}
         </div>
@@ -138,12 +138,6 @@ function CreatorDetail({ c, onChanged }: { c: AdminCreator; onChanged: () => Pro
       <BlacklistCard c={c} onDone={onChanged} />
 
       <dl className="kv" style={{ marginTop: 24 }}>
-        <div><dt>Negara</dt><dd>{c.profile?.country ?? '—'}</dd></div>
-        <div><dt>Niche</dt><dd>{c.niches.join(', ') || '—'}</dd></div>
-        <div><dt>Jenis konten</dt><dd>{c.content_categories.join(', ') || '—'}</dd></div>
-        <div><dt>Pengalaman</dt><dd>{c.experience_level ?? '—'}</dd></div>
-        <div><dt>Gaya konten</dt><dd>{c.content_style ?? '—'}</dd></div>
-        <div><dt>Penonton</dt><dd>{[c.audience.countries, c.audience.age_ranges, c.audience.languages].map((x) => (x ?? []).join(', ')).filter(Boolean).join(' · ') || '—'}</dd></div>
         <div><dt>Metode pencairan</dt><dd>{c.payout[0] ? `${c.payout[0].provider} · ${c.payout[0].account_name}` : 'Belum ada'}</dd></div>
       </dl>
 
