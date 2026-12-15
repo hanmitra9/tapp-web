@@ -51,7 +51,7 @@ def header(active):
 FOOT = footer('assets/tapp-mark.svg', 'index.html') + '''
 </div>
 <script src="assets/config.js"></script>
-<script src="assets/links.js?v=7"></script>'''
+<script src="assets/links.js?v=8"></script>'''
 
 # ───────────────────────────── Campaigns (live) ─────────────────────────────
 CAMPAIGNS = head('Campaign TAPP: yang sedang dibuka', 'Daftar campaign yang sedang dibuka di TAPP: tarif per 1.000 views, minimal views, dan platform.', 'campaigns', '<style>.explore.done{margin-top:56px}.cc-done .cc-media .bn{filter:saturate(.85)}</style>\n') + header('campaigns') + '''
