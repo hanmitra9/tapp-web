@@ -19,6 +19,11 @@ const ACTIONS: Record<CreatorStatus, { to: CreatorStatus; label: string; cls: st
   banned: [],
 };
 
+// Bot states from the bio-code check (0039). Manual verify only when the bot couldn't read the profile ('review').
+const BIO_LABEL: Record<string, string> = {
+  code_issued: 'Kode dibuat, belum dicek', not_found: 'Kode tidak ditemukan', review: 'Bot gagal cek, perlu manual', rejected: 'Ditolak',
+};
+
 export function Creators() {
   const { refreshCounts } = useOutletContext<{ refreshCounts: () => void }>();
   const [tab, setTab] = useState<CreatorStatus>('active');
@@ -112,7 +117,7 @@ function CreatorDetail({ c, onChanged }: { c: AdminCreator; onChanged: () => Pro
 
       <div className="section">
         <h3>Akun sosial</h3>
-        <p className="sub" style={{ margin: 0 }}>Cek kepemilikan (mis. kode di bio atau DM dari akun tersebut), lalu tandai terverifikasi.</p>
+        <p className="sub" style={{ margin: 0 }}>Diverifikasi otomatis oleh bot lewat kode di bio. Verifikasi manual hanya muncul kalau bot tidak bisa membaca profilnya.</p>
         <table>
           <thead><tr><th>Platform</th><th>Handle</th><th className="n">Followers</th><th>Status</th><th /></tr></thead>
           <tbody>{c.platforms.map((p) => (
@@ -120,8 +125,9 @@ function CreatorDetail({ c, onChanged }: { c: AdminCreator; onChanged: () => Pro
               <td>{p.platform}{p.platform === c.main_platform ? ' (utama)' : ''}</td>
               <td>{p.profile_url ? <a href={p.profile_url} target="_blank" rel="noreferrer noopener">@{p.handle} ↗</a> : `@${p.handle}`}</td>
               <td className="n">{num(p.followers)}</td>
-              <td>{p.verified_at ? <span className="badge success">Terverifikasi</span> : <span className="badge">Belum dicek</span>}</td>
-              <td className="n"><button className="btn secondary" onClick={() => toggle(p.id, !p.verified_at)}>{p.verified_at ? 'Batalkan' : 'Verifikasi'}</button></td>
+              <td>{p.verified_at ? <span className="badge success">Terverifikasi</span> : <span className={`badge ${p.bio_status === 'review' ? 'warning' : ''}`}>{BIO_LABEL[p.bio_status ?? ''] ?? 'Belum pasang kode'}</span>}</td>
+              <td className="n">{p.verified_at || p.bio_status === 'review'
+                ? <button className="btn secondary" onClick={() => toggle(p.id, !p.verified_at)}>{p.verified_at ? 'Batalkan' : 'Verifikasi manual'}</button> : null}</td>
             </tr>
           ))}</tbody>
         </table>
