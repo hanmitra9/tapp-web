@@ -37,6 +37,8 @@ const COPY: Record<string, string> = {
   url_platform_mismatch: 'Link ini tidak sesuai dengan platform yang kamu pilih.',
   platform_not_allowed: 'Campaign ini tidak menerima platform tersebut.',
   platform_account_not_linked: 'Hubungkan akunmu di platform ini terlebih dahulu.',
+  platform_account_not_verified: 'Verifikasi akunmu di platform ini dulu (pasang kode TAPP di bio).',
+  post_account_mismatch: 'Video ini bukan dari akunmu yang terverifikasi. Hubungkan & verifikasi akun tersebut dulu.',
   invalid_published_at: 'Periksa tanggal publikasi.',
   published_before_join: 'Hanya postingan yang dipublikasikan setelah kamu bergabung yang dihitung.',
   duplicate_submission: 'Postingan ini sudah pernah disubmit.',
