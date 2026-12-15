@@ -279,6 +279,8 @@ function VideoStep({ c, account, submitted, onBack, onLater, onDone }: {
     const det = detectPlatform(url);
     if (det.error) return setLinkErr(det.error);
     if (det.platform !== account.platform) return setLinkErr(`Tempel link ${platformLabel(account.platform)} dari @${account.handle}.`);
+    const urlHandle = /tiktok\.com\/@([^/?#]+)/i.exec(url)?.[1]?.toLowerCase();
+    if (urlHandle && urlHandle !== account.handle.replace(/^@/, '').toLowerCase()) return setLinkErr(`Video ini dari @${urlHandle}, bukan @${account.handle}. Hubungkan & verifikasi akun itu dulu.`);
     if (submitted.has(postKey(url))) return setLinkErr('Video ini sudah pernah kamu submit.');
     if (picks.some((p) => postKey(p.url) === postKey(url))) return setLinkErr('Video ini sudah dipilih.');
     if (picks.length >= MAX_PICK) return setLinkErr(`Maksimal ${MAX_PICK} video sekali submit.`);
