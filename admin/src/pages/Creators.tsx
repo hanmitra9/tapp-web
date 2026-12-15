@@ -7,12 +7,12 @@ import { dt, num } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
 
 const TABS: { s: CreatorStatus; label: string }[] = [
-  { s: 'verified', label: 'Menunggu persetujuan' }, { s: 'active', label: 'Aktif' }, { s: 'suspended', label: 'Ditangguhkan' },
+  { s: 'active', label: 'Aktif' }, { s: 'suspended', label: 'Ditangguhkan' },
   { s: 'pending', label: 'Belum onboarding' }, { s: 'banned', label: 'Ditutup' },
 ];
 // Allowed moves mirror admin_set_creator_status.
 const ACTIONS: Record<CreatorStatus, { to: CreatorStatus; label: string; cls: string }[]> = {
-  verified: [{ to: 'active', label: 'Setujui kreator', cls: '' }, { to: 'suspended', label: 'Tangguhkan', cls: 'warn' }, { to: 'banned', label: 'Tutup akun', cls: 'danger' }],
+  verified: [{ to: 'suspended', label: 'Tangguhkan', cls: 'warn' }, { to: 'banned', label: 'Tutup akun', cls: 'danger' }],
   active: [{ to: 'suspended', label: 'Tangguhkan', cls: 'warn' }, { to: 'banned', label: 'Tutup akun', cls: 'danger' }],
   suspended: [{ to: 'active', label: 'Aktifkan kembali', cls: '' }, { to: 'banned', label: 'Tutup akun', cls: 'danger' }],
   pending: [{ to: 'suspended', label: 'Tangguhkan', cls: 'warn' }, { to: 'banned', label: 'Tutup akun', cls: 'danger' }],
@@ -21,7 +21,7 @@ const ACTIONS: Record<CreatorStatus, { to: CreatorStatus; label: string; cls: st
 
 export function Creators() {
   const { refreshCounts } = useOutletContext<{ refreshCounts: () => void }>();
-  const [tab, setTab] = useState<CreatorStatus>('verified');
+  const [tab, setTab] = useState<CreatorStatus>('active');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const list = useLoad(() => listCreators(tab, search), [tab, search]);
@@ -31,7 +31,7 @@ export function Creators() {
   return (
     <>
       <div className="page-head">
-        <div><h1>Kreator</h1><p className="sub">Setujui kreator setelah akun sosialnya dicek. Hanya kreator aktif yang bisa bergabung ke campaign.</p></div>
+        <div><h1>Kreator</h1><p className="sub">Kreator aktif otomatis setelah email terverifikasi. Akun sosial diverifikasi lewat kode di bio, atau manual di sini.</p></div>
         <input type="search" placeholder="Cari nama atau username…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 280 }} />
       </div>
       <div className="tabs" role="tablist">
@@ -90,7 +90,6 @@ function CreatorDetail({ c, onChanged }: { c: AdminCreator; onChanged: () => Pro
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const needsReason = action === 'suspended' || action === 'banned';
-  const unverified = c.platforms.filter((p) => !p.verified_at).length;
 
   async function confirm() {
     if (!action) return;
@@ -145,7 +144,6 @@ function CreatorDetail({ c, onChanged }: { c: AdminCreator; onChanged: () => Pro
       {ACTIONS[c.status].length ? (
         <div className="section card">
           <h2>Ubah status</h2>
-          {c.status === 'verified' && unverified ? <div className="notice warn">{unverified} akun sosial belum diverifikasi.</div> : null}
           <div className="actions">
             {ACTIONS[c.status].map((a) => (
               <button key={a.to} className={`btn ${a.cls}`} onClick={() => { setAction(a.to); setError(null); }}

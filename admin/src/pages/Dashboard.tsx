@@ -21,7 +21,6 @@ export function Dashboard() {
     { v: d.pending_review, l: 'Submission menunggu review', to: '/submissions?q=review' },
     { v: d.flagged, l: 'Submission ditandai', to: '/submissions?q=flagged' },
     { v: payable.data ?? 0, l: 'Diterima, belum dibayar', to: '/submissions?q=payable' },
-    { v: d.creators_to_review, l: 'Kreator menunggu persetujuan', to: '/creators' },
     { v: d.campaigns_pending, l: 'Campaign menunggu persetujuan', to: '/campaigns' },
     { v: d.disputes_open, l: 'Keberatan terbuka', to: '/disputes' },
     { v: d.tickets_open, l: 'Tiket support terbuka', to: '/support' },
