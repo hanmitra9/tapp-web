@@ -16,7 +16,19 @@ const UA = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 
 type Result = { status: 'ok' | 'not_owner' | 'not_found' | 'unreadable'; author?: string | null; views?: number | null; likes?: number | null; comments?: number | null; shares?: number | null; note?: string;
   posted_at?: string | null;   // when the platform says the post was published (0072: checked against the join time)
-  thumb?: string | null };     // 0091: the post's cover image (platform CDN URL), copied once into clip-thumbs
+  thumb?: string | null;      // 0091: the post's cover image (platform CDN URL), copied once into clip-thumbs
+  details?: Details };         // 0100: everything else the page shows that helps review
+type Details = { caption?: string | null; hashtags?: string[]; duration_s?: number | null; saves?: number | null; music?: string | null;
+  music_original?: boolean | null; author_name?: string | null; author_followers?: number | null; author_videos?: number | null;
+  author_likes?: number | null; author_verified?: boolean | null; region?: string | null; is_ad?: boolean | null;
+  title?: string | null; subscribers?: string | null };
+// JSON string literal body → text ("\u0026" etc.).
+const unq = (x?: string | null) => { if (x == null) return null; try { return JSON.parse(`"${x}"`) as string; } catch { return x; } };
+const str = (src: string, key: string) => unq(src.match(new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`))?.[1]);
+const bool = (src: string, key: string) => { const m = src.match(new RegExp(`"${key}"\\s*:\\s*(true|false)`)); return m ? m[1] === 'true' : null; };
+const tags = (...t: (string | null | undefined)[]) => [...new Set(t.join(' ').match(/#[\p{L}\p{N}_]+/gu) ?? [])].map((x) => x.slice(1).toLowerCase()).slice(0, 30);
+// Drop empty keys so the stored object stays small.
+const clean = (d: Details): Details => Object.fromEntries(Object.entries(d).filter(([, v]) => v != null && !(Array.isArray(v) && !v.length))) as Details;
 // Unix seconds → ISO, ignoring values that can't be a real post time.
 const fromUnix = (n: number | null | undefined) => (n && n > 1.2e9 && n < 4e9 ? new Date(n * 1000).toISOString() : null);
 
@@ -41,8 +53,18 @@ async function tiktok(url: string, handle: string | null): Promise<Result> {
   const author = html.match(/"author":\{[^{}]*?"uniqueId":"([^"]+)"/)?.[1] ?? null;
   const stats = html.match(/"stats"\s*:\s*\{[^{}]*"playCount"[^{}]*\}/)?.[0] ?? '';
   const at = html.slice(html.indexOf('"itemStruct"')).match(/"createTime":"?(\d{9,11})"?/)?.[1];
+  const it = html.slice(html.indexOf('"itemStruct"'), html.indexOf('"itemStruct"') + 60_000);
+  const authorBlock = it.match(/"author"\s*:\s*\{[^{}]*\}/)?.[0] ?? '';
+  const aStats = it.match(/"authorStats"\s*:\s*\{[^{}]*\}/)?.[0] ?? '';
+  const musicBlock = it.match(/"music"\s*:\s*\{[^{}]*\}/)?.[0] ?? '';
+  const videoBlock = it.match(/"video"\s*:\s*\{[^{}]*?"duration"\s*:\s*\d+/)?.[0] ?? '';
+  const caption = str(it, 'desc');
+  const details = clean({ caption, hashtags: tags(caption), duration_s: num(videoBlock, 'duration'), saves: num(stats, 'collectCount'),
+    music: str(musicBlock, 'title'), music_original: bool(musicBlock, 'original'), author_name: str(authorBlock, 'nickname'),
+    author_followers: num(aStats, 'followerCount'), author_videos: num(aStats, 'videoCount'), author_likes: num(aStats, 'heartCount'),
+    author_verified: bool(authorBlock, 'verified'), region: str(it, 'locationCreated'), is_ad: bool(it, 'isAd') });
   const c = { author, views: num(stats, 'playCount'), likes: num(stats, 'diggCount'), comments: num(stats, 'commentCount'), shares: num(stats, 'shareCount'),
-    posted_at: fromUnix(at ? Number(at) : null),
+    posted_at: fromUnix(at ? Number(at) : null), details,
     thumb: html.slice(html.indexOf('"itemStruct"')).match(/"(?:originCover|cover)":"(https:[^"]+)"/)?.[1]?.replace(/\\u002F/g, '/') ?? null };
   if (handle && author && !same(author, handle)) return { status: 'not_owner', ...c, note: `Diposting oleh @${author}, bukan @${handle}` };
   return { status: c.views == null ? 'unreadable' : 'ok', ...c };
@@ -65,9 +87,15 @@ async function youtube(url: string, handle: string | null): Promise<Result> {
   const up = html.match(/"(?:uploadDate|publishDate)":"(\d{4}-\d{2}-\d{2}[^"]*)"/)?.[1];
   const posted_at = up && !Number.isNaN(Date.parse(up)) ? new Date(up).toISOString() : null;
   const thumb = `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
-  if (views == null) return { status: 'unreadable', author, thumb, note: 'Views YouTube tidak terbaca' };
-  if (handle && author && !same(author, handle)) return { status: 'not_owner', author, views, posted_at, thumb, note: `Diposting oleh @${author}, bukan @${handle}` };
-  return { status: 'ok', author, views, likes: null, comments: null, shares: null, posted_at, thumb };
+  const vd = html.match(/"videoDetails"\s*:\s*\{[\s\S]{0,20000}?"isLiveContent"/)?.[0] ?? block;
+  const title = str(vd, 'title'), desc = str(vd, 'shortDescription');
+  const likes = Number(html.match(/"likeCount"\s*:\s*"?(\d+)"?/)?.[1] ?? NaN);
+  const details = clean({ title, caption: desc ? desc.slice(0, 1500) : null, hashtags: tags(title, desc), duration_s: num(vd, 'lengthSeconds'),
+    author_name: str(vd, 'author'), subscribers: html.match(/"subscriberCountText"\s*:\s*\{[\s\S]{0,400}?"simpleText"\s*:\s*"([^"]+)"/)?.[1] ?? null });
+  const l = Number.isFinite(likes) ? likes : null;
+  if (views == null) return { status: 'unreadable', author, thumb, details, note: 'Views YouTube tidak terbaca' };
+  if (handle && author && !same(author, handle)) return { status: 'not_owner', author, views, likes: l, posted_at, thumb, details, note: `Diposting oleh @${author}, bukan @${handle}` };
+  return { status: 'ok', author, views, likes: l, comments: null, shares: null, posted_at, thumb, details };
 }
 
 async function instagram(url: string, handle: string | null): Promise<Result> {
@@ -86,6 +114,10 @@ async function instagram(url: string, handle: string | null): Promise<Result> {
     const v = n.video_view_count ?? n.video_play_count ?? null;
     return { status: 'ok', author: handle, views: typeof v === 'number' ? v : null, likes: n.edge_liked_by?.count ?? n.edge_media_preview_like?.count ?? null, comments: n.edge_media_to_comment?.count ?? null, shares: null,
       posted_at: fromUnix(typeof n.taken_at_timestamp === 'number' ? n.taken_at_timestamp : null),
+      details: (() => { const cap = (n.edge_media_to_caption?.edges?.[0]?.node?.text as string | undefined) ?? null;
+        return clean({ caption: cap, hashtags: tags(cap), duration_s: typeof n.video_duration === 'number' ? Math.round(n.video_duration) : null,
+          author_name: u?.full_name ?? null, author_followers: u?.edge_followed_by?.count ?? null, author_videos: u?.edge_owner_to_timeline_media?.count ?? null,
+          author_verified: typeof u?.is_verified === 'boolean' ? u.is_verified : null }); })(),
       thumb: (n.thumbnail_resources as { src: string; config_width: number }[] | undefined)?.find((t) => t.config_width >= 480)?.src ?? n.thumbnail_src ?? n.display_url ?? null };
   } catch { return { status: 'unreadable', note: 'Instagram tidak bisa dibaca otomatis' }; }
 }
@@ -128,7 +160,8 @@ async function check(sb: Sb, s: Sub) {
     : { status: 'unreadable', note: 'Platform ini dicek manual' };
   const row = { submission_id: s.id, status: r.status, author: r.author ?? null, views: r.views ?? null, likes: r.likes ?? null,
     comments: r.comments ?? null, shares: r.shares ?? null, note: r.note ?? null, checked_at: new Date().toISOString(),
-    ...(r.posted_at ? { posted_at: r.posted_at } : {}) };   // keep an earlier reading when this one has no date
+    ...(r.posted_at ? { posted_at: r.posted_at } : {}),     // keep an earlier reading when this one has no date
+    ...(r.details && Object.keys(r.details).length ? { details: r.details } : {}) };
   const { error } = await sb.from('submission_checks').upsert(row);
   if (error) return null;
   if (!s.thumb_url && r.status !== 'not_found') {
@@ -136,7 +169,7 @@ async function check(sb: Sb, s: Sub) {
   }
   if (row.views != null || row.status === 'not_found') {
     await sb.from('submission_check_log').insert({ submission_id: s.id, status: row.status, views: row.views, likes: row.likes,
-      comments: row.comments, shares: row.shares, checked_at: row.checked_at });
+      comments: row.comments, shares: row.shares, saves: r.details?.saves ?? null, checked_at: row.checked_at });
   }
   // A clean reading also counts as the clip's raw views in the brand report (0044); qualified views stay admin-paid.
   if (row.status === 'ok' && row.views != null) {

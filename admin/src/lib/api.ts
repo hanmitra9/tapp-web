@@ -51,7 +51,15 @@ export async function listSubmissions(queue: Queue, search: string): Promise<Adm
 // Automatic link check made when the creator submitted (migration 0041 / submission-check function).
 export type SubmissionCheck = { submission_id: string; status: 'ok' | 'not_owner' | 'not_found' | 'unreadable'; author: string | null;
   views: number | null; likes: number | null; comments: number | null; shares: number | null; note: string | null; checked_at: string;
-  posted_at?: string | null; posted_before_join?: boolean };   // 0072: real post time from the platform
+  posted_at?: string | null; posted_before_join?: boolean;   // 0072: real post time from the platform
+  details?: CheckDetails | null };                              // 0100: everything else read from the post page
+export type CheckDetails = { caption?: string; hashtags?: string[]; duration_s?: number; saves?: number; music?: string; music_original?: boolean;
+  author_name?: string; author_followers?: number; author_videos?: number; author_likes?: number; author_verified?: boolean;
+  region?: string; is_ad?: boolean; title?: string; subscribers?: string };
+export async function fetchCampaignHashtag(id: string): Promise<string | null> {
+  const { data } = await supabase.from('campaigns').select('hashtag').eq('id', id).maybeSingle();
+  return (data?.hashtag as string | null) ?? null;
+}
 export async function fetchChecks(ids: string[]): Promise<Record<string, SubmissionCheck>> {
   if (!ids.length) return {};
   const { data } = await supabase.from('submission_checks').select('*').in('submission_id', ids);

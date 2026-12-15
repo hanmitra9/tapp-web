@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import {
   fetchCheckLog, fetchChecks, fetchCreatorLogs, fetchHistory, runCheck, type SubmissionCheck, getSubmission, listSubmissions, creditSubmission, approveSubmission, proofUrl, readPublicViews, type PublicViews, qualifyViews, recordMetrics, reviewSubmission, forfeitSubmission, heldValue, getReviewPresets, setReviewPresets, type ReviewPresets,
-  type AdminSubmission, type Queue, type SubStatus,
+  type AdminSubmission, type Queue, type SubStatus, fetchCampaignHashtag, type CheckDetails,
 } from '../lib/api';
 import { fairness, previewEarnings, signals, typicalEngagement, type CheckPoint, type Fairness } from '../lib/engine';
 import { adminError } from '../lib/errors';
@@ -93,8 +93,8 @@ export function Submissions({ mode }: { mode: 'review' | 'performance' }) {
 function Detail({ id, mode, onChanged }: { id: string; mode: 'review' | 'performance'; onChanged: () => Promise<void> }) {
   const d = useLoad(async () => {
     const [s, h, checks, log] = await Promise.all([getSubmission(id), fetchHistory(id), fetchChecks([id]), fetchCheckLog(id)]);
-    const others = await fetchCreatorLogs(s.creator_id, id);
-    return { s, h, check: checks[id] ?? null, log, fair: fairness(log, s.account_followers, typicalEngagement(others)) };
+    const [others, hashtag] = await Promise.all([fetchCreatorLogs(s.creator_id, id), fetchCampaignHashtag(s.campaign_id).catch(() => null)]);
+    return { s, h, hashtag, check: checks[id] ?? null, log, fair: fairness(log, s.account_followers, typicalEngagement(others)) };
   }, [id]);
   const [shot, setShot] = useState<string | null>(null);
   useEffect(() => {
@@ -130,7 +130,7 @@ function Detail({ id, mode, onChanged }: { id: string; mode: 'review' | 'perform
         <KV k="Disubmit" v={dt(s.created_at)} />
         <KV k="Deadline campaign" v={dt(s.submission_deadline)} />
       </dl>
-      {mode === 'review' ? <CheckPanel id={s.id} initial={d.data.check} log={d.data.log} fair={d.data.fair} onRechecked={d.reload} /> : null}
+      {mode === 'review' ? <CheckPanel id={s.id} initial={d.data.check} log={d.data.log} fair={d.data.fair} hashtag={d.data.hashtag} followers={s.account_followers} onRechecked={d.reload} /> : null}
       {s.caption ? <div className="section"><h3>Caption</h3><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{s.caption}</p></div> : null}
       {shot ? <div className="section"><h3>Screenshot</h3><a href={shot} target="_blank" rel="noreferrer noopener"><img src={shot} alt="Screenshot bukti" className="shot" /></a></div> : null}
 
@@ -185,7 +185,8 @@ function CheckLine({ c }: { c: SubmissionCheck }) {
 }
 // Result of the automatic check made when the creator submitted the link, the views history the checks
 // recorded since (every 6 hours), and the fairness score built from it. A re-check adds a point now.
-function CheckPanel({ id, initial, log, fair, onRechecked }: { id: string; initial: SubmissionCheck | null; log: CheckPoint[]; fair: Fairness; onRechecked: () => Promise<void> }) {
+function CheckPanel({ id, initial, log, fair, hashtag, followers, onRechecked }: { id: string; initial: SubmissionCheck | null; log: CheckPoint[]; fair: Fairness;
+  hashtag: string | null; followers: number | null; onRechecked: () => Promise<void> }) {
   const [c, setC] = useState(initial);
   const [busy, setBusy] = useState(false);
   const again = async () => { setBusy(true); const r = await runCheck(id); if (r) { setC(r); await onRechecked(); } setBusy(false); };
@@ -205,6 +206,7 @@ function CheckPanel({ id, initial, log, fair, onRechecked }: { id: string; initi
           {c.note ? <p className="sub" style={{ margin: '6px 0 0' }}>{c.note}</p> : null}
           {c.posted_at ? <p className="sub" style={{ margin: '6px 0 0' }}>Diposting di platform: {dt(c.posted_at)}</p> : null}
           {c.posted_before_join ? <div className="notice error" style={{ marginTop: 8 }}>Tanggal asli postingan lebih awal dari waktu kreator bergabung ke campaign. Video lama tidak boleh dihitung.</div> : null}
+          <BotData c={c} hashtag={hashtag} followers={followers} />
         </>
       ) : <p className="sub" style={{ margin: 0 }}>Belum dicek.</p>}
       <FairBox fair={fair} />
@@ -218,6 +220,53 @@ function CheckPanel({ id, initial, log, fair, onRechecked }: { id: string; initi
         </table>
       ) : null}
       <button className="btn secondary" style={{ marginTop: 10 }} onClick={again} disabled={busy}>{busy ? 'Mengecek…' : c ? 'Cek ulang' : 'Cek sekarang'}</button>
+    </div>
+  );
+}
+
+// Everything else the check read from the public post page (0100), with what it suggests for review.
+const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+function BotData({ c, hashtag, followers }: { c: SubmissionCheck; hashtag: string | null; followers: number | null }) {
+  const x: CheckDetails = c.details ?? {};
+  const v = c.views;
+  const hours = c.posted_at ? Math.max(1, (Date.parse(c.checked_at) - Date.parse(c.posted_at)) / 36e5) : null;
+  const inter = (c.likes ?? 0) + (c.comments ?? 0) + (c.shares ?? 0) + (x.saves ?? 0);
+  const eng = v && c.likes != null ? inter / v : null;
+  const fol = x.author_followers ?? followers;
+  const want = hashtag ? hashtag.replace(/^#/, '').toLowerCase() : null;
+  const hasTag = want && x.hashtags ? x.hashtags.includes(want) : null;
+  const tiles: [string, ReactNode][] = [];
+  if (v != null && hours) tiles.push(['Views / jam', `${num(Math.round(v / hours))} · ${hours < 48 ? `${Math.round(hours)} jam` : `${Math.round(hours / 24)} hari`} sejak posting`]);
+  if (eng != null) tiles.push(['Engagement', pct(eng)]);
+  if (c.likes != null) tiles.push(['Likes', num(c.likes)]);
+  if (c.comments != null) tiles.push(['Komentar', num(c.comments)]);
+  if (c.shares != null) tiles.push(['Share', num(c.shares)]);
+  if (x.saves != null) tiles.push(['Save', num(x.saves)]);
+  if (x.duration_s != null) tiles.push(['Durasi', mmss(x.duration_s)]);
+  if (x.music) tiles.push(['Audio', <>{x.music}{x.music_original != null ? <span className="sub"> · {x.music_original ? 'suara asli' : 'audio orang lain'}</span> : null}</>]);
+  if (fol != null) tiles.push(['Followers akun', <>{num(fol)}{v != null && fol > 0 ? <span className="sub"> · views {Math.round(v / fol)}×</span> : null}</>]);
+  if (x.subscribers) tiles.push(['Subscriber', x.subscribers]);
+  if (x.author_videos != null) tiles.push(['Total video akun', num(x.author_videos)]);
+  if (x.author_likes != null) tiles.push(['Total likes akun', num(x.author_likes)]);
+  if (x.author_name) tiles.push(['Nama akun', <>{x.author_name}{x.author_verified ? <span className="sub"> · centang biru</span> : null}</>]);
+  if (x.region) tiles.push(['Lokasi dibuat', x.region]);
+  const warn: string[] = [];
+  if (x.is_ad) warn.push('Ditandai sebagai iklan berbayar oleh platform: views bisa dari promosi, bukan organik.');
+  if (x.region && x.region !== 'ID') warn.push(`Video dibuat dari luar Indonesia (${x.region}).`);
+  if (want && hasTag === false) warn.push(`Hashtag campaign #${want} tidak ada di caption.`);
+  if (x.duration_s != null && x.duration_s < 7) warn.push(`Video sangat pendek (${x.duration_s} detik).`);
+  if (eng != null && v != null && v >= 10_000 && eng < 0.005) warn.push(`Engagement ${pct(eng)} sangat rendah untuk ${num(v)} views: cek kemungkinan views bot.`);
+  if (followers != null && x.author_followers != null && followers > 0 && x.author_followers > followers * 3 && x.author_followers - followers > 2000)
+    warn.push(`Followers naik dari ${num(followers)} ke ${num(x.author_followers)} sejak akun dihubungkan.`);
+  if (x.author_videos != null && x.author_videos <= 3) warn.push(`Akun baru: hanya ${x.author_videos} video.`);
+  if (!tiles.length && !x.caption && !x.title) return null;
+  return (
+    <div style={{ marginTop: 12 }}>
+      {warn.map((w, i) => <div key={i} className="notice warn" style={{ marginTop: i ? 6 : 0 }}>{w}</div>)}
+      {want && hasTag ? <p className="sub" style={{ margin: '8px 0 0' }}>Hashtag campaign #{want} ada di caption ✓</p> : null}
+      {tiles.length ? <dl className="kv" style={{ marginTop: 10 }}>{tiles.map(([k, val]) => <KV key={k} k={k} v={val} />)}</dl> : null}
+      {x.title ? <p style={{ margin: '10px 0 0' }}><b>{x.title}</b></p> : null}
+      {x.caption ? <p className="sub" style={{ margin: '8px 0 0', whiteSpace: 'pre-wrap' }}>{x.caption}</p> : null}
     </div>
   );
 }
