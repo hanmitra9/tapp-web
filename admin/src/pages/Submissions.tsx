@@ -74,7 +74,7 @@ export function Submissions({ mode }: { mode: 'review' | 'performance' }) {
             <button key={s.id} className={`list-item ${selected === s.id ? 'on' : ''}`} onClick={() => setSelected(s.id)}>
               <div className="row"><span className="title">{s.campaign_title}</span><span className={`badge ${STATUS[s.status].tone}`}>{STATUS[s.status].label}</span></div>
               <div className="meta">{s.creator_founding ? <><Founding /> </> : null}@{s.creator_username ?? '—'} · {s.platform} · masuk {ago(s.created_at)}</div>
-              {s.check ? <CheckLine c={s.check} req={s.req} caption={s.caption} /> : null}
+              {s.check ? <CheckLine c={s.check} req={s.req} caption={s.caption} brand={s.brand_name} /> : null}
               {s.status === 'completed' ? <div className="meta">Dibayar {idr(s.earned)} · {num(s.qualified_views)} views</div> : null}
               {mode === 'performance' ? <div className="meta">Raw {num(s.views)} · Qualified {num(s.qualified_views)} · metrik {ago(s.last_metrics_at)}</div> : null}
               {mode === 'performance' && s.auto_hold_reason ? <div className="meta" style={{ color: 'var(--warning)' }}>
@@ -130,7 +130,7 @@ function Detail({ id, mode, onChanged }: { id: string; mode: 'review' | 'perform
         <KV k="Disubmit" v={dt(s.created_at)} />
         <KV k="Deadline campaign" v={dt(s.submission_deadline)} />
       </dl>
-      {mode === 'review' ? <CheckPanel id={s.id} initial={d.data.check} log={d.data.log} fair={d.data.fair} req={d.data.req} caption={s.caption} followers={s.account_followers} onRechecked={d.reload} /> : null}
+      {mode === 'review' ? <CheckPanel id={s.id} initial={d.data.check} log={d.data.log} fair={d.data.fair} req={d.data.req} caption={s.caption} brand={s.brand_name} followers={s.account_followers} onRechecked={d.reload} /> : null}
       {s.caption ? <div className="section"><h3>Caption</h3><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{s.caption}</p></div> : null}
       {shot ? <div className="section"><h3>Screenshot</h3><a href={shot} target="_blank" rel="noreferrer noopener"><img src={shot} alt="Screenshot bukti" className="shot" /></a></div> : null}
 
@@ -179,8 +179,8 @@ const CHECK: Record<SubmissionCheck['status'], { label: string; tone: string }> 
   ok: { label: 'Akun cocok', tone: 'success' }, not_owner: { label: 'Bukan akun kreator', tone: 'danger' },
   not_found: { label: 'Postingan tidak ditemukan', tone: 'danger' }, unreadable: { label: 'Cek manual', tone: 'warning' },
 };
-function CheckLine({ c, req, caption }: { c: SubmissionCheck; req?: CaptionReq | null; caption?: string | null }) {
-  const caps = captionChecks(req, c, caption);
+function CheckLine({ c, req, caption, brand }: { c: SubmissionCheck; req?: CaptionReq | null; caption?: string | null; brand?: string | null }) {
+  const caps = captionChecks(req, c, caption, [brand ?? null]);
   const lr = likeRate(c);
   return (
     <>
@@ -205,8 +205,8 @@ function CapChips({ caps }: { caps: { label: string; ok: boolean | null }[] }) {
 }
 // Result of the automatic check made when the creator submitted the link, the views history the checks
 // recorded since (every 6 hours), and the fairness score built from it. A re-check adds a point now.
-function CheckPanel({ id, initial, log, fair, req, caption, followers, onRechecked }: { id: string; initial: SubmissionCheck | null; log: CheckPoint[]; fair: Fairness;
-  req: CaptionReq | null; caption: string | null; followers: number | null; onRechecked: () => Promise<void> }) {
+function CheckPanel({ id, initial, log, fair, req, caption, brand, followers, onRechecked }: { id: string; initial: SubmissionCheck | null; log: CheckPoint[]; fair: Fairness;
+  req: CaptionReq | null; caption: string | null; brand: string | null; followers: number | null; onRechecked: () => Promise<void> }) {
   const [c, setC] = useState(initial);
   const [busy, setBusy] = useState(false);
   const again = async () => { setBusy(true); const r = await runCheck(id); if (r) { setC(r); await onRechecked(); } setBusy(false); };
@@ -226,7 +226,7 @@ function CheckPanel({ id, initial, log, fair, req, caption, followers, onRecheck
           {c.note ? <p className="sub" style={{ margin: '6px 0 0' }}>{c.note}</p> : null}
           {c.posted_at ? <p className="sub" style={{ margin: '6px 0 0' }}>Diposting di platform: {dt(c.posted_at)}</p> : null}
           {c.posted_before_join ? <div className="notice error" style={{ marginTop: 8 }}>Tanggal asli postingan lebih awal dari waktu kreator bergabung ke campaign. Video lama tidak boleh dihitung.</div> : null}
-          <BotData c={c} req={req} caption={caption} followers={followers} />
+          <BotData c={c} req={req} caption={caption} brand={brand} followers={followers} />
         </>
       ) : <p className="sub" style={{ margin: 0 }}>Belum dicek.</p>}
       <FairBox fair={fair} />
@@ -246,14 +246,14 @@ function CheckPanel({ id, initial, log, fair, req, caption, followers, onRecheck
 
 // Everything else the check read from the public post page (0100), with what it suggests for review.
 const mmss = (n: number) => `${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
-function BotData({ c, req, caption, followers }: { c: SubmissionCheck; req: CaptionReq | null; caption: string | null; followers: number | null }) {
+function BotData({ c, req, caption, brand, followers }: { c: SubmissionCheck; req: CaptionReq | null; caption: string | null; brand: string | null; followers: number | null }) {
   const x: CheckDetails = c.details ?? {};
   const v = c.views;
   const hours = c.posted_at ? Math.max(1, (Date.parse(c.checked_at) - Date.parse(c.posted_at)) / 36e5) : null;
   const inter = (c.likes ?? 0) + (c.comments ?? 0) + (c.shares ?? 0) + (x.saves ?? 0);
   const eng = v && c.likes != null ? inter / v : null;
   const fol = x.author_followers ?? followers;
-  const caps = captionChecks(req, c, caption);
+  const caps = captionChecks(req, c, caption, [brand]);
   const lr = likeRate(c);
   const tiles: [string, ReactNode][] = [];
   if (v != null && hours) tiles.push(['Views / jam', `${num(Math.round(v / hours))} · ${hours < 48 ? `${Math.round(hours)} jam` : `${Math.round(hours / 24)} hari`} sejak posting`]);

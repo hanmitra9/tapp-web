@@ -53,7 +53,7 @@ export type SubmissionCheck = { submission_id: string; status: 'ok' | 'not_owner
   views: number | null; likes: number | null; comments: number | null; shares: number | null; note: string | null; checked_at: string;
   posted_at?: string | null; posted_before_join?: boolean;   // 0072: real post time from the platform
   details?: CheckDetails | null };                              // 0100: everything else read from the post page
-export type CheckDetails = { caption?: string; hashtags?: string[]; duration_s?: number; saves?: number; music?: string; music_original?: boolean;
+export type CheckDetails = { caption?: string; hashtags?: string[]; mentions?: string[]; duration_s?: number; saves?: number; music?: string; music_original?: boolean;
   author_name?: string; author_followers?: number; author_videos?: number; author_likes?: number; author_verified?: boolean;
   region?: string; is_ad?: boolean; title?: string; subscribers?: string };
 // What the caption must carry: the campaign hashtag plus every #tag / @mention named in the campaign rules.
@@ -74,7 +74,7 @@ export async function fetchCaptionReqs(ids: string[]): Promise<Record<string, Ca
   return out;
 }
 // Each required tag / mention: found in the caption the check read (true), missing (false), or unknown without a caption (null).
-export function captionChecks(req: CaptionReq | null | undefined, c: SubmissionCheck | null | undefined, fallback?: string | null): { label: string; ok: boolean | null }[] {
+export function captionChecks(req: CaptionReq | null | undefined, c: SubmissionCheck | null | undefined, fallback?: string | null, aliases?: (string | null)[]): { label: string; ok: boolean | null }[] {
   if (!req) return [];
   const x = c?.details ?? {};
   const cap = (x.caption ?? x.title ?? fallback ?? '').toLowerCase();
@@ -83,7 +83,9 @@ export function captionChecks(req: CaptionReq | null | undefined, c: SubmissionC
   const known = !!cap || tags.size > 0;
   return [
     ...req.tags.map((t) => ({ label: `#${t}`, ok: known ? tags.has(t) : null })),
-    ...req.mentions.map((m) => ({ label: `@${m}`, ok: cap ? new RegExp(`@${m.replace(/[.]/g, '\\.')}(?![\\w.])`, 'i').test(cap) : null })),
+    // TikTok writes a mention as the account's display name (@TAPP); the real usernames come in details.mentions.
+    ...req.mentions.map((m) => ({ label: `@${m}`, ok: (x.mentions ?? []).includes(m) ? true
+      : cap ? [m, ...(aliases ?? []).filter((a): a is string => !!a)].some((a) => new RegExp(`@${a.toLowerCase().replace(/[.]/g, '\\.')}(?![\\w.])`, 'i').test(cap)) : null })),
   ];
 }
 export const likeRate = (c: SubmissionCheck | null | undefined) => (c && c.views && c.likes != null ? c.likes / c.views : null);

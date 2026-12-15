@@ -59,7 +59,9 @@ async function tiktok(url: string, handle: string | null): Promise<Result> {
   const musicBlock = it.match(/"music"\s*:\s*\{[^{}]*\}/)?.[0] ?? '';
   const videoBlock = it.match(/"video"\s*:\s*\{[^{}]*?"duration"\s*:\s*\d+/)?.[0] ?? '';
   const caption = str(it, 'desc');
-  const details = clean({ caption, hashtags: tags(caption), duration_s: num(videoBlock, 'duration'), saves: num(stats, 'collectCount'),
+  // Mentions: the caption shows the tagged account's display name (e.g. @TAPP); textExtra carries the real usernames.
+  const mentions = [...new Set([...it.matchAll(/"userUniqueId":"([^"]+)"/g)].map((m) => m[1]!.toLowerCase()))];
+  const details = clean({ caption, hashtags: tags(caption), mentions: mentions.length ? mentions : undefined, duration_s: num(videoBlock, 'duration'), saves: num(stats, 'collectCount'),
     music: str(musicBlock, 'title'), music_original: bool(musicBlock, 'original'), author_name: str(authorBlock, 'nickname'),
     author_followers: num(aStats, 'followerCount'), author_videos: num(aStats, 'videoCount'), author_likes: num(aStats, 'heartCount'),
     author_verified: bool(authorBlock, 'verified'), region: str(it, 'locationCreated'), is_ad: bool(it, 'isAd') });
