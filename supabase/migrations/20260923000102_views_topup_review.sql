@@ -84,6 +84,43 @@ begin
 end $$;
 revoke all on function private.qualify_views(uuid, uuid, bigint, text, boolean, uuid) from public, anon, authenticated;
 
+-- Fraud filters no longer judge views against follower count (small accounts go viral; that's the point of clipping).
+create or replace function private.auto_qualify_hold(s public.submissions, m public.content_metrics)
+returns text language plpgsql stable security definer set search_path = public, extensions as $$
+declare
+  cfg jsonb := coalesce((select value from public.app_settings where key = 'auto_qualify'), '{}'::jsonb);
+  prev public.content_metrics; v_verified timestamptz; v_status public.creator_status;
+  v_eng numeric; v_hours numeric; out text[] := '{}';
+begin
+  select status into v_status from public.creator_profiles where user_id = s.creator_id;
+  if v_status is distinct from 'active' then out := array_append(out, 'akun creator tidak aktif'); end if;
+  if s.content_state <> 'live' then out := array_append(out, 'postingan tidak tayang'); end if;
+  select x.verified_at into v_verified from public.creator_platforms x
+   where x.creator_id = s.creator_id and x.platform = s.platform order by x.verified_at desc nulls last, x.created_at limit 1;
+  if coalesce((cfg->>'require_verified_account')::boolean, true) and v_verified is null then out := array_append(out, 'akun sosial belum diverifikasi'); end if;
+  if m.views < s.qualified_views then out := array_append(out, 'views lebih kecil dari qualified sebelumnya'); end if;
+
+  select * into prev from public.content_metrics where submission_id = s.id and captured_at < m.captured_at order by captured_at desc limit 1;
+  if prev.id is not null then
+    if m.views < prev.views then out := array_append(out, 'views turun dibanding data sebelumnya'); end if;
+    v_hours := extract(epoch from (m.captured_at - prev.captured_at)) / 3600;
+    if prev.views > 0 and m.views::numeric / prev.views >= coalesce((cfg->>'max_jump')::numeric, 10)
+       and v_hours <= coalesce((cfg->>'jump_hours')::numeric, 24) then
+      out := array_append(out, format('views naik %s× dalam %s jam', round(m.views::numeric / prev.views), greatest(1, round(v_hours))));
+    end if;
+  end if;
+  if m.views >= coalesce((cfg->>'engagement_min_views')::bigint, 5000) then
+    v_eng := (m.likes + m.comments + m.shares)::numeric / nullif(m.views, 0);
+    if v_eng < coalesce((cfg->>'min_engagement')::numeric, 0.005) then out := array_append(out, format('engagement rendah (%s%%)', round(v_eng * 100, 2))); end if;
+  end if;
+  if exists (select 1 from public.submission_checks k where k.submission_id = s.id and k.posted_before_join) then
+    out := array_append(out, 'diposting sebelum bergabung ke campaign');
+  end if;
+  out := out || private.view_pattern_flags(s, m);
+  return nullif(array_to_string(out, '; '), '');
+end $$;
+update public.app_settings set value = value - 'max_views_per_follower' where key = 'auto_qualify';
+
 -- Sweep: paid clips too. Their automatic top-ups wait for an admin (needs_review).
 create or replace function public.auto_qualify_sweep(p_limit integer default 500, out qualified integer, out held integer)
 returns record language plpgsql security definer set search_path = public, extensions as $$

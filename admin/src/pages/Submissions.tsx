@@ -244,7 +244,7 @@ function BotData({ c, hashtag, followers }: { c: SubmissionCheck; hashtag: strin
   if (x.saves != null) tiles.push(['Save', num(x.saves)]);
   if (x.duration_s != null) tiles.push(['Durasi', mmss(x.duration_s)]);
   if (x.music) tiles.push(['Audio', <>{x.music}{x.music_original != null ? <span className="sub"> · {x.music_original ? 'suara asli' : 'audio orang lain'}</span> : null}</>]);
-  if (fol != null) tiles.push(['Followers akun', <>{num(fol)}{v != null && fol > 0 ? <span className="sub"> · views {Math.round(v / fol)}×</span> : null}</>]);
+  if (fol != null) tiles.push(['Followers akun', num(fol)]);
   if (x.subscribers) tiles.push(['Subscriber', x.subscribers]);
   if (x.author_videos != null) tiles.push(['Total video akun', num(x.author_videos)]);
   if (x.author_likes != null) tiles.push(['Total likes akun', num(x.author_likes)]);
@@ -256,8 +256,6 @@ function BotData({ c, hashtag, followers }: { c: SubmissionCheck; hashtag: strin
   if (want && hasTag === false) warn.push(`Hashtag campaign #${want} tidak ada di caption.`);
   if (x.duration_s != null && x.duration_s < 7) warn.push(`Video sangat pendek (${x.duration_s} detik).`);
   if (eng != null && v != null && v >= 10_000 && eng < 0.005) warn.push(`Engagement ${pct(eng)} sangat rendah untuk ${num(v)} views: cek kemungkinan views bot.`);
-  if (followers != null && x.author_followers != null && followers > 0 && x.author_followers > followers * 3 && x.author_followers - followers > 2000)
-    warn.push(`Followers naik dari ${num(followers)} ke ${num(x.author_followers)} sejak akun dihubungkan.`);
   if (x.author_videos != null && x.author_videos <= 3) warn.push(`Akun baru: hanya ${x.author_videos} video.`);
   if (!tiles.length && !x.caption && !x.title) return null;
   return (
