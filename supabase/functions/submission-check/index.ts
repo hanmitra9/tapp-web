@@ -18,7 +18,7 @@ type Result = { status: 'ok' | 'not_owner' | 'not_found' | 'unreadable'; author?
   posted_at?: string | null;   // when the platform says the post was published (0072: checked against the join time)
   thumb?: string | null;      // 0091: the post's cover image (platform CDN URL), copied once into clip-thumbs
   details?: Details };         // 0100: everything else the page shows that helps review
-type Details = { caption?: string | null; hashtags?: string[]; duration_s?: number | null; saves?: number | null; music?: string | null;
+type Details = { caption?: string | null; hashtags?: string[]; mentions?: string[]; duration_s?: number | null; saves?: number | null; music?: string | null;
   music_original?: boolean | null; author_name?: string | null; author_followers?: number | null; author_videos?: number | null;
   author_likes?: number | null; author_verified?: boolean | null; region?: string | null; is_ad?: boolean | null;
   title?: string | null; subscribers?: string | null };
