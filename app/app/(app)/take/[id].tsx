@@ -29,7 +29,7 @@ import { detectPlatform, publishDays } from '@/features/submissions/postUrl';
 import { fetchMyVideos, isShortTikTok, logSubmitFailure, previewVideo, type Video, type VideoList } from '@/features/submissions/videos';
 
 const STEPS = ['Akun', 'Verifikasi', 'Video'];
-const GRACE_MS = 60 * 60 * 1000;   // publish_grace_minutes: a post may predate joining by an hour
+const GRACE_MS = 24 * 60 * 60 * 1000;   // publish_grace_minutes (1440): a post may predate joining by 24 hours
 const BIO_PLATFORMS: Platform[] = ['tiktok', 'instagram', 'youtube'];
 const ICON: Partial<Record<Platform, string>> = { tiktok: 'tiktok', instagram: 'instagram', youtube: 'youtube', x: 'x-twitter', facebook: 'facebook' };
 const MAX_PICK = 5;
