@@ -62,6 +62,21 @@ export function BioVerify({ p, onVerified, onReview }: { p: LinkedPlatform; onVe
     </View>
   );
 
+  if (p.verified_at || status === 'verified') {
+    return (
+      <View style={s.box}>
+        {head}
+        <View style={s.ok}>
+          <View style={s.okIcon}><Feather name="check" size={14} color="#FFFFFF" /></View>
+          <View style={{ flex: 1, gap: 2 }}>
+            <Text style={s.waitTitle}>Akun terverifikasi</Text>
+            <Text style={s.waitBody}>Cukup sekali. Kode boleh dihapus dari {where}.</Text>
+          </View>
+        </View>
+      </View>
+    );
+  }
+
   // Waiting for the team (the bot couldn't read the profile, or the creator asked for it).
   if (status === 'review') {
     return (
@@ -193,6 +208,9 @@ const s = StyleSheet.create({
   missText: { ...type.caption, fontSize: 12.5, color: color.textSecondary, flex: 1, lineHeight: 18 },
   wait: { flexDirection: 'row', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: 'rgba(12,101,196,0.10)',
     borderWidth: 1, borderColor: 'rgba(117,178,244,0.3)' },
+  ok: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, backgroundColor: 'rgba(52,208,122,0.08)',
+    borderWidth: 1, borderColor: 'rgba(52,208,122,0.3)' },
+  okIcon: { width: 26, height: 26, borderRadius: 13, backgroundColor: color.success, alignItems: 'center', justifyContent: 'center' },
   waitTitle: { ...type.label, color: color.text },
   waitBody: { ...type.caption, fontSize: 12.5, color: color.textSecondary, lineHeight: 18 },
   fallback: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md,

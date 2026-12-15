@@ -66,6 +66,7 @@ export default function TakeCampaign() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<Done | null>(null);
+  const [agree, setAgree] = useState(false);   // must tick before joining the campaign
 
   const load = useCallback(async (first = false) => {
     setLoadError(null);
@@ -105,15 +106,20 @@ export default function TakeCampaign() {
     if (step === 1) return toVideos();
   }
 
-  const joinNote = !joined ? 'Lanjut = setuju brief & aturan campaign.' : null;
+  const joinNow = !joined && (step === 1 || (!!account && ready(account)));
   const footer = step === 2 ? null : (
     <>
-      {joinNote ? <Text style={styles.footNote}>{joinNote}</Text> : null}
+      {!joined ? (
+        <Pressable onPress={() => setAgree(!agree)} accessibilityRole="checkbox" accessibilityState={{ checked: agree }} hitSlop={6} style={styles.agree}>
+          <View style={[styles.agreeDot, agree && styles.agreeOn]}>{agree ? <Feather name="check" size={12} color="#FFFFFF" /> : null}</View>
+          <Text style={styles.agreeText}>Saya setuju dengan brief & aturan campaign ini.</Text>
+        </Pressable>
+      ) : null}
       <View style={styles.footRow}>
         {step > 0 ? <View style={{ flex: 1 }}><Button variant="secondary" label="Kembali" onPress={() => setStep(step - 1)} /></View> : null}
         <View style={{ flex: 1.4 }}>
-          <Button label={!joined && (step === 1 || (account && ready(account))) ? 'Gabung & Lanjut' : 'Selanjutnya'} onPress={next} loading={busy}
-            disabled={!account || (step === 1 && !ready(account))} />
+          <Button label={joinNow ? 'Gabung & Lanjut' : 'Selanjutnya'} onPress={next} loading={busy}
+            disabled={!account || (step === 1 && !ready(account)) || (joinNow && !agree)} />
         </View>
       </View>
     </>
@@ -133,7 +139,6 @@ export default function TakeCampaign() {
           <Text style={styles.h1}>Verifikasi Akun</Text>
           <Text style={styles.sub}>Tempel kode unik di bio {platformLabel(account.platform)} @{account.handle}. Ini membuktikan akun itu milikmu, jadi views-nya bisa dihitung.</Text>
           <BioVerify p={account} onVerified={async () => { await load(); }} onReview={() => { void load(); }} />
-          {account.verified_at ? <Notice tone="info" message="Akun terverifikasi. Lanjut pilih video." /> : null}
         </View>
       ) : account ? (
         <VideoStep c={c} account={account} submitted={submitted} onBack={() => setStep(0)}
@@ -462,7 +467,10 @@ const styles = StyleSheet.create({
   h1: { ...type.title, color: color.text },
   sub: { ...type.body, color: color.textSecondary, marginTop: -space.xs },
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  footNote: { ...type.caption, color: color.textMuted, textAlign: 'center' },
+  agree: { flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'center', paddingVertical: 2 },
+  agreeDot: { width: 20, height: 20, borderRadius: 10, borderWidth: 1.5, borderColor: 'rgba(255,255,255,0.35)', alignItems: 'center', justifyContent: 'center' },
+  agreeOn: { backgroundColor: color.blue, borderColor: color.blue },
+  agreeText: { ...type.caption, color: color.textSecondary },
   footRow: { flexDirection: 'row', gap: space.sm },
 
   platform: { ...card, borderRadius: radius.lg, padding: space.lg, gap: space.md },
