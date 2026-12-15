@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { myId, supabase } from '@/lib/supabase';
 
 export type EarningsSummary = { pending: number; available: number; in_payout: number; paid: number };
 export type EarningRow = {
@@ -9,7 +9,7 @@ export type EarningRow = {
 export async function fetchEarnings(uid: string): Promise<{ summary: EarningsSummary; rows: EarningRow[]; minPayout: number; holdDays: number }> {
   const [s, r, m] = await Promise.all([
     supabase.from('my_earnings_summary').select('pending, available, in_payout, paid').eq('creator_id', uid).maybeSingle(),
-    supabase.from('earnings').select('id, amount, status, qualified_views_delta, available_at, created_at, payout_request_id, campaign:campaigns(title)')
+    supabase.from('earnings').select('id, amount, status, qualified_views_delta, available_at, created_at, payout_request_id, campaign:campaigns(title)').eq('creator_id', uid)
       .order('created_at', { ascending: false }).limit(100),
     supabase.from('app_settings').select('key, value').in('key', ['min_payout_idr', 'earnings_hold_days']),
   ]);
@@ -37,7 +37,7 @@ export function nextMaturity(rows: EarningRow[]): { at: string; amount: number }
 
 // Lightweight read for the home balance card.
 export async function fetchAvailable(): Promise<number> {
-  const { data, error } = await supabase.from('my_earnings_summary').select('available').maybeSingle();
+  const { data, error } = await supabase.from('my_earnings_summary').select('available').eq('creator_id', await myId()).maybeSingle();
   if (error) throw error;
   return Math.max(Number(data?.available ?? 0), 0);
 }
