@@ -364,11 +364,25 @@ function appEmail(type: string, d: Record<string, any>): { subject: string; bloc
       subject: `Campaign baru dibuka: ${d.title ?? "TAPP"}`,
       block: {
         eyebrow: "Campaign baru",
-        title: `${esc(d.title ?? "Campaign baru")} sudah dibuka`,
+        title: `${d.title ?? "Campaign baru"} sudah dibuka`,
         intro: `Halo ${esc(String(d.name ?? "").split(/\s+/)[0] || "kreator")}, ada campaign yang bisa langsung kamu ambil. Posting clip di akunmu, submit, dan bayaran masuk ke saldo dari views yang lolos verifikasi.`,
         rows: [["Tarif", rate], ["Platform", d.platforms ?? "-"], ["Syarat follower", "Tidak ada"]],
         button: APP() ? { label: "Ambil campaign", url: `${APP()}/campaign/${d.campaign_id ?? ""}` } : undefined,
         outro: "Tidak ingin menerima kabar campaign? Balas email ini.",
+      },
+    };
+  }
+  if (type === "broadcast") {
+    // Admin broadcast (0099): plain text from the admin panel, escaped; the button only links inside the app.
+    const hi = esc(String(d.name ?? "").trim().split(/\s+/)[0] || "kreator");
+    const path = typeof d.link === "string" && /^\/[A-Za-z0-9/_\-?=&.]*$/.test(d.link) ? d.link : "";
+    return {
+      subject: String(d.title ?? "Kabar dari TAPP").slice(0, 120),
+      block: {
+        eyebrow: "Kabar TAPP",
+        title: String(d.title ?? "Kabar dari TAPP"),
+        intro: `Halo ${hi},<br><br>${esc(String(d.body ?? "")).replace(/\n/g, "<br>")}`,
+        button: APP() ? { label: path ? "Buka di TAPP" : "Buka TAPP", url: `${APP()}${path || "/dashboard"}` } : undefined,
       },
     };
   }

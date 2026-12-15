@@ -18,6 +18,8 @@ import { Connections } from './pages/Connections';
 import { Payouts } from './pages/Payouts';
 import { Support } from './pages/Support';
 import { Submissions } from './pages/Submissions';
+import { Traffic } from './pages/Traffic';
+import { Errors } from './pages/Errors';
 import './styles.css';
 
 createRoot(document.getElementById('root')!).render(
@@ -42,6 +44,8 @@ createRoot(document.getElementById('root')!).render(
             <Route path="blacklist" element={<Blacklist />} />
             <Route path="finance" element={<Finance />} />
             <Route path="audit" element={<Audit />} />
+            <Route path="traffic" element={<Traffic />} />
+            <Route path="errors" element={<Errors />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>
         </Routes>

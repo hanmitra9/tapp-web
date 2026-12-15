@@ -26,6 +26,8 @@ import { MenuButton } from '@/components/SideMenu';
 import { unreadCount } from '@/features/notifications/api';
 import { CommunityModal } from '@/features/community/CommunityModal';
 import { Announcements } from '@/features/announcements/Announcements';
+import { fetchPayoutMethod, fetchPlatforms } from '@/features/creator/api';
+import { SetupChecklist } from '@/features/creator/SetupChecklist';
 
 const STATUS_NOTE: Record<string, string> = {
   verified: 'Akun sedang ditinjau (maks. 1x24 jam).',
@@ -41,15 +43,19 @@ const CATEGORIES = FILTER_CATEGORIES, TYPES = FILTER_TYPES, SORTS = FEED_SORTS;
 export default function Home() {
   const { account } = useAuth();
   const q = useQuery(async () => {
-    const [mine, unread, balance, subs, level] = await Promise.all([fetchMyCampaigns().catch(() => [] as MyCampaign[]),
+    const uid = account?.id;
+    const [mine, unread, balance, subs, level, plats, payout] = await Promise.all([fetchMyCampaigns().catch(() => [] as MyCampaign[]),
       unreadCount().catch(() => 0), fetchAvailable().catch(() => 0), fetchMySubmissions(undefined, 200).catch(() => []),
-      fetchTierProgress().catch(() => null)]);
+      fetchTierProgress().catch(() => null), uid ? fetchPlatforms(uid).catch(() => null) : null, uid ? fetchPayoutMethod(uid).catch(() => undefined) : undefined]);
+    // null/undefined = couldn't load → don't nag with a false "not done".
+    const setup = plats === null || payout === undefined ? null
+      : { verified: plats.some((p) => !!p.verified_at), payout: !!payout, joined: mine.length > 0 || subs.length > 0 };
     return {
-      unread, balance, level, subs,
+      unread, balance, level, subs, setup,
       reviewing: subs.filter((s) => s.status === 'pending_review').length,
       campaigns: mine.filter((m) => m.status === 'joined' && m.campaign).map((m) => ({ value: m.campaign!.id, label: m.campaign!.title })),
     };
-  }, []);
+  }, [account?.id]);
   const [hello] = useState(() => pickGreeting());   // a new greeting each time the app is opened
   const d = q.data;
 
@@ -74,6 +80,7 @@ export default function Home() {
 
       <Announcements style={{ marginTop: space.md, marginBottom: space.md }} />
       <Hero balance={d?.balance ?? null} level={d?.level ?? null} reviewing={d?.reviewing ?? 0} />
+      {d?.setup && account?.status === 'active' ? <SetupChecklist s={d.setup} /> : null}
 
       <View style={styles.stats}>
         <Stat icon="eye" tint={color.link} label="Views" value={d?.level ? compact(d.level.views) : null} onPress={() => router.push('/performance')} />
@@ -190,7 +197,7 @@ function Videos({ subs, campaigns }: { subs: MySubmission[] | null; campaigns: {
   );
 }
 
-// Views are re-fetched every 3 hours (fetch-metrics-sweep, 0 */3 UTC).
+// Views are re-fetched every 3 hours (fetch-metrics-sweep, 0 */3 UTC): plain line + how far the cycle is.
 function Countdown() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
@@ -199,8 +206,11 @@ function Countdown() {
   const pad = (n: number) => String(Math.floor(n)).padStart(2, '0');
   return (
     <View style={styles.refresh}>
-      <Feather name="refresh-cw" size={16} color="#F5C451" />
-      <Text style={styles.refreshText}>Update views dalam <Text style={styles.refreshTime}>{pad(left / 3600e3)}:{pad((left % 3600e3) / 60e3)}:{pad((left % 60e3) / 1e3)}</Text></Text>
+      <View style={styles.refreshRow}>
+        <Text style={styles.refreshText}>Update views berikutnya</Text>
+        <Text style={styles.refreshTime}>{pad(left / 3600e3)}:{pad((left % 3600e3) / 60e3)}:{pad((left % 60e3) / 1e3)}</Text>
+      </View>
+      <View style={styles.cycle}><View style={[styles.cycleFill, { width: `${(1 - left / step) * 100}%` }]} /></View>
     </View>
   );
 }
@@ -296,10 +306,12 @@ const styles = StyleSheet.create({
   push: { marginTop: space.xxl },
   videos: { ...card, borderRadius: radius.lg, padding: space.lg, gap: space.md, marginTop: space.xl },
   cardTitle: { ...type.heading, fontSize: 20, color: color.text },
-  refresh: { flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'flex-start', paddingHorizontal: space.md, height: 40,
-    borderRadius: radius.pill, borderWidth: 1, borderColor: color.border, backgroundColor: '#0E0E13' },
-  refreshText: { ...type.caption, color: color.textSecondary },
-  refreshTime: { fontFamily: type.label.fontFamily, color: color.text, fontVariant: ['tabular-nums'] },
+  refresh: { gap: space.sm },
+  refreshRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
+  refreshText: { ...type.caption, color: color.textMuted },
+  refreshTime: { ...type.label, color: color.text, fontVariant: ['tabular-nums'] },
+  cycle: { height: 2, borderRadius: 1, backgroundColor: color.border, overflow: 'hidden' },
+  cycleFill: { height: 2, backgroundColor: color.textSecondary },
   tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: color.border },
   tab: { flex: 1, alignItems: 'center', paddingVertical: space.sm, borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
   tabOn: { borderBottomColor: color.blueLight },

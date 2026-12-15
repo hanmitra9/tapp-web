@@ -42,6 +42,8 @@ export function Layout() {
         <NavLink to="/webinar"><I d={IC.play} />Webinar</NavLink>
         <NavLink to="/announcements"><I d={IC.mega} />Pengumuman</NavLink>
         <div className="nav-group">Sistem</div>
+        <NavLink to="/traffic"><I d={IC.chart} />Traffic website</NavLink>
+        <NavLink to="/errors"><I d={IC.alert} />Error log</NavLink>
         <NavLink to="/blacklist"><I d={IC.ban} />Blacklist</NavLink>
         <NavLink to="/audit"><I d={IC.list} />Audit log</NavLink>
         <div className="nav-foot">
@@ -56,6 +58,8 @@ export function Layout() {
 
 // Line icons (24px grid, stroke drawn by CSS).
 const IC = {
+  chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2',
+  alert: 'M12 3l10 18H2zM12 10v5M12 18v.01',
   home: 'M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z',
   clip: 'M4 5h16v14H4zM10 9l5 3-5 3z',
   users: 'M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.35M15.5 4.2a3.5 3.5 0 0 1 0 6.6',
