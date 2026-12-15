@@ -107,9 +107,10 @@ function Detail({ id, c, onChanged, onDeleted }: { id: string; c: AdminCampaign 
             ))}
           </div>
           <div className="preview">
-            <span>Budget brand: {idr(c.brand_spent)} terpakai dari {idr(c.brand_budget)} ({used}%) · ke kreator {idr(c.earned)} · margin TAPP {idr(c.brand_spent - c.earned)}{c.budget_override ? ' · override aktif' : ''}</span>
+            <span>Budget brand: {idr(c.brand_spent)} terpakai dari {idr(c.brand_budget)} ({used}%) · ke kreator {idr(c.earned)}{c.budget_override ? ' · override aktif' : ''}</span>
             <div style={{ height: 6, background: 'var(--g150)', borderRadius: 3 }}><div style={{ width: `${used}%`, height: 6, background: used >= 90 ? 'var(--warning)' : 'var(--blue)', borderRadius: 3 }} /></div>
           </div>
+          <Profit c={c} />
         </div>
       ) : null}
 
@@ -675,6 +676,37 @@ function HashtagCard({ f, onDone }: { f: CampaignFull; onDone: () => Promise<voi
       {error ? <div className="notice error" style={{ marginTop: 8 }}>{error}</div> : null}
       {last ? <p style={{ margin: '10px 0 0' }}>#{last.hashtag} di TikTok: <b>{num(last.video_count)}</b> video · <b>{num(last.view_count)}</b> views <span className="sub">· dicatat {ago(last.captured_at)}</span></p>
         : f.hashtag ? <p className="sub" style={{ margin: '10px 0 0' }}>Belum ada catatan. Tekan Perbarui sekarang atau tunggu jadwal otomatis.</p> : null}
+    </div>
+  );
+}
+
+// Platform profit on one campaign (admin only, never shown to brands or creators).
+// Brand pays brand_budget; budget_fee_pct of it is TAPP's service fee, the rest buys views at brand_cpm;
+// creators get cpm = brand_cpm × creator_share_pct, so the CPM spread is TAPP's too.
+function Profit({ c }: { c: AdminCampaign }) {
+  const share = Number(c.creator_share_pct ?? 100), fee = Number(c.budget_fee_pct ?? 0);
+  const own = share >= 100 && fee <= 0;
+  const feeAll = Math.round(c.brand_budget * fee / 100);                 // service fee on the whole deposit
+  const spreadAll = Math.max(0, c.brand_budget - feeAll - c.budget);     // CPM spread if the budget is used up
+  const now = Math.max(0, c.brand_spent - c.earned);                     // realised so far (fee share + spread on credited views)
+  const all = Math.max(0, c.brand_budget - c.budget);
+  const pct = c.brand_budget > 0 ? Math.round((all / c.brand_budget) * 1000) / 10 : 0;
+  return (
+    <div className="card" style={{ marginTop: 12 }}>
+      <h3 style={{ margin: 0 }}>Keuntungan platform</h3>
+      {own ? <p className="sub" style={{ margin: 0 }}>Campaign milik TAPP: tanpa markup, seluruh budget untuk kreator. Ini biaya, bukan pemasukan: {idr(c.earned)} sudah dibayar ke kreator.</p> : (
+        <>
+          <dl className="kv">
+            <div><dt>Terealisasi sekarang</dt><dd>{idr(now)}</dd></div>
+            <div><dt>Jika budget habis</dt><dd>{idr(all)} ({pct}%)</dd></div>
+            <div><dt>Fee layanan {fee}%</dt><dd>{idr(feeAll)}</dd></div>
+            <div><dt>Selisih CPM</dt><dd>{idr(spreadAll)}</dd></div>
+            <div><dt>CPM brand → kreator</dt><dd>{idr(c.brand_cpm)} → {idr(c.cpm)} ({share}%)</dd></div>
+            <div><dt>Dibayar ke kreator</dt><dd>{idr(c.earned)}</dd></div>
+          </dl>
+          <p className="sub" style={{ margin: 0 }}>Belum termasuk biaya tarik saldo kreator; totalnya ada di Keuangan.</p>
+        </>
+      )}
     </div>
   );
 }
