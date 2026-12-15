@@ -27,7 +27,7 @@ export function Layout() {
         <div className="nav-group">Operasional</div>
         <NavLink to="/" end><I d={IC.home} />Ringkasan</NavLink>
         <NavLink to="/submissions"><I d={IC.clip} />Submission <Count n={c ? c.pending_review + c.flagged : undefined} /></NavLink>
-        <NavLink to="/creators"><I d={IC.users} />Kreator <Count n={c?.creators_to_review} /></NavLink>
+        <NavLink to="/creators"><I d={IC.users} />Kreator</NavLink>
         <NavLink to="/connections"><I d={IC.link} />Koneksi akun</NavLink>
         <NavLink to="/disputes"><I d={IC.flag} />Keberatan <Count n={c?.disputes_open} /></NavLink>
         <NavLink to="/support"><I d={IC.chat} />Support <Count n={c?.tickets_open} /></NavLink>

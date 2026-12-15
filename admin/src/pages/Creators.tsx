@@ -7,21 +7,26 @@ import { dt, num } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
 
 const TABS: { s: CreatorStatus; label: string }[] = [
-  { s: 'verified', label: 'Menunggu persetujuan' }, { s: 'active', label: 'Aktif' }, { s: 'suspended', label: 'Ditangguhkan' },
+  { s: 'active', label: 'Aktif' }, { s: 'suspended', label: 'Ditangguhkan' },
   { s: 'pending', label: 'Belum onboarding' }, { s: 'banned', label: 'Ditutup' },
 ];
 // Allowed moves mirror admin_set_creator_status.
 const ACTIONS: Record<CreatorStatus, { to: CreatorStatus; label: string; cls: string }[]> = {
-  verified: [{ to: 'active', label: 'Setujui kreator', cls: '' }, { to: 'suspended', label: 'Tangguhkan', cls: 'warn' }, { to: 'banned', label: 'Tutup akun', cls: 'danger' }],
+  verified: [{ to: 'suspended', label: 'Tangguhkan', cls: 'warn' }, { to: 'banned', label: 'Tutup akun', cls: 'danger' }],
   active: [{ to: 'suspended', label: 'Tangguhkan', cls: 'warn' }, { to: 'banned', label: 'Tutup akun', cls: 'danger' }],
   suspended: [{ to: 'active', label: 'Aktifkan kembali', cls: '' }, { to: 'banned', label: 'Tutup akun', cls: 'danger' }],
   pending: [{ to: 'suspended', label: 'Tangguhkan', cls: 'warn' }, { to: 'banned', label: 'Tutup akun', cls: 'danger' }],
   banned: [],
 };
 
+// Bot states from the bio-code check (0039). Manual verify only when the bot couldn't read the profile ('review').
+const BIO_LABEL: Record<string, string> = {
+  code_issued: 'Kode dibuat, belum dicek', not_found: 'Kode tidak ditemukan', review: 'Bot gagal cek, perlu manual', rejected: 'Ditolak',
+};
+
 export function Creators() {
   const { refreshCounts } = useOutletContext<{ refreshCounts: () => void }>();
-  const [tab, setTab] = useState<CreatorStatus>('verified');
+  const [tab, setTab] = useState<CreatorStatus>('active');
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const list = useLoad(() => listCreators(tab, search), [tab, search]);
@@ -31,7 +36,7 @@ export function Creators() {
   return (
     <>
       <div className="page-head">
-        <div><h1>Kreator</h1><p className="sub">Setujui kreator setelah akun sosialnya dicek. Hanya kreator aktif yang bisa bergabung ke campaign.</p></div>
+        <div><h1>Kreator</h1><p className="sub">Kreator aktif otomatis setelah email terverifikasi. Akun sosial diverifikasi lewat kode di bio, atau manual di sini.</p></div>
         <input type="search" placeholder="Cari nama atau username…" value={search} onChange={(e) => setSearch(e.target.value)} style={{ maxWidth: 280 }} />
       </div>
       <div className="tabs" role="tablist">
@@ -90,7 +95,6 @@ function CreatorDetail({ c, onChanged }: { c: AdminCreator; onChanged: () => Pro
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const needsReason = action === 'suspended' || action === 'banned';
-  const unverified = c.platforms.filter((p) => !p.verified_at).length;
 
   async function confirm() {
     if (!action) return;
@@ -113,7 +117,7 @@ function CreatorDetail({ c, onChanged }: { c: AdminCreator; onChanged: () => Pro
 
       <div className="section">
         <h3>Akun sosial</h3>
-        <p className="sub" style={{ margin: 0 }}>Cek kepemilikan (mis. kode di bio atau DM dari akun tersebut), lalu tandai terverifikasi.</p>
+        <p className="sub" style={{ margin: 0 }}>Diverifikasi otomatis oleh bot lewat kode di bio. Verifikasi manual hanya muncul kalau bot tidak bisa membaca profilnya.</p>
         <table>
           <thead><tr><th>Platform</th><th>Handle</th><th className="n">Followers</th><th>Status</th><th /></tr></thead>
           <tbody>{c.platforms.map((p) => (
@@ -121,8 +125,9 @@ function CreatorDetail({ c, onChanged }: { c: AdminCreator; onChanged: () => Pro
               <td>{p.platform}{p.platform === c.main_platform ? ' (utama)' : ''}</td>
               <td>{p.profile_url ? <a href={p.profile_url} target="_blank" rel="noreferrer noopener">@{p.handle} ↗</a> : `@${p.handle}`}</td>
               <td className="n">{num(p.followers)}</td>
-              <td>{p.verified_at ? <span className="badge success">Terverifikasi</span> : <span className="badge">Belum dicek</span>}</td>
-              <td className="n"><button className="btn secondary" onClick={() => toggle(p.id, !p.verified_at)}>{p.verified_at ? 'Batalkan' : 'Verifikasi'}</button></td>
+              <td>{p.verified_at ? <span className="badge success">Terverifikasi</span> : <span className={`badge ${p.bio_status === 'review' ? 'warning' : ''}`}>{BIO_LABEL[p.bio_status ?? ''] ?? 'Belum pasang kode'}</span>}</td>
+              <td className="n">{p.verified_at || p.bio_status === 'review'
+                ? <button className="btn secondary" onClick={() => toggle(p.id, !p.verified_at)}>{p.verified_at ? 'Batalkan' : 'Verifikasi manual'}</button> : null}</td>
             </tr>
           ))}</tbody>
         </table>
@@ -145,7 +150,6 @@ function CreatorDetail({ c, onChanged }: { c: AdminCreator; onChanged: () => Pro
       {ACTIONS[c.status].length ? (
         <div className="section card">
           <h2>Ubah status</h2>
-          {c.status === 'verified' && unverified ? <div className="notice warn">{unverified} akun sosial belum diverifikasi.</div> : null}
           <div className="actions">
             {ACTIONS[c.status].map((a) => (
               <button key={a.to} className={`btn ${a.cls}`} onClick={() => { setAction(a.to); setError(null); }}
