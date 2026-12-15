@@ -132,7 +132,7 @@ export default function TakeCampaign() {
         <View style={styles.gap}>
           <Text style={styles.h1}>Verifikasi Akun</Text>
           <Text style={styles.sub}>Tempel kode unik di bio {platformLabel(account.platform)} @{account.handle}. Ini membuktikan akun itu milikmu, jadi views-nya bisa dihitung.</Text>
-          <BioVerify p={account} onVerified={async () => { await load(); }} />
+          <BioVerify p={account} onVerified={async () => { await load(); }} onReview={() => { void load(); }} />
           {account.verified_at ? <Notice tone="info" message="Akun terverifikasi. Lanjut pilih video." /> : null}
         </View>
       ) : account ? (

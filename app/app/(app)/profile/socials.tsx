@@ -73,7 +73,7 @@ export default function Socials() {
           ))}
           <PlatformManager uid={uid} platforms={platforms} onPlatforms={setPlatforms} mainPlatform={main} onMainPlatform={changeMain} />
           {platforms.filter((p) => !p.verified_at && (p.platform === 'tiktok' || p.platform === 'instagram' || p.platform === 'youtube')).map((p) => (
-            <BioVerify key={p.id} p={p} onVerified={load} />
+            <BioVerify key={p.id} p={p} onVerified={load} onReview={load} />
           ))}
         </>
       ) : <LoadState error={loadError} onRetry={load} />}
