@@ -68,7 +68,7 @@ export function CostCard({ spent, fee, feePct, total, effectiveCpm, cpm }: { spe
         <View style={styles.cpmBox}>
           <Text style={styles.cap}>Effective CPM</Text>
           <Text style={[styles.cpmValue, { color: color.success }]}>{effectiveCpm == null ? '—' : idr(effectiveCpm)}</Text>
-          <Text style={styles.cap}>per 1K views mentah</Text>
+          <Text style={styles.cap}>per 1K views hashtag</Text>
         </View>
         {cpm ? (
           <View style={styles.cpmBox}>

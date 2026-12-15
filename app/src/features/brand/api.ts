@@ -86,7 +86,9 @@ export function totals(cs: BrandCampaign[]): Totals {
     lastMetricsAt: latest(a.lastMetricsAt, c.last_metrics_at), lastQualifiedAt: latest(a.lastQualifiedAt, c.last_qualified_at),
   }), { active: 0, creators: 0, approved: 0, qualified: 0, raw: 0, spent: 0, budget: 0, remaining: 0, pending: 0, excluded: 0, fee: 0, totalCost: 0,
         lastMetricsAt: null as string | null, lastQualifiedAt: null as string | null });
-  return { ...t, cpv: t.qualified > 0 ? t.spent / t.qualified : null, effectiveCpm: t.raw > 0 ? Math.round((t.spent * 1000) / t.raw) : null };
+  // Effective CPM per campaign is spend per 1K hashtag views (0104); add up each campaign's view basis to combine them.
+  const basis = cs.reduce((a, c) => a + (c.effective_cpm ? (c.spent * 1000) / c.effective_cpm : c.raw_views), 0);
+  return { ...t, cpv: t.qualified > 0 ? t.spent / t.qualified : null, effectiveCpm: basis > 0 ? Math.round((t.spent * 1000) / basis) : null };
 }
 
 export const BRAND_STATUS: Record<BrandCampaign['status'], { label: string; tone: 'neutral' | 'blue' | 'success' | 'warning' | 'danger' }> = {
