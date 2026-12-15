@@ -16,7 +16,7 @@ import { useQuery } from '@/lib/useQuery';
 import { CostCard, HashtagReach, ViewsBreakdown } from '@/features/brand/ReportParts';
 import { ShareReport } from '@/features/brand/ShareReport';
 import { ForecastCard } from '@/features/brand/Forecast';
-import { BudgetHero, Kpi, KpiGrid, Section, canExport, downloadCsv, printReport } from '@/features/brand/ui';
+import { Overview, Section, StatStrip, canExport, downloadCsv, printReport } from '@/features/brand/ui';
 import { web } from '@/theme/web';
 import { color, radius, space, type, card } from '@/theme/tokens';
 import { BRAND_STATUS, CLIP_STATUS, fetchBrandCampaigns, fetchBrandDaily, fetchBrandSubmissions, fetchHashtagStats, fetchPlatformBreakdown,
@@ -48,6 +48,8 @@ export default function BrandCampaignReport() {
 
   if (!q.data) return <Screen scroll={false}><Header title="Campaign" /><LoadState error={q.error} onRetry={q.reload} /></Screen>;
   const { c, platforms, tags } = q.data;
+  // Hashtag views: latest reading per platform, summed (same basis as the effective CPM).
+  const hashViews = [...new Map(tags.map((t) => [t.platform, t.view_count])).values()].reduce((a, v) => a + v, 0);
   const st = BRAND_STATUS[c.status];
   const gain = daily.data?.reduce((a, x) => a + x.qualified_gain, 0) ?? 0;
   const top = [...q.data.subs].filter((k) => CLIP_STATUS[k.status]?.group === 'ok').sort((a, b) => b.qualified_views - a.qualified_views);
@@ -61,7 +63,7 @@ export default function BrandCampaignReport() {
       kpis: [['Views terverifikasi', num(c.qualified_views)], ['Views mentah', num(c.raw_views)], ['Effective CPM', c.effective_cpm == null ? '—' : idr(c.effective_cpm)],
         ['CPM asli', idr(c.cpm)], ['Budget', idr(c.budget)], ['Terpakai', idr(c.spent)], ['Total biaya', idr(c.total_cost)], ['Sisa budget', idr(c.remaining)],
         ['Video masuk', num(c.submissions)], ['Disetujui', num(c.approved)], ['Kreator', num(c.creators_joined)],
-        ['Views hashtag', tags.length ? num(tags.at(-1)!.view_count) : '—']],
+        ['Views hashtag', tags.length ? num(hashViews) : '—']],
       tables: [
         { title: 'Per platform', head: ['Platform', 'Video', 'Views', 'Biaya'], rows: platforms.map((p) => [platformLabel(p.platform as Platform), p.approved, num(p.qualified_views), idr(p.earned)]) },
         { title: 'Klip terbaik', head: ['#', 'Kreator', 'Platform', 'Views lolos', 'Biaya'], rows: top.slice(0, 10).map((k, i) => [i + 1, handle(k), platformLabel(k.platform as Platform), num(k.qualified_views), idr(k.spend)]) },
@@ -104,16 +106,15 @@ export default function BrandCampaignReport() {
 
       {tab === 'detail' ? (
         <>
-          <BudgetHero budget={c.budget} spent={c.spent} />
+          <Overview budget={c.budget} spent={c.spent} effectiveCpm={c.effective_cpm} agreedCpm={c.cpm || null} />
+          <StatStrip items={[
+            { label: 'Views terverifikasi', value: compact(c.qualified_views), note: c.pending_views > 0 ? `+${compact(c.pending_views)} sedang dicek` : 'dibayar ke kreator' },
+            { label: 'Views hashtag', value: tags.length ? compact(hashViews) : '—', note: tags.length ? `#${tags.at(-1)!.hashtag}` : 'belum ada data' },
+            { label: 'Video masuk', value: num(c.submissions), note: `${num(c.approved)} disetujui` },
+            { label: 'Kreator', value: num(c.creators_joined), note: 'ikut campaign ini' },
+          ]} />
           <ForecastCard campaignId={c.id} />
           <ShareReport campaignId={c.id} title={c.title} />
-          <KpiGrid>
-            <Kpi icon="eye" label="Views terverifikasi" value={compact(c.qualified_views)} />
-            <Kpi icon="film" label="Video masuk" value={num(c.submissions)} note={`${num(c.approved)} disetujui`} tint="#B794F6" />
-            <Kpi icon="users" label="Kreator" value={num(c.creators_joined)} tint="#E8B65A" />
-            {tags.length ? <Kpi icon="hash" label={`Views #${tags.at(-1)!.hashtag}`} value={compact(tags.at(-1)!.view_count)}
-              note={`${compact(tags.at(-1)!.video_count)} video di TikTok`} tint="#FF4D8D" /> : null}
-          </KpiGrid>
           <Section title="Biaya">
             <CostCard spent={c.spent} fee={c.platform_fee} feePct={c.fee_pct} total={c.total_cost} effectiveCpm={c.effective_cpm} cpm={c.cpm} />
           </Section>

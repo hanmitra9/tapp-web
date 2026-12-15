@@ -22,7 +22,7 @@ import { GuideCard, GuideSheet, guideSteps } from '@/features/campaigns/GuideShe
 import { CAMPAIGN_STATUS, categoryLabel, joinBlockCopy, platformsLabel, rateLabel } from '@/features/campaigns/copy';
 import { ChallengePrizes, ChallengeStandings } from '@/features/campaigns/Challenge';
 import { TopClips } from '@/features/campaigns/TopClips';
-import { track } from '@/lib/analytics';
+import { logEvent, track } from '@/lib/analytics';
 
 // Per-clip cap shown as views, never as money.
 const maxViews = (c: { cpm: number; max_earning_per_submission: number | null }) =>
@@ -128,7 +128,7 @@ export default function CampaignDetailScreen() {
       {!joined ? (
         <Section title="Cara Ambil Campaign">
           <View style={styles.how}>
-            {[['user-check', 'Pilih akun', 'Akun yang dipakai posting'], ['shield', 'Verifikasi', 'Kode unik di bio'], ['film', 'Pilih video', 'Langsung dari akunmu']].map(([ic, t, d], i) => (
+            {[['user-check', 'Pilih akun', 'Akun yang dipakai posting'], ['shield', 'Verifikasi', 'Kode unik di bio'], ['film', 'Kirim video', 'Pilih dari akun atau tempel link']].map(([ic, t, d], i) => (
               <View key={t} style={styles.howItem}>
                 <View style={styles.howIcon}><Feather name={ic as 'film'} size={16} color={color.link} /><Text style={styles.howNum}>{i + 1}</Text></View>
                 <Text style={styles.howTitle}>{t}</Text>
@@ -215,7 +215,7 @@ function AssetRow({ a, campaignId }: { a: Asset; campaignId: string }) {
     <Pressable accessibilityRole="link" style={({ pressed }) => [styles.asset, pressed && { backgroundColor: color.surface }]}
       onPress={async () => {
         setErr(null);
-        try { const url = await assetLink(a); if (url) await Linking.openURL(url); else setErr('File tidak tersedia.'); }
+        try { const url = await assetLink(a); if (url) { logEvent('source_downloaded', { campaign_id: campaignId, where: 'campaign' }); await Linking.openURL(url); } else setErr('File tidak tersedia.'); }
         catch (e) { setErr(errorMessage(e)); }
       }}>
       <Feather name={icon} size={18} color={color.blue} />

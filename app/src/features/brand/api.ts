@@ -75,7 +75,7 @@ export async function fetchPlatformBreakdown(campaignId: string) {
 }
 
 export type Totals = { active: number; creators: number; approved: number; qualified: number; raw: number; spent: number; budget: number; remaining: number; cpv: number | null;
-  pending: number; excluded: number; fee: number; totalCost: number; effectiveCpm: number | null; lastMetricsAt: string | null; lastQualifiedAt: string | null };
+  pending: number; excluded: number; fee: number; totalCost: number; effectiveCpm: number | null; agreedCpm: number | null; lastMetricsAt: string | null; lastQualifiedAt: string | null };
 const latest = (a: string | null, b: string | null) => (!a ? b : !b ? a : a > b ? a : b);
 export function totals(cs: BrandCampaign[]): Totals {
   const t = cs.reduce((a, c) => ({
@@ -86,9 +86,17 @@ export function totals(cs: BrandCampaign[]): Totals {
     lastMetricsAt: latest(a.lastMetricsAt, c.last_metrics_at), lastQualifiedAt: latest(a.lastQualifiedAt, c.last_qualified_at),
   }), { active: 0, creators: 0, approved: 0, qualified: 0, raw: 0, spent: 0, budget: 0, remaining: 0, pending: 0, excluded: 0, fee: 0, totalCost: 0,
         lastMetricsAt: null as string | null, lastQualifiedAt: null as string | null });
-  // Effective CPM per campaign is spend per 1K hashtag views (0104); add up each campaign's view basis to combine them.
-  const basis = cs.reduce((a, c) => a + (c.effective_cpm ? (c.spent * 1000) / c.effective_cpm : c.raw_views), 0);
-  return { ...t, cpv: t.qualified > 0 ? t.spent / t.qualified : null, effectiveCpm: basis > 0 ? Math.round((t.spent * 1000) / basis) : null };
+  // Effective CPM per campaign = spend per 1K views of the campaign hashtag (0104). Combine only campaigns that have a view basis:
+  // a campaign with spend but no views yet (null) would otherwise add its spend over zero views and blow the number up.
+  let spentB = 0, views = 0, paid = 0;
+  for (const c of cs) {
+    const v = c.effective_cpm ? (c.spent * 1000) / c.effective_cpm : c.effective_cpm === 0 ? c.raw_views : 0;
+    if (v <= 0) continue;
+    spentB += c.spent; views += v; paid += c.cpm > 0 ? (c.spent * 1000) / c.cpm : 0;
+  }
+  return { ...t, cpv: t.qualified > 0 ? t.spent / t.qualified : null,
+    effectiveCpm: views > 0 ? Math.round((spentB * 1000) / views) : null,
+    agreedCpm: paid > 0 ? Math.round((spentB * 1000) / paid) : null };
 }
 
 export const BRAND_STATUS: Record<BrandCampaign['status'], { label: string; tone: 'neutral' | 'blue' | 'success' | 'warning' | 'danger' }> = {
@@ -100,14 +108,15 @@ export const cpvLabel = (v: number | null) => (v == null ? '—' : `Rp${v.toLoca
 
 // Campaign hashtag reach on TikTok (migration 0043): one row per reading, oldest first.
 export type HashtagStat = { hashtag: string; platform: string; video_count: number; view_count: number; captured_at: string };
-// Latest hashtag reading per campaign, summed: total TikTok views/videos on the brand's campaign hashtags.
+// Latest hashtag reading per campaign and platform, summed: total TikTok views/videos on the brand's campaign hashtags.
 export async function fetchHashtagTotals(): Promise<{ views: number; videos: number; tags: string[] } | null> {
-  const { data } = await supabase.from('campaign_hashtag_stats').select('campaign_id, hashtag, video_count, view_count, captured_at')
-    .order('captured_at', { ascending: false }).limit(1000);
+  const { data } = await supabase.from('campaign_hashtag_stats').select('campaign_id, hashtag, platform, video_count, view_count, captured_at')
+    .not('view_count', 'is', null).order('captured_at', { ascending: false }).limit(1000);
   const seen = new Set<string>(), out = { views: 0, videos: 0, tags: [] as string[] };
   for (const r of (data ?? []) as (HashtagStat & { campaign_id: string })[]) {
-    if (seen.has(r.campaign_id)) continue;
-    seen.add(r.campaign_id); out.views += n(r.view_count); out.videos += n(r.video_count);
+    const k = `${r.campaign_id}:${r.platform}`;
+    if (seen.has(k)) continue;
+    seen.add(k); out.views += n(r.view_count); out.videos += n(r.video_count);
     if (!out.tags.includes(r.hashtag)) out.tags.push(r.hashtag);
   }
   return seen.size ? out : null;

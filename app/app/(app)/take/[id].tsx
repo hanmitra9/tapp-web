@@ -14,7 +14,8 @@ import { Stepper } from '@/components/Stepper';
 import { TextField } from '@/components/TextField';
 import { errorMessage } from '@/lib/errors';
 import { compact } from '@/lib/format';
-import { track } from '@/lib/analytics';
+import { logEvent, track } from '@/lib/analytics';
+import { PostSteps } from '@/features/campaigns/PostSteps';
 import { useAuth } from '@/providers/AuthProvider';
 import { web } from '@/theme/web';
 import { card, color, radius, space, type } from '@/theme/tokens';
@@ -330,12 +331,13 @@ function VideoStep({ c, account, submitted, onBack, onLater, onDone }: {
   return (
     <View style={styles.gap}>
       <View style={styles.titleRow}>
-        <Text style={styles.h1}>Pilih Video</Text>
+        <Text style={styles.h1}>{list && !list.supported ? 'Tempel Link Video' : 'Pilih Video'}</Text>
         {list?.supported ? <Pressable onPress={loadList} hitSlop={8} accessibilityRole="button" accessibilityLabel="Muat ulang">
           <Feather name="refresh-cw" size={16} color={color.link} />
         </Pressable> : null}
       </View>
-      <Text style={styles.sub}>Dari @{account.handle}. Hanya video yang diposting setelah kamu bergabung yang dihitung.</Text>
+      <Text style={styles.sub}>{list && !list.supported ? `Posting dari @${account.handle}, lalu tempel link videonya di bawah.` : `Dari @${account.handle}.`} Hanya video yang diposting setelah kamu bergabung yang dihitung.</Text>
+      {!picks.length && !submitted.size ? <PostSteps c={c} where="take" /> : null}
       {restored && picks.length ? <Text style={[styles.sub, { color: color.link }]}>Pilihanmu sebelumnya masih tersimpan ({picks.length} video). Lanjutkan submit.</Text> : null}
 
       {loading ? (
@@ -375,7 +377,9 @@ function VideoStep({ c, account, submitted, onBack, onLater, onDone }: {
       ) : (
         <View style={styles.empty}>
           <FontAwesome6 name={ICON[account.platform] ?? 'link'} brand size={18} color={color.textMuted} />
-          <Text style={styles.emptyText}>Tempel link video {platformLabel(account.platform)}-mu di bawah. Kami tampilkan preview-nya sebelum kamu submit.</Text>
+          <Text style={styles.emptyText}>{account.platform === 'tiktok'
+            ? 'Di TikTok: buka videonya, tekan Bagikan → Salin tautan, lalu tempel di bawah. Kami tampilkan preview-nya sebelum kamu submit.'
+            : `Tempel link video ${platformLabel(account.platform)}-mu di bawah. Kami tampilkan preview-nya sebelum kamu submit.`}</Text>
         </View>
       )}
 
@@ -421,7 +425,7 @@ function VideoStep({ c, account, submitted, onBack, onLater, onDone }: {
         <View style={{ flex: 1 }}><Button variant="secondary" label="Ganti akun" onPress={onBack} /></View>
         <View style={{ flex: 1.4 }}><Button label={picks.length ? `Submit ${picks.length} Video` : 'Submit'} onPress={submit} loading={busy} disabled={!picks.length} /></View>
       </View>
-      <Button variant="quiet" label="Nanti saja, aku belum posting" onPress={onLater} />
+      <Button variant="quiet" label="Nanti saja, aku belum posting" onPress={() => { logEvent('take_later', { campaign_id: c.id }); onLater(); }} />
     </View>
   );
 }
@@ -447,14 +451,10 @@ function DoneView({ c, done }: { c: CampaignDetail; done: Done }) {
         <Text style={styles.doneTitle}>{sent ? 'Klip Kamu Terkirim' : 'Kamu Sudah Bergabung'}</Text>
         <Text style={styles.doneBody}>
           {sent ? 'Dicek tiap 6 jam. Dibayar per qualified views setelah disetujui.'
-            : `Konten sumber ${c.title} sudah terbuka. Buat klip, posting di akunmu, lalu kembali ke sini untuk memilih videonya.`}
+            : `Konten sumber ${c.title} sudah terbuka. Kami ingatkan lagi besok kalau klipnya belum masuk.`}
         </Text>
         {sent ? <View style={{ alignSelf: 'stretch' }}>{done.checks.map((ch, i) => <CheckResult key={i} check={ch} />)}</View> : (
-          <View style={styles.nextSteps}>
-            {['Unduh konten sumber di workspace', 'Edit dan posting klip sesuai brief', 'Buka campaign ini lagi, tekan Submit Klip'].map((t, i) => (
-              <View key={t} style={styles.nextRow}><Text style={styles.nextNum}>{i + 1}</Text><Text style={styles.nextText}>{t}</Text></View>
-            ))}
-          </View>
+          <View style={{ alignSelf: 'stretch', marginTop: space.md }}><PostSteps c={c} where="joined" /></View>
         )}
       </View>
     </Screen>
@@ -521,8 +521,4 @@ const styles = StyleSheet.create({
   haloIn: { width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: color.blue },
   doneTitle: { ...type.title, color: color.text, textAlign: 'center' },
   doneBody: { ...type.body, color: color.textSecondary, textAlign: 'center', maxWidth: 380 },
-  nextSteps: { alignSelf: 'stretch', ...card, borderRadius: radius.lg, padding: space.lg, gap: space.md, marginTop: space.md },
-  nextRow: { flexDirection: 'row', gap: space.md, alignItems: 'center' },
-  nextNum: { ...type.label, color: color.link, width: 22, height: 22, borderRadius: 11, textAlign: 'center', lineHeight: 22, backgroundColor: color.accentSoft },
-  nextText: { ...type.body, color: color.text, flex: 1 },
 });
