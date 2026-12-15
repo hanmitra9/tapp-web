@@ -1,10 +1,12 @@
 import Feather from '@expo/vector-icons/Feather';
 import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { LinearGradient } from 'expo-linear-gradient';
+import { useEffect } from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { color, gradient, radius, space, type, card } from '@/theme/tokens';
 import { platformLabel } from '@/features/creator/options';
 import type { CampaignDetail } from './api';
+import { logEvent } from '@/lib/analytics';
 
 const ICON: Record<string, string> = { tiktok: 'tiktok', instagram: 'instagram', youtube: 'youtube', x: 'x-twitter', facebook: 'facebook' };
 
@@ -32,6 +34,7 @@ export function GuideSheet({ c, assetCount, visible, onClose, onMore, onAck }: {
   onAck?: () => void;   // "Oke, Saya Paham" continues an action (e.g. Ambil Campaign); otherwise it just closes
 }) {
   const steps = guideSteps(c, assetCount);
+  useEffect(() => { if (visible) logEvent('guide_opened', { campaign_id: c.id }); }, [visible, c.id]);
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel="Tutup panduan" />

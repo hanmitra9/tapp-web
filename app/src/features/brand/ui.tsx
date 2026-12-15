@@ -129,19 +129,21 @@ export function Overview({ budget, spent, effectiveCpm, agreedCpm }: { budget: n
   const saving = ratio != null ? Math.round((1 - ratio) * 100) : null;
   return (
     <View style={[styles.ov, wide && styles.ovWide]}>
-      <View style={[styles.ovCell, wide && styles.ovCellWide, wide && { flex: 1.25 }]}>
-        <Text style={styles.ovLabel}>Sisa budget</Text>
-        {budget == null ? <SkeletonBlock width="70%" height={40} /> : (
-          <Text style={styles.ovAmount} numberOfLines={1} adjustsFontSizeToFit>{idr(Math.max(budget - spent, 0))}</Text>
-        )}
-        <View style={styles.meter}><View style={[styles.meterFill, { width: `${Math.max(used * 100, 0.5)}%` }]} /></View>
-        <View style={styles.ovRow}>
-          <Text style={styles.ovCap}>Terpakai <Text style={styles.ovCapStrong}>{idr(spent)}</Text></Text>
-          <Text style={styles.ovCap}>{Math.round(used * 100)}% dari {budget == null ? '—' : idrCompact(budget)}</Text>
+      <LinearGradient colors={gradient.card} start={{ x: 0, y: 1 }} end={{ x: 1, y: 0 }} style={[styles.ovBudget, wide && { flex: 1.25 }]} {...({ dataSet: { tapp: 'balance' } } as object)}>
+        <View style={styles.heroTop}>
+          <Text style={styles.heroLabel}>Sisa budget</Text>
+          <Image source={require('../../../assets/tapp-mark-white.png')} style={styles.heroMark} accessibilityIgnoresInvertColors />
         </View>
-      </View>
-      <View style={wide ? styles.vRule : styles.hRule} />
-      <View style={[styles.ovCell, wide && styles.ovCellWide, wide && { flex: 1 }]}>
+        {budget == null ? <View style={styles.heroSkeleton} /> : (
+          <Text style={styles.heroAmount} numberOfLines={1} adjustsFontSizeToFit>{idr(Math.max(budget - spent, 0))}</Text>
+        )}
+        <View style={styles.heroTrack}><View style={[styles.heroFill, { width: `${Math.max(used * 100, 1)}%` }]} /></View>
+        <View style={styles.heroRow}>
+          <Text style={styles.heroCap}>Terpakai {idr(spent)}</Text>
+          <Text style={styles.heroCap}>{Math.round(used * 100)}% dari {budget == null ? '—' : idrCompact(budget)}</Text>
+        </View>
+      </LinearGradient>
+      <View style={[styles.ovCell, wide && { flex: 1 }]}>
         <Text style={styles.ovLabel}>Effective CPM</Text>
         {budget == null ? <SkeletonBlock width="55%" height={40} /> : (
           <Text style={styles.ovAmount} numberOfLines={1} adjustsFontSizeToFit>{effectiveCpm == null ? '—' : idr(effectiveCpm)}</Text>
@@ -231,19 +233,14 @@ export function printReport(r: PdfReport) {
 }
 
 const styles = StyleSheet.create({
-  ov: { marginTop: space.xl, ...card, borderRadius: radius.xl, padding: space.xl, gap: space.xl },
-  ovWide: { flexDirection: 'row', gap: 0, padding: 0 },
-  ovCell: { gap: space.sm },
-  ovCellWide: { padding: space.xl, justifyContent: 'center' },
-  ovLabel: { ...type.caption, fontSize: 12, letterSpacing: 0.3, color: color.textSecondary },
+  ov: { marginTop: space.xl, ...card, borderRadius: radius.xl, overflow: 'hidden' },
+  ovWide: { flexDirection: 'row' },
+  ovBudget: { padding: space.xl, gap: space.md, justifyContent: 'center', overflow: 'hidden', position: 'relative' },
+  ovCell: { gap: space.sm, padding: space.xl, justifyContent: 'center' },
   ovAmount: { ...type.display, fontSize: 36, lineHeight: 42, color: color.text, fontVariant: ['tabular-nums'] },
-  ovRow: { flexDirection: 'row', justifyContent: 'space-between', gap: space.md },
+  ovLabel: { ...type.caption, fontSize: 12, letterSpacing: 0.3, color: color.textSecondary },
   ovCap: { ...type.caption, fontSize: 12, color: color.textMuted, fontVariant: ['tabular-nums'] },
   ovCapStrong: { color: color.text, fontFamily: type.label.fontFamily },
-  meter: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.07)', overflow: 'hidden', marginTop: space.xs },
-  meterFill: { height: 4, borderRadius: 2, backgroundColor: color.blueLight },
-  vRule: { width: 1, alignSelf: 'stretch', backgroundColor: color.border },
-  hRule: { height: 1, backgroundColor: color.border },
   cmp: { gap: 6, marginTop: space.xs },
   cmpRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   cmpTrack: { flex: 1, height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.05)', overflow: 'hidden' },

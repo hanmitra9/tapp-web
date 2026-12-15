@@ -21,7 +21,7 @@ import { fetchMySubmissions, withdrawSubmission } from '@/features/submissions/a
 import { SubmissionRow } from '@/features/submissions/SubmissionRow';
 import { ShareCardSheet } from '@/components/ShareCardSheet';
 import { GuideCard, GuideSheet, guideSteps } from '@/features/campaigns/GuideSheet';
-import { track } from '@/lib/analytics';
+import { logEvent, track } from '@/lib/analytics';
 import { renderViewsCard, shareRenderedCard, type RenderedCard } from '@/lib/shareCard';
 
 // Why the creator can't submit right now (null = can submit). Mirrors check_submission on the server.
@@ -114,7 +114,7 @@ export default function Workspace() {
         onMore={() => { closeGuide(); router.push({ pathname: '/campaign/[id]', params: { id: c.id } }); }} />
 
       <Section title="Konten sumber">
-        {assets.length ? assets.map((a) => <AssetRow key={a.id} a={a} />) : <Text style={styles.muted}>Brand belum menambahkan konten sumber.</Text>}
+        {assets.length ? assets.map((a) => <AssetRow key={a.id} a={a} campaignId={c.id} />) : <Text style={styles.muted}>Brand belum menambahkan konten sumber.</Text>}
       </Section>
 
       <Section title="Submission kamu">
@@ -185,14 +185,14 @@ function Section({ title, action, children }: { title: string; action?: { label:
     </View>
   );
 }
-function AssetRow({ a }: { a: Asset }) {
+function AssetRow({ a, campaignId }: { a: Asset; campaignId: string }) {
   const [err, setErr] = useState<string | null>(null);
   const icon = a.kind === 'video' ? 'film' : a.kind === 'audio' ? 'headphones' : a.kind === 'image' ? 'image' : a.kind === 'document' ? 'file-text' : 'link';
   return (
     <Pressable accessibilityRole="link" style={({ pressed }) => [styles.asset, pressed && { backgroundColor: color.surface }]}
       onPress={async () => {
         setErr(null);
-        try { const url = await assetLink(a); if (url) await Linking.openURL(url); else setErr('File tidak tersedia.'); }
+        try { const url = await assetLink(a); if (url) { logEvent('source_downloaded', { campaign_id: campaignId, where: 'workspace' }); await Linking.openURL(url); } else setErr('File tidak tersedia.'); }
         catch (e) { setErr(errorMessage(e)); }
       }}>
       <Feather name={icon} size={18} color={color.blue} />

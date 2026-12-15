@@ -1,4 +1,5 @@
 import posthog from 'posthog-js';
+import { supabase } from '@/lib/supabase';
 
 // Client-side product events. Server-truth events (approvals, payouts paid, joins…) are written by the
 // database into `product_events`, so they're counted even if the client never reports them.
@@ -8,6 +9,7 @@ export type EventName =
   | 'app_opened' | 'signup_started' | 'signup_submitted' | 'signup_completed' | 'onboarding_step' | 'onboarding_completed'
   | 'campaign_viewed' | 'take_campaign_started' | 'campaign_joined' | 'campaign_left' | 'marketplace_filtered'
   | 'submission_started' | 'submission_submitted' | 'performance_viewed' | 'earnings_viewed'
+  | 'guide_opened' | 'source_downloaded' | 'caption_copied' | 'take_later' | 'post_steps_viewed'
   | 'payout_started' | 'payout_requested' | 'payout_card_saved' | 'views_card_shared' | 'referral_shared' | 'notification_opened' | 'dispute_submitted' | 'support_ticket_created';
 
 type Props = Record<string, string | number | boolean | null | undefined>;
@@ -36,4 +38,12 @@ export function trackAppOpened() {
   if (now - lastOpen < 30 * 60_000) return;
   lastOpen = now;
   track('app_opened');
+}
+
+// Funnel steps between joining and the first clip: PostHog (when configured) plus a server row in product_events,
+// so the drop-off is visible in the database even without PostHog. Fire-and-forget.
+export type FunnelEvent = 'guide_opened' | 'source_downloaded' | 'caption_copied' | 'take_later' | 'post_steps_viewed';
+export function logEvent(event: FunnelEvent, props: Record<string, string | number | boolean> = {}) {
+  track(event, props);
+  try { void supabase.rpc('log_event', { p_event: event, p_props: props }).then(() => {}, () => {}); } catch { /* ignore */ }
 }
