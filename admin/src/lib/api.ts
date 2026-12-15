@@ -2,7 +2,7 @@ import { supabase } from './supabase';
 import type { CheckPoint, Metric } from './engine';
 
 export type SubStatus = 'pending_review' | 'needs_changes' | 'approved' | 'rejected' | 'flagged' | 'tracking' | 'completed';
-export type AdminSubmission = { check?: SubmissionCheck | null;
+export type AdminSubmission = { check?: SubmissionCheck | null; req?: CaptionReq | null;
   id: string; campaign_id: string; creator_id: string; platform: string; post_url: string; published_at: string;
   caption: string | null; screenshot_path: string | null; status: SubStatus; review_reason: string | null; reviewed_at: string | null;
   content_state: string; qualified_views: number; earned: number; last_metrics_at: string | null; created_at: string;
@@ -45,8 +45,8 @@ export async function listSubmissions(queue: Queue, search: string): Promise<Adm
   let rows = (data ?? []).map(norm);
   // Held clips: biggest money at stake first (unqualified views × CPM), then the most views.
   if (queue === 'held') rows = rows.sort((a, b) => heldValue(b) - heldValue(a) || Number(b.views ?? 0) - Number(a.views ?? 0));
-  const checks = await fetchChecks(rows.map((r) => r.id));
-  return rows.map((r) => ({ ...r, check: checks[r.id] ?? null }));
+  const [checks, reqs] = await Promise.all([fetchChecks(rows.map((r) => r.id)), fetchCaptionReqs([...new Set(rows.map((r) => r.campaign_id))])]);
+  return rows.map((r) => ({ ...r, check: checks[r.id] ?? null, req: reqs[r.campaign_id] ?? null }));
 }
 // Automatic link check made when the creator submitted (migration 0041 / submission-check function).
 export type SubmissionCheck = { submission_id: string; status: 'ok' | 'not_owner' | 'not_found' | 'unreadable'; author: string | null;
@@ -56,6 +56,37 @@ export type SubmissionCheck = { submission_id: string; status: 'ok' | 'not_owner
 export type CheckDetails = { caption?: string; hashtags?: string[]; duration_s?: number; saves?: number; music?: string; music_original?: boolean;
   author_name?: string; author_followers?: number; author_videos?: number; author_likes?: number; author_verified?: boolean;
   region?: string; is_ad?: boolean; title?: string; subscribers?: string };
+// What the caption must carry: the campaign hashtag plus every #tag / @mention named in the campaign rules.
+export type CaptionReq = { tags: string[]; mentions: string[] };
+export async function fetchCaptionReqs(ids: string[]): Promise<Record<string, CaptionReq>> {
+  if (!ids.length) return {};
+  const [{ data: cs }, { data: rs }] = await Promise.all([
+    supabase.from('campaigns').select('id, hashtag').in('id', ids),
+    supabase.from('campaign_rules').select('campaign_id, body').in('campaign_id', ids)]);
+  const out: Record<string, CaptionReq> = {};
+  const add = (id: string, list: 'tags' | 'mentions', v: string) => {
+    const r = (out[id] ??= { tags: [], mentions: [] }); const k = v.toLowerCase().replace(/^[#@]/, '').replace(/\.$/, '');
+    if (k && !r[list].includes(k)) r[list].push(k);
+  };
+  for (const c of (cs ?? []) as { id: string; hashtag: string | null }[]) if (c.hashtag) add(c.id, 'tags', c.hashtag);
+  for (const r of (rs ?? []) as { campaign_id: string; body: string }[])
+    for (const m of r.body.matchAll(/(^|[\s(])([#@][A-Za-z0-9_.]{2,30})/g)) add(r.campaign_id, m[2]![0] === '#' ? 'tags' : 'mentions', m[2]!);
+  return out;
+}
+// Each required tag / mention: found in the caption the check read (true), missing (false), or unknown without a caption (null).
+export function captionChecks(req: CaptionReq | null | undefined, c: SubmissionCheck | null | undefined, fallback?: string | null): { label: string; ok: boolean | null }[] {
+  if (!req) return [];
+  const x = c?.details ?? {};
+  const cap = (x.caption ?? x.title ?? fallback ?? '').toLowerCase();
+  const tags = new Set((x.hashtags ?? []).map((t) => t.toLowerCase().replace(/^#/, '')));
+  for (const m of cap.matchAll(/#([\p{L}0-9_]+)/gu)) tags.add(m[1]!);
+  const known = !!cap || tags.size > 0;
+  return [
+    ...req.tags.map((t) => ({ label: `#${t}`, ok: known ? tags.has(t) : null })),
+    ...req.mentions.map((m) => ({ label: `@${m}`, ok: cap ? new RegExp(`@${m.replace(/[.]/g, '\\.')}(?![\\w.])`, 'i').test(cap) : null })),
+  ];
+}
+export const likeRate = (c: SubmissionCheck | null | undefined) => (c && c.views && c.likes != null ? c.likes / c.views : null);
 export async function fetchCampaignHashtag(id: string): Promise<string | null> {
   const { data } = await supabase.from('campaigns').select('hashtag').eq('id', id).maybeSingle();
   return (data?.hashtag as string | null) ?? null;
