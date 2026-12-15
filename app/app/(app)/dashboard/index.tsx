@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Image, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Image, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
 import { SkeletonBlock } from '@/components/Skeleton';
@@ -197,18 +197,41 @@ function Videos({ subs, campaigns }: { subs: MySubmission[] | null; campaigns: {
   );
 }
 
-// Views are re-fetched every 3 hours (fetch-metrics-sweep, 0 */3 UTC).
+// Views are re-fetched every 3 hours (fetch-metrics-sweep, 0 */3 UTC): live dot, time tiles, and how far the cycle is.
 function Countdown() {
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+  const [pulse] = useState(() => new Animated.Value(0));
+  useEffect(() => {
+    const a = Animated.loop(Animated.timing(pulse, { toValue: 1, duration: 1600, easing: Easing.out(Easing.quad), useNativeDriver: Platform.OS !== 'web' }));
+    a.start(); return () => a.stop();
+  }, [pulse]);
   const step = 3 * 3600e3;
   const left = Math.ceil(now / step) * step - now;
   const pad = (n: number) => String(Math.floor(n)).padStart(2, '0');
+  const parts: [string, string][] = [[pad(left / 3600e3), 'jam'], [pad((left % 3600e3) / 60e3), 'mnt'], [pad((left % 60e3) / 1e3), 'dtk']];
   return (
-    <View style={styles.refresh}>
-      <Feather name="refresh-cw" size={16} color="#F5C451" />
-      <Text style={styles.refreshText}>Update views dalam <Text style={styles.refreshTime}>{pad(left / 3600e3)}:{pad((left % 3600e3) / 60e3)}:{pad((left % 60e3) / 1e3)}</Text></Text>
-    </View>
+    <LinearGradient colors={['#0B1A2E', '#0A0F18']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.refresh}>
+      <View style={{ flex: 1, gap: 4 }}>
+        <View style={styles.refreshHead}>
+          <View style={styles.liveDot}>
+            <Animated.View style={[styles.liveRing, { opacity: pulse.interpolate({ inputRange: [0, 1], outputRange: [0.6, 0] }),
+              transform: [{ scale: pulse.interpolate({ inputRange: [0, 1], outputRange: [1, 2.6] }) }] }]} />
+          </View>
+          <Text style={styles.refreshLabel}>LIVE TRACKING</Text>
+        </View>
+        <Text style={styles.refreshText}>Views diperbarui otomatis tiap 3 jam</Text>
+      </View>
+      <View style={styles.tiles} accessibilityLabel={`Update views berikutnya dalam ${parts.map((p) => p.join(' ')).join(' ')}`}>
+        {parts.map(([v, u], i) => (
+          <View key={u} style={styles.tileWrap}>
+            {i ? <Text style={styles.colon}>:</Text> : null}
+            <View style={styles.tile}><Text style={styles.tileV}>{v}</Text><Text style={styles.tileU}>{u}</Text></View>
+          </View>
+        ))}
+      </View>
+      <View style={styles.cycle}><View style={[styles.cycleFill, { width: `${(1 - left / step) * 100}%` }]} /></View>
+    </LinearGradient>
   );
 }
 
@@ -303,10 +326,22 @@ const styles = StyleSheet.create({
   push: { marginTop: space.xxl },
   videos: { ...card, borderRadius: radius.lg, padding: space.lg, gap: space.md, marginTop: space.xl },
   cardTitle: { ...type.heading, fontSize: 20, color: color.text },
-  refresh: { flexDirection: 'row', alignItems: 'center', gap: space.sm, alignSelf: 'flex-start', paddingHorizontal: space.md, height: 40,
-    borderRadius: radius.pill, borderWidth: 1, borderColor: color.border, backgroundColor: '#0E0E13' },
+  refresh: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, paddingBottom: space.md + 4, borderRadius: radius.md,
+    borderWidth: 1, borderColor: 'rgba(117,178,244,0.18)', overflow: 'hidden' },
+  refreshHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  liveDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: '#4ADE80', alignItems: 'center', justifyContent: 'center' },
+  liveRing: { position: 'absolute', width: 7, height: 7, borderRadius: 4, backgroundColor: '#4ADE80' },
+  refreshLabel: { fontFamily: type.label.fontFamily, fontSize: 10.5, letterSpacing: 1.4, color: '#A4CCF8' },
   refreshText: { ...type.caption, color: color.textSecondary },
-  refreshTime: { fontFamily: type.label.fontFamily, color: color.text, fontVariant: ['tabular-nums'] },
+  tiles: { flexDirection: 'row', alignItems: 'flex-start' },
+  tileWrap: { flexDirection: 'row', alignItems: 'flex-start' },
+  tile: { minWidth: 40, paddingVertical: 6, paddingHorizontal: 4, borderRadius: 9, alignItems: 'center', backgroundColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' },
+  tileV: { fontFamily: type.label.fontFamily, fontSize: 18, lineHeight: 22, color: color.text, fontVariant: ['tabular-nums'] },
+  tileU: { fontSize: 9.5, color: color.textMuted, marginTop: 1 },
+  colon: { fontFamily: type.label.fontFamily, fontSize: 16, color: color.textMuted, marginHorizontal: 3, marginTop: 7 },
+  cycle: { position: 'absolute', left: 0, right: 0, bottom: 0, height: 3, backgroundColor: 'rgba(255,255,255,0.05)' },
+  cycleFill: { height: 3, backgroundColor: color.blueLight },
   tabs: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: color.border },
   tab: { flex: 1, alignItems: 'center', paddingVertical: space.sm, borderBottomWidth: 2, borderBottomColor: 'transparent', marginBottom: -1 },
   tabOn: { borderBottomColor: color.blueLight },

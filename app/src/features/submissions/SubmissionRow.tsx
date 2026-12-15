@@ -77,6 +77,42 @@ export function SubmissionRow({ s, showCampaign, onResubmit, onWithdraw, onDispu
   const open = () => Linking.openURL(s.post_url).catch(() => {});
   const when = ago(s.published_at ?? s.created_at);
 
+  // Rejected: nothing left to track, so a compact row (thumb, why, what to do) instead of the full card.
+  if (s.status === 'rejected') {
+    return (
+      <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.card, styles.mini, pressed && { opacity: 0.8 }]}>
+        <View style={styles.miniTop}>
+          <Pressable onPress={open} accessibilityRole="link" accessibilityLabel={`Buka video di ${platformLabel(s.platform)}`} style={styles.miniThumb}>
+            {s.thumb_url ? <Image source={{ uri: s.thumb_url }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors />
+              : <LinearGradient colors={['#1B2A44', '#08090D']} style={[StyleSheet.absoluteFill, styles.noThumb]}>
+                  <FontAwesome6 name={ICON[s.platform] ?? 'link'} brand size={16} color="rgba(255,255,255,0.35)" />
+                </LinearGradient>}
+          </Pressable>
+          <View style={{ flex: 1, gap: 3 }}>
+            <View style={styles.miniHead}>
+              <Text style={styles.miniTitle} numberOfLines={1}>{showCampaign ? s.campaign_title : (s.brand_name ?? s.campaign_title)}</Text>
+              <View style={styles.miniBadge}><Text style={styles.miniBadgeText}>Ditolak</Text></View>
+            </View>
+            <Text style={styles.miniMeta} numberOfLines={1}>
+              {s.post_author ? `@${s.post_author}` : platformLabel(s.platform)}{when ? ` · ${when}` : ''}{views != null ? ` · ${k(views)} views` : ''}
+            </Text>
+            {reason ? <Text style={styles.miniReason} numberOfLines={2}>{reason}</Text> : null}
+          </View>
+        </View>
+        {onSubmitNew || onDispute ? (
+          <View style={styles.miniActions}>
+            {onSubmitNew ? (
+              <Pressable onPress={onSubmitNew} accessibilityRole="button" style={({ pressed }) => [styles.miniBtn, pressed && { opacity: 0.8 }]}>
+                <Feather name="refresh-cw" size={13} color={color.text} /><Text style={styles.miniBtnText}>Submit klip baru</Text>
+              </Pressable>
+            ) : null}
+            {onDispute ? <Action label="Ajukan keberatan" onPress={onDispute} /> : null}
+          </View>
+        ) : null}
+      </Pressable>
+    );
+  }
+
   return (
     <Pressable onPress={onPress} disabled={!onPress} style={({ pressed }) => [styles.card, pressed && { opacity: 0.8 }]}>
       <Pressable onPress={open} accessibilityRole="link" accessibilityLabel={`Buka video di ${platformLabel(s.platform)}`} style={styles.thumb}>
@@ -143,17 +179,11 @@ export function SubmissionRow({ s, showCampaign, onResubmit, onWithdraw, onDispu
 
         <View style={[styles.bar, { backgroundColor: bar.bg }]}><Text style={[styles.barText, { color: bar.fg }]}>{bar.text}</Text></View>
 
-        {reason ? <Text style={[styles.reason, s.status === 'rejected' && { color: color.danger }]}>{s.status === 'rejected' ? 'Alasan ditolak' : 'Catatan'}: {reason}</Text> : null}
+        {reason ? <Text style={styles.reason}>Catatan: {reason}</Text> : null}
         {s.content_state === 'deleted' || s.content_state === 'private'
           ? <Text style={styles.reason}>Views tidak bisa dilacak sampai postingan publik kembali.</Text> : null}
         {!reason && s.status === 'pending_review' ? <Text style={styles.meta}>{st.note}</Text> : null}
 
-        {onSubmitNew ? (
-          <Pressable onPress={onSubmitNew} accessibilityRole="button" style={({ pressed }) => [styles.retry, pressed && { opacity: 0.8 }]}>
-            <Feather name="refresh-cw" size={15} color={color.text} />
-            <Text style={styles.retryText}>Perbaiki & submit klip baru</Text>
-          </Pressable>
-        ) : null}
         {onResubmit || onWithdraw || onDispute ? (
           <View style={styles.actions}>
             {onResubmit ? <Action label="Kirim ulang" onPress={onResubmit} /> : null}
@@ -204,8 +234,18 @@ const styles = StyleSheet.create({
   barText: { fontFamily: font.semibold, fontSize: 14 },
   meta: { ...type.caption, color: color.textMuted },
   reason: { ...type.caption, color: color.warning },
-  retry: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, height: 44, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, backgroundColor: color.bg },
-  retryText: { ...type.label, color: color.text },
+  mini: { padding: space.md, gap: space.md },
+  miniTop: { flexDirection: 'row', gap: space.md, alignItems: 'flex-start' },
+  miniThumb: { width: 54, height: 72, borderRadius: radius.sm, overflow: 'hidden', backgroundColor: color.bg },
+  miniHead: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
+  miniTitle: { ...type.label, color: color.text, flexShrink: 1 },
+  miniBadge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: color.dangerSoft },
+  miniBadgeText: { fontFamily: font.semibold, fontSize: 11, color: color.danger },
+  miniMeta: { ...type.caption, color: color.textMuted },
+  miniReason: { ...type.caption, color: color.textSecondary },
+  miniActions: { flexDirection: 'row', alignItems: 'center', gap: space.lg, flexWrap: 'wrap' },
+  miniBtn: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, height: 34, borderRadius: radius.pill, borderWidth: 1, borderColor: color.border, backgroundColor: color.bg },
+  miniBtnText: { ...type.caption, fontFamily: font.semibold, color: color.text },
   actions: { flexDirection: 'row', gap: space.xl, flexWrap: 'wrap' },
   action: { ...type.label, color: color.link },
 });
