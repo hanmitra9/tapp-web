@@ -152,12 +152,21 @@ async function saveThumb(sb: Sb, s: Sub, src: string | null | undefined) {
 
 // Check one submission, save the latest result and append the counters to the views history (0042).
 async function check(sb: Sb, s: Sub) {
-  const { data: acc } = await sb.from('creator_platforms').select('handle').eq('creator_id', s.creator_id).eq('platform', s.platform).limit(1).maybeSingle();
-  const handle = acc?.handle ? String(acc.handle).replace(/^@/, '') : null;
-  const r: Result = s.platform === 'tiktok' ? await tiktok(s.post_url, handle)
-    : s.platform === 'youtube' ? await youtube(s.post_url, handle)
-    : s.platform === 'instagram' ? await instagram(s.post_url, handle)
-    : { status: 'unreadable', note: 'Platform ini dicek manual' };
+  // A creator can link several accounts on one platform: the post counts if any of them posted it (verified first).
+  const { data: accs } = await sb.from('creator_platforms').select('handle, verified_at').eq('creator_id', s.creator_id).eq('platform', s.platform)
+    .order('verified_at', { ascending: false, nullsFirst: false });
+  const handles = ((accs ?? []) as { handle: string | null }[]).map((a) => String(a.handle ?? '').replace(/^@/, '')).filter(Boolean);
+  const read = (h: string | null): Promise<Result> => s.platform === 'tiktok' ? tiktok(s.post_url, h)
+    : s.platform === 'youtube' ? youtube(s.post_url, h)
+    : s.platform === 'instagram' ? instagram(s.post_url, h)
+    : Promise.resolve({ status: 'unreadable', note: 'Platform ini dicek manual' } as Result);
+  // TikTok/YouTube read the post page once and compare the author; Instagram reads per account, so try each handle.
+  let r: Result = await read(handles[0] ?? null);
+  if (r.status === 'not_owner' && r.author && handles.some((h) => same(h, r.author))) r = { ...r, status: r.views == null ? 'unreadable' : 'ok', note: undefined };
+  if (s.platform === 'instagram' && r.status === 'unreadable') {
+    for (const h of handles.slice(1)) { const x = await read(h); if (x.status === 'ok') { r = x; break; } }
+  }
+  if (r.status === 'not_owner' && handles.length > 1) r = { ...r, note: `Diposting oleh @${r.author}, bukan akun kreator (${handles.map((h) => '@' + h).join(', ')})` };
   const row = { submission_id: s.id, status: r.status, author: r.author ?? null, views: r.views ?? null, likes: r.likes ?? null,
     comments: r.comments ?? null, shares: r.shares ?? null, note: r.note ?? null, checked_at: new Date().toISOString(),
     ...(r.posted_at ? { posted_at: r.posted_at } : {}),     // keep an earlier reading when this one has no date
