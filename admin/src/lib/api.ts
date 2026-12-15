@@ -22,10 +22,10 @@ const norm = (r: Record<string, unknown>) => {
   return o as unknown as AdminSubmission;
 };
 
-export type Queue = 'review' | 'flagged' | 'metrics' | 'tracking' | 'held' | 'closed' | 'payable' | 'paid';
+export type Queue = 'review' | 'flagged' | 'metrics' | 'tracking' | 'held' | 'closed' | 'payable' | 'paid' | 'topup';
 const QUEUE_FILTER: Record<Queue, SubStatus[]> = {
   review: ['pending_review'], flagged: ['flagged'], metrics: ['approved'], tracking: ['tracking'], held: ['tracking'], closed: ['rejected', 'needs_changes'],
-  payable: ['approved', 'tracking'], paid: ['completed'],
+  payable: ['approved', 'tracking'], paid: ['completed'], topup: ['completed'],
 };
 
 export const heldValue = (s: { views?: number | null; qualified_views: number; cpm: number }) =>
@@ -633,3 +633,16 @@ export const sendBroadcast = (b: { segment: Segment; title: string; body: string
   rpc<{ id: string; notified: number; emailed: number }>('admin_broadcast', { p_segment: b.segment, p_title: b.title, p_body: b.body, p_link: b.link, p_email: b.email });
 export type BroadcastLog = { at: string; segment: Segment; title: string; notified: number; emailed: number };
 export const listBroadcasts = () => rpc<BroadcastLog[]>('admin_broadcasts', {});
+
+// ── Views naik (0102): growth on paid clips, auto top-ups waiting for an admin, or held by the fraud filters ──
+export type Topup = { submission_id: string; creator_id: string; creator_username: string | null; creator_founding: boolean; campaign_id: string;
+  campaign_title: string; platform: string; post_url: string; cpm: number; paid_views: number; paid_amount: number; latest_views: number | null;
+  last_metrics_at: string | null; pending_views: number; pending_amount: number; pending_since: string | null; hold_reason: string | null; held_amount: number };
+export async function fetchTopups(): Promise<Topup[]> {
+  const rows = await rpc<Record<string, unknown>[]>('admin_topups', {});
+  return (rows ?? []).map((r) => ({ ...r, cpm: Number(r.cpm), paid_views: Number(r.paid_views), paid_amount: Number(r.paid_amount),
+    latest_views: r.latest_views == null ? null : Number(r.latest_views), pending_views: Number(r.pending_views), pending_amount: Number(r.pending_amount),
+    held_amount: Number(r.held_amount) })) as Topup[];
+}
+export const decideTopups = (ids: string[], approve: boolean, reason: string | null) =>
+  rpc<number>('admin_topup_decide', { p_submission_ids: ids, p_approve: approve, p_reason: reason });

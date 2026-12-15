@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import {
   fetchCheckLog, fetchChecks, fetchCreatorLogs, fetchHistory, runCheck, type SubmissionCheck, getSubmission, listSubmissions, creditSubmission, approveSubmission, proofUrl, readPublicViews, type PublicViews, qualifyViews, recordMetrics, reviewSubmission, forfeitSubmission, heldValue, getReviewPresets, setReviewPresets, type ReviewPresets,
-  type AdminSubmission, type Queue, type SubStatus, fetchCampaignHashtag, type CheckDetails,
+  type AdminSubmission, type Queue, type SubStatus, fetchCampaignHashtag, type CheckDetails, fetchTopups, decideTopups, type Topup,
 } from '../lib/api';
 import { fairness, previewEarnings, signals, typicalEngagement, type CheckPoint, type Fairness } from '../lib/engine';
 import { adminError } from '../lib/errors';
@@ -16,7 +16,7 @@ const STATUS: Record<SubStatus, { label: string; tone: string }> = {
   rejected: { label: 'Ditolak', tone: 'danger' }, completed: { label: 'Masuk saldo', tone: 'success' },
 };
 const TABS: Record<'review' | 'performance', { q: Queue; label: string }[]> = {
-  review: [{ q: 'review', label: 'Perlu review' }, { q: 'payable', label: 'Siap dibayar' }, { q: 'paid', label: 'Sudah dibayar' }, { q: 'flagged', label: 'Ditandai' }, { q: 'closed', label: 'Ditolak / revisi' }],
+  review: [{ q: 'review', label: 'Perlu review' }, { q: 'payable', label: 'Siap dibayar' }, { q: 'paid', label: 'Sudah dibayar' }, { q: 'topup', label: 'Views naik' }, { q: 'flagged', label: 'Ditandai' }, { q: 'closed', label: 'Ditolak / revisi' }],
   performance: [{ q: 'held', label: 'Ditahan (prioritas)' }, { q: 'metrics', label: 'Belum ada metrik' }, { q: 'tracking', label: 'Dilacak' }, { q: 'flagged', label: 'Ditandai' }],
 };
 const PRESETS: Partial<Record<SubStatus, string[]>> = {
@@ -40,7 +40,7 @@ export function Submissions({ mode }: { mode: 'review' | 'performance' }) {
   const [search, setSearch] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [editPresets, setEditPresets] = useState(false);
-  const list = useLoad(() => listSubmissions(queue, search), [queue, search]);
+  const list = useLoad(() => (queue === 'topup' ? Promise.resolve([] as AdminSubmission[]) : listSubmissions(queue, search)), [queue, search]);
 
   useEffect(() => { setSelected(null); }, [queue, mode]);
   const after = async () => { await list.reload(); refreshCounts(); };
@@ -63,10 +63,10 @@ export function Submissions({ mode }: { mode: 'review' | 'performance' }) {
       <div className="tabs" role="tablist">
         {tabs.map((t) => (
           <button key={t.q} role="tab" aria-selected={queue === t.q} className={`tab ${queue === t.q ? 'on' : ''}`}
-            onClick={() => setParams({ q: t.q })}>{t.label}{queue === t.q && list.data ? <span className="count">{list.data.length}</span> : null}</button>
+            onClick={() => setParams({ q: t.q })}>{t.label}{queue === t.q && list.data && t.q !== 'topup' ? <span className="count">{list.data.length}</span> : null}</button>
         ))}
       </div>
-      <div className="split">
+      {queue === 'topup' ? <Topups search={search} onChanged={refreshCounts} /> : <div className="split">
         <div className="list">
           {list.error ? <div className="notice error" style={{ margin: 12 }}>{list.error}</div> : null}
           {list.data && !list.data.length ? <div className="empty">Tidak ada submission di antrian ini.</div> : null}
@@ -85,7 +85,7 @@ export function Submissions({ mode }: { mode: 'review' | 'performance' }) {
         <div className="detail">
           {selected ? <Detail key={selected} id={selected} mode={mode} onChanged={after} /> : <div className="empty">Pilih submission dari daftar.</div>}
         </div>
-      </div>
+      </div>}
     </>
   );
 }
@@ -587,6 +587,72 @@ function QualifyPanel({ s, metrics, onDone }: { s: AdminSubmission; metrics: { i
       {error ? <div className="notice error">{error}</div> : null}
       {ok ? <div className="notice ok">{ok}</div> : null}
       <div className="actions"><button className="btn" onClick={save} disabled={busy || !valid}>{busy ? 'Menyimpan…' : 'Simpan qualified views'}</button></div>
+    </div>
+  );
+}
+
+// "Views naik" (0102): paid clips whose views kept growing. Auto top-ups sit in the creator's balance as held until
+// approved here; growth the fraud filters held back is shown with the reason and credited at the latest views on approval.
+function Topups({ search, onChanged }: { search: string; onChanged: () => void }) {
+  const d = useLoad(fetchTopups, []);
+  const [pick, setPick] = useState<Set<string>>(new Set());
+  const [reason, setReason] = useState('');
+  const [rejecting, setRejecting] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const q = search.trim().toLowerCase();
+  const rows = (d.data ?? []).filter((t) => !q || [t.campaign_title, t.creator_username, t.post_url].some((x) => x?.toLowerCase().includes(q)));
+  const toggle = (id: string) => setPick((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const clean = rows.filter((t) => !t.hold_reason).map((t) => t.submission_id);
+  const ids = [...pick].filter((id) => rows.some((t) => t.submission_id === id));
+  const total = rows.filter((t) => pick.has(t.submission_id)).reduce((a, t) => a + t.pending_amount + t.held_amount, 0);
+  const go = async (approve: boolean) => {
+    setBusy(true); setErr(null);
+    try { await decideTopups(ids, approve, approve ? null : reason.trim()); setPick(new Set()); setReason(''); setRejecting(false); await d.reload(); onChanged(); }
+    catch (e) { setErr(adminError(e)); } finally { setBusy(false); }
+  };
+  return (
+    <div className="card" style={{ padding: 16 }}>
+      <p className="sub" style={{ marginTop: 0 }}>Klip yang sudah dibayar tapi views-nya terus naik. Tambahan yang lolos pengecekan otomatis sudah masuk saldo kreator sebagai <b>tertahan</b> dan memotong budget; baru bisa ditarik setelah kamu setujui. Yang <b>ditahan filter</b> belum dihitung sama sekali.</p>
+      {d.error ? <div className="notice error">{d.error}</div> : null}
+      {err ? <div className="notice error">{err}</div> : null}
+      {d.data && !rows.length ? <div className="empty">Belum ada tambahan views yang perlu dicek.</div> : null}
+      {rows.length ? (
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', alignItems: 'center', margin: '12px 0' }}>
+          <button className="btn secondary" onClick={() => setPick(new Set(clean))} disabled={!clean.length}>Pilih semua yang lolos ({clean.length})</button>
+          <button className="btn secondary" onClick={() => setPick(new Set())} disabled={!ids.length}>Kosongkan</button>
+          <span className="sub" style={{ marginLeft: 'auto' }}>{ids.length} dipilih · {idr(total)}</span>
+          <button className="btn" disabled={!ids.length || busy} onClick={() => go(true)}>Setujui</button>
+          <button className="btn danger" disabled={!ids.length || busy} onClick={() => setRejecting((x) => !x)}>Tolak</button>
+        </div>
+      ) : null}
+      {rejecting ? (
+        <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+          <input placeholder="Alasan (dilihat kreator), mis. views terindikasi bot" value={reason} onChange={(e) => setReason(e.target.value)} style={{ flex: 1 }} />
+          <button className="btn danger" disabled={!reason.trim() || busy} onClick={() => go(false)}>Tolak {ids.length} klip</button>
+        </div>
+      ) : null}
+      <div className="table-wrap">
+        <table className="table">
+          <thead><tr><th></th><th>Kreator · campaign</th><th>Dibayar</th><th>Views terbaru</th><th>Tambahan</th><th>Status</th></tr></thead>
+          <tbody>
+            {rows.map((t) => {
+              const add = t.hold_reason ? t.held_amount : t.pending_amount;
+              const addViews = t.hold_reason ? Math.max(0, (t.latest_views ?? 0) - t.paid_views - t.pending_views) : t.pending_views;
+              return (
+                <tr key={t.submission_id}>
+                  <td><input type="checkbox" checked={pick.has(t.submission_id)} onChange={() => toggle(t.submission_id)} /></td>
+                  <td>{t.creator_founding ? <><Founding /> </> : null}@{t.creator_username ?? '—'}<div className="sub">{t.campaign_title} · {t.platform} · <a href={t.post_url} target="_blank" rel="noreferrer">buka</a></div></td>
+                  <td>{num(t.paid_views)} views<div className="sub">{idr(t.paid_amount)}</div></td>
+                  <td>{t.latest_views == null ? '—' : num(t.latest_views)}<div className="sub">dicek {ago(t.last_metrics_at)}</div></td>
+                  <td><b>+{idr(add)}</b><div className="sub">+{num(addViews)} views</div></td>
+                  <td>{t.hold_reason ? <span className="badge warning">Ditahan: {t.hold_reason}</span> : <span className="badge blue">Lolos cek · tertahan {ago(t.pending_since)}</span>}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
