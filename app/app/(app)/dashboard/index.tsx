@@ -26,6 +26,8 @@ import { MenuButton } from '@/components/SideMenu';
 import { unreadCount } from '@/features/notifications/api';
 import { CommunityModal } from '@/features/community/CommunityModal';
 import { Announcements } from '@/features/announcements/Announcements';
+import { fetchPayoutMethod, fetchPlatforms } from '@/features/creator/api';
+import { SetupChecklist } from '@/features/creator/SetupChecklist';
 
 const STATUS_NOTE: Record<string, string> = {
   verified: 'Akun sedang ditinjau (maks. 1x24 jam).',
@@ -41,15 +43,19 @@ const CATEGORIES = FILTER_CATEGORIES, TYPES = FILTER_TYPES, SORTS = FEED_SORTS;
 export default function Home() {
   const { account } = useAuth();
   const q = useQuery(async () => {
-    const [mine, unread, balance, subs, level] = await Promise.all([fetchMyCampaigns().catch(() => [] as MyCampaign[]),
+    const uid = account?.id;
+    const [mine, unread, balance, subs, level, plats, payout] = await Promise.all([fetchMyCampaigns().catch(() => [] as MyCampaign[]),
       unreadCount().catch(() => 0), fetchAvailable().catch(() => 0), fetchMySubmissions(undefined, 200).catch(() => []),
-      fetchTierProgress().catch(() => null)]);
+      fetchTierProgress().catch(() => null), uid ? fetchPlatforms(uid).catch(() => null) : null, uid ? fetchPayoutMethod(uid).catch(() => undefined) : undefined]);
+    // null/undefined = couldn't load → don't nag with a false "not done".
+    const setup = plats === null || payout === undefined ? null
+      : { verified: plats.some((p) => !!p.verified_at), payout: !!payout, joined: mine.length > 0 || subs.length > 0 };
     return {
-      unread, balance, level, subs,
+      unread, balance, level, subs, setup,
       reviewing: subs.filter((s) => s.status === 'pending_review').length,
       campaigns: mine.filter((m) => m.status === 'joined' && m.campaign).map((m) => ({ value: m.campaign!.id, label: m.campaign!.title })),
     };
-  }, []);
+  }, [account?.id]);
   const [hello] = useState(() => pickGreeting());   // a new greeting each time the app is opened
   const d = q.data;
 
@@ -74,6 +80,7 @@ export default function Home() {
 
       <Announcements style={{ marginTop: space.md, marginBottom: space.md }} />
       <Hero balance={d?.balance ?? null} level={d?.level ?? null} reviewing={d?.reviewing ?? 0} />
+      {d?.setup && account?.status === 'active' ? <SetupChecklist s={d.setup} /> : null}
 
       <View style={styles.stats}>
         <Stat icon="eye" tint={color.link} label="Views" value={d?.level ? compact(d.level.views) : null} onPress={() => router.push('/performance')} />

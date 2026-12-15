@@ -17,6 +17,7 @@ type Props = {
   onResubmit?: () => void;
   onWithdraw?: () => void;
   onDispute?: () => void;
+  onSubmitNew?: () => void;   // rejected: post a fixed clip as a new submission
   onPress?: () => void;
 };
 
@@ -64,7 +65,7 @@ function alertText(s: MySubmission): string | null {
   return null;
 }
 
-export function SubmissionRow({ s, showCampaign, onResubmit, onWithdraw, onDispute, onPress }: Props) {
+export function SubmissionRow({ s, showCampaign, onResubmit, onWithdraw, onDispute, onSubmitNew, onPress }: Props) {
   const st = SUBMISSION_STATUS[s.status];
   const views = s.raw_views ?? s.check_views ?? null;
   const pay = payout(s, views);
@@ -147,6 +148,12 @@ export function SubmissionRow({ s, showCampaign, onResubmit, onWithdraw, onDispu
           ? <Text style={styles.reason}>Views tidak bisa dilacak sampai postingan publik kembali.</Text> : null}
         {!reason && s.status === 'pending_review' ? <Text style={styles.meta}>{st.note}</Text> : null}
 
+        {onSubmitNew ? (
+          <Pressable onPress={onSubmitNew} accessibilityRole="button" style={({ pressed }) => [styles.retry, pressed && { opacity: 0.8 }]}>
+            <Feather name="refresh-cw" size={15} color={color.text} />
+            <Text style={styles.retryText}>Perbaiki & submit klip baru</Text>
+          </Pressable>
+        ) : null}
         {onResubmit || onWithdraw || onDispute ? (
           <View style={styles.actions}>
             {onResubmit ? <Action label="Kirim ulang" onPress={onResubmit} /> : null}
@@ -197,6 +204,8 @@ const styles = StyleSheet.create({
   barText: { fontFamily: font.semibold, fontSize: 14 },
   meta: { ...type.caption, color: color.textMuted },
   reason: { ...type.caption, color: color.warning },
+  retry: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, height: 44, borderRadius: radius.sm, borderWidth: 1, borderColor: color.border, backgroundColor: color.bg },
+  retryText: { ...type.label, color: color.text },
   actions: { flexDirection: 'row', gap: space.xl, flexWrap: 'wrap' },
   action: { ...type.label, color: color.link },
 });

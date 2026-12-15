@@ -65,11 +65,26 @@ export default function ReferralScreen() {
           <View style={{ flex: 1 }}>
             <Text style={styles.rowTitle}>{f.name}</Text>
             <Text style={styles.rowMeta}>Bergabung {dateLabel(f.joined_at)}</Text>
+            {!f.rewarded ? <Progress clips={Number(f.clips ?? 0)} paid={!!f.paid} /> : null}
           </View>
           <Text style={[styles.badge, f.rewarded ? styles.badgeOk : null]}>{f.rewarded ? `+${idr(r.bonus)}` : 'Belum cair'}</Text>
         </View>
       )) : <Text style={styles.empty}>Belum ada teman.</Text>}
     </Screen>
+  );
+}
+
+// Where an invited friend stands: 3 accepted clips, then their first withdrawal paid.
+function Progress({ clips, paid }: { clips: number; paid: boolean }) {
+  const next = clips < 3 ? `${3 - clips} klip diterima lagi` : !paid ? 'Tinggal pencairan pertamanya' : 'Bonus segera masuk';
+  return (
+    <View style={styles.prog}>
+      <View style={styles.progBar}>
+        {[0, 1, 2].map((i) => <View key={i} style={[styles.progSeg, i < clips && styles.progOn]} />)}
+        <View style={[styles.progSeg, paid && styles.progOn]} />
+      </View>
+      <Text style={styles.progText}>{Math.min(clips, 3)}/3 klip · {next}</Text>
+    </View>
   );
 }
 
@@ -97,5 +112,10 @@ const styles = StyleSheet.create({
   rowMeta: { ...type.caption, color: color.textMuted },
   badge: { ...type.caption, color: color.textSecondary, paddingHorizontal: space.sm, paddingVertical: 3, borderRadius: radius.pill, backgroundColor: color.surfaceRaised, overflow: 'hidden' },
   badgeOk: { color: color.success, backgroundColor: color.successSoft },
+  prog: { marginTop: space.sm, gap: 6 },
+  progBar: { flexDirection: 'row', gap: 4 },
+  progSeg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: color.border },
+  progOn: { backgroundColor: color.link },
+  progText: { ...type.caption, color: color.textSecondary },
   empty: { ...type.body, color: color.textMuted },
 });

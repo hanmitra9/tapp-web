@@ -5,6 +5,7 @@ import { dt, toLocalInput } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
 import { DiscordCard } from './DiscordCard';
 import { DiscordPayoutCard } from './DiscordPayoutCard';
+import { BroadcastCard } from './BroadcastCard';
 
 const AUD: Record<Announcement['audience'], string> = { creator: 'Kreator', brand: 'Brand', all: 'Semua' };
 const TONE: Record<Announcement['tone'], { label: string; cls: string }> = { info: { label: 'Info', cls: '' }, success: { label: 'Kabar baik', cls: 'success' }, warning: { label: 'Penting', cls: 'warning' } };
@@ -47,6 +48,7 @@ export function Announcements() {
   return (
     <>
       <div className="page-head"><div><h1>Pengumuman</h1><p className="sub">Discord untuk campaign baru, dan banner di atas beranda kreator dan/atau brand. Maksimal 3 tampil sekaligus (terbaru dulu). Tiap orang bisa menutupnya.</p></div></div>
+      <BroadcastCard />
       <DiscordCard />
       <DiscordPayoutCard />
       <form className="card section" onSubmit={save} style={{ display: 'grid', gap: 12 }}>

@@ -10,6 +10,9 @@ export async function openNotification(data: Record<string, unknown> | undefined
   if (d.type === 'earnings_update' || d.type === 'referral') return router.navigate('/dashboard/earnings');
   if (d.type === 'first_clip_reminder' && typeof d.campaign_id === 'string') return router.push({ pathname: '/take/[id]', params: { id: d.campaign_id } });
   if (d.type === 'verify_reminder') return router.push('/profile/socials');
+  if (d.type === 'performance_milestone' && typeof d.campaign_id === 'string') return router.push({ pathname: '/workspace/[id]', params: { id: d.campaign_id } });
+  // Admin broadcast (0099): optional in-app path, validated server-side as a relative path.
+  if (d.type === 'broadcast') return typeof d.link === 'string' && d.link.startsWith('/') ? router.push(d.link as never) : router.push('/notifications');
   if (d.type === 'campaign_deadline' && typeof d.campaign_id === 'string') return router.push({ pathname: '/workspace/[id]', params: { id: d.campaign_id } });
   if (typeof d.ticket_id === 'string' || typeof d.dispute_id === 'string') return router.push('/help');
   if (typeof d.payout_id === 'string') return router.push('/payouts');

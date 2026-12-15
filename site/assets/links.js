@@ -141,3 +141,21 @@
     + '<span class="wb-go">Daftar <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
   document.body.insertBefore(a, document.body.firstChild);
 })();
+
+// First-party page-view counter (0099): anonymous browser id + page + where the visit came from. No cookies, no names,
+// no IPs stored. Shown in Admin → Dashboard → Traffic website.
+(function () {
+  try {
+    var c = window.TAPP_CONFIG || {};
+    if (!c.SUPABASE_URL || !c.SUPABASE_ANON_KEY || navigator.webdriver || /bot|crawl|spider|lighthouse/i.test(navigator.userAgent)) return;
+    var ls = window.localStorage, vid = ls.getItem('tapp:vid');
+    if (!vid) { vid = (crypto.randomUUID ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now()); ls.setItem('tapp:vid', vid); }
+    var q = new URLSearchParams(location.search), ref = '';
+    try { var h = document.referrer ? new URL(document.referrer).hostname : ''; ref = h && h !== location.hostname ? h.replace(/^www\./, '') : ''; } catch (e) { /* bad referrer */ }
+    var body = { p_path: location.pathname.replace(/\.html$/, '').replace(/\/index$/, '/') || '/', p_ref: ref || null, p_vid: vid,
+      p_utm_source: q.get('utm_source'), p_utm_medium: q.get('utm_medium'), p_utm_campaign: q.get('utm_campaign'),
+      p_device: matchMedia('(max-width: 760px)').matches ? 'mobile' : 'desktop' };
+    fetch(c.SUPABASE_URL + '/rest/v1/rpc/track_visit', { method: 'POST', keepalive: true,
+      headers: { apikey: c.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(function () {});
+  } catch (e) { /* storage blocked: skip */ }
+})();

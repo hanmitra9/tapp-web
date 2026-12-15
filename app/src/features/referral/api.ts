@@ -38,7 +38,7 @@ export async function claimPendingReferral() {
 
 export type Referral = {
   code: string; bonus: number; invited: number; rewarded: number; available: number; earned: number;
-  friends: { name: string; joined_at: string; rewarded: boolean }[];
+  friends: { name: string; joined_at: string; rewarded: boolean; clips?: number; paid?: boolean }[];
 };
 export async function fetchReferral(): Promise<Referral> {
   const { data, error } = await supabase.rpc('my_referral');

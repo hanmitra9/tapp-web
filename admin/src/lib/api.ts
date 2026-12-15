@@ -605,3 +605,23 @@ export const payoutDiscordStatus = () => rpc<PayoutDiscordStatus>('admin_discord
 export const setPayoutDiscord = (url: string | null, enabled: boolean | null) =>
   rpc<PayoutDiscordStatus>('admin_set_discord_payout', { p_url: url, p_enabled: enabled });
 export const payoutDiscordTest = () => rpc<number>('admin_discord_payout_test', {});
+
+// Website traffic (0099): first-party page views from tappcreators.com.
+export type SiteStats = { days: number; views: number; visitors: number; mobile_pct: number; signups: number;
+  daily: { day: string; views: number; visitors: number; signups: number }[];
+  pages: { path: string; views: number; visitors: number }[]; sources: { source: string; visitors: number }[] };
+export const fetchSiteStats = (days: number) => rpc<SiteStats>('admin_site_stats', { p_days: days });
+
+// Client error log (0099): crashes and unexpected errors from the app, grouped by message.
+export type ClientError = { message: string; code: string | null; context: string | null; hits: number; users: number; first_at: string; last_at: string;
+  resolved: boolean; path: string | null; stack: string | null; ua: string | null };
+export const fetchClientErrors = (days: number) => rpc<ClientError[]>('admin_client_errors', { p_days: days });
+export const resolveClientError = (message: string) => rpc<number>('admin_resolve_client_error', { p_message: message });
+
+// Broadcast (0099): in-app notification + push (+ optional email) to a creator segment.
+export type Segment = 'all' | 'unverified' | 'no_payout' | 'no_clip' | 'founding';
+export const broadcastPreview = (segment: Segment) => rpc<{ recipients: number; emailable: number }>('admin_broadcast_preview', { p_segment: segment });
+export const sendBroadcast = (b: { segment: Segment; title: string; body: string; link: string | null; email: boolean }) =>
+  rpc<{ id: string; notified: number; emailed: number }>('admin_broadcast', { p_segment: b.segment, p_title: b.title, p_body: b.body, p_link: b.link, p_email: b.email });
+export type BroadcastLog = { at: string; segment: Segment; title: string; notified: number; emailed: number };
+export const listBroadcasts = () => rpc<BroadcastLog[]>('admin_broadcasts', {});

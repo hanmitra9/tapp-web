@@ -11,8 +11,26 @@ import { NetworkProvider } from '@/providers/NetworkProvider';
 import { color } from '@/theme/tokens';
 import { trackAppOpened } from '@/lib/analytics';
 import { captureReferral } from '@/features/referral/api';
+import { installErrorLog, logClientError } from '@/lib/errorLog';
+import { Pressable, Text, View } from 'react-native';
+import { type ErrorBoundaryProps } from 'expo-router';
 
 captureReferral();
+installErrorLog();
+
+// A screen crashed: log it and offer a retry instead of a blank page.
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => { logClientError(error, 'render'); }, [error]);
+  return (
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 14, backgroundColor: color.bg }}>
+      <Text style={{ color: color.text, fontSize: 18, fontWeight: '600' }}>Halaman ini bermasalah</Text>
+      <Text style={{ color: color.textSecondary, fontSize: 14, textAlign: 'center' }}>Tim TAPP sudah otomatis menerima laporannya. Coba muat ulang.</Text>
+      <Pressable onPress={retry} accessibilityRole="button" style={{ paddingHorizontal: 22, height: 44, borderRadius: 12, backgroundColor: color.blue, alignItems: 'center', justifyContent: 'center' }}>
+        <Text style={{ color: '#fff', fontWeight: '600' }}>Coba lagi</Text>
+      </Pressable>
+    </View>
+  );
+}
 
 // Navigation containers stay transparent so the page background (src/lib/webStyles.ts) shows through.
 const NAV_THEME = { ...DarkTheme, colors: { ...DarkTheme.colors, background: 'transparent', card: 'transparent', primary: color.blue } };

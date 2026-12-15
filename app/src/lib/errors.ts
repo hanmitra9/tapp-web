@@ -1,3 +1,4 @@
+import { logClientError } from '@/lib/errorLog';
 // Maps Supabase auth errors and TAPP RPC codes (raised in SQL) to user-facing copy.
 const COPY: Record<string, string> = {
   // auth
@@ -93,6 +94,7 @@ export function errorMessage(err: unknown): string {
   if (domain && COPY[domain]) return COPY[domain]!;
   if (msg.startsWith('creator_not_eligible')) return 'Akunmu belum disetujui untuk ikut campaign.';
   if (/token has expired|otp.*(invalid|expired)|invalid.*token/i.test(msg)) return 'Kode tidak valid atau sudah kedaluwarsa. Minta kode baru.';
+  logClientError(err, 'unmapped');   // the creator saw the generic message: record what actually happened
   return 'Terjadi kesalahan. Coba lagi.';
 }
 

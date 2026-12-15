@@ -132,6 +132,7 @@ export default function Workspace() {
                     <View key={s.id} style={{ width: cardW }} {...web('snap')}>
                       <SubmissionRow s={s}
                         onResubmit={s.status === 'needs_changes' && !block ? () => submit(s.id) : undefined}
+                        onSubmitNew={s.status === 'rejected' && !block ? () => router.push({ pathname: '/take/[id]', params: { id: c.id } }) : undefined}
                         onWithdraw={s.status === 'pending_review' || s.status === 'needs_changes' ? () => withdraw(s.id) : undefined}
                         onDispute={s.status === 'rejected' || s.status === 'flagged'
                           ? () => router.push({ pathname: '/dispute', params: { submission: s.id, reason: s.review_reason ?? '' } }) : undefined} />
