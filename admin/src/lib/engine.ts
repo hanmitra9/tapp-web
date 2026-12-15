@@ -17,7 +17,7 @@ export function previewEarnings(i: EngineInput) {
 export type Metric = { id: string; captured_at: string; views: number; likes: number; comments: number; shares: number; saves: number; source: string };
 
 // Heuristic review signals. They inform the reviewer; they never change numbers automatically.
-export function signals(m: Metric[], followers: number | null): { level: 'warn' | 'info'; text: string }[] {
+export function signals(m: Metric[], _followers: number | null): { level: 'warn' | 'info'; text: string }[] {
   const out: { level: 'warn' | 'info'; text: string }[] = [];
   const [last, prev] = m;
   if (!last) return out;
@@ -28,7 +28,6 @@ export function signals(m: Metric[], followers: number | null): { level: 'warn' 
     if (last.views / prev.views >= 10 && hours <= 24) out.push({ level: 'warn', text: `Views naik ${Math.round(last.views / prev.views)}× dalam ${Math.max(1, Math.round(hours))} jam.` });
     if (last.views < prev.views) out.push({ level: 'warn', text: 'Views turun dibanding snapshot sebelumnya — cek apakah data salah input atau views dihapus platform.' });
   }
-  if (followers && followers > 0 && last.views / followers > 50) out.push({ level: 'info', text: `Views ${Math.round(last.views / followers)}× jumlah followers (viral atau perlu dicek).` });
   return out;
 }
 
@@ -45,7 +44,7 @@ export function typicalEngagement(points: CheckPoint[][]): number | null {
 }
 
 // Heuristics only: they explain why a clip deserves a closer look; the admin decides. 100 = nothing unusual.
-export function fairness(log: CheckPoint[], followers: number | null, creatorTypical: number | null): Fairness {
+export function fairness(log: CheckPoint[], _followers: number | null, creatorTypical: number | null): Fairness {
   const pts = log.filter((p) => p.views != null).sort((a, b) => a.checked_at.localeCompare(b.checked_at));
   const last = pts.at(-1);
   if (!last || (last.views ?? 0) < 1000) return { score: 100, label: 'Belum cukup data', tone: '', reasons: ['Views masih di bawah 1.000 — penilaian dimulai setelah ada data cukup.'] };
@@ -69,7 +68,6 @@ export function fairness(log: CheckPoint[], followers: number | null, creatorTyp
   }
   const peak = Math.max(...pts.map((p) => p.views!));
   if (peak > 0 && v < peak * 0.9) { score -= 30; reasons.push(`Views turun dari ${peak.toLocaleString('id-ID')} ke ${v.toLocaleString('id-ID')} — platform mungkin menghapus views palsu.`); }
-  if (followers && followers > 0 && v / followers > 100) { score -= 10; reasons.push(`Views ${Math.round(v / followers)}× jumlah followers — bisa viral, cek polanya.`); }
   if (pts.length < 2) reasons.push('Baru 1 catatan views; pola pertumbuhan terlihat setelah dicek ulang otomatis tiap 6 jam.');
   score = Math.max(0, Math.min(100, score));
   const label = score >= 75 ? 'Wajar' : score >= 50 ? 'Perlu dicek' : 'Mencurigakan';

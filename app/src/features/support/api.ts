@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { myId, supabase } from '@/lib/supabase';
 
 export type TicketCategory = 'account' | 'campaign' | 'submission' | 'earnings' | 'payout' | 'other';
 export type Ticket = { id: string; category: TicketCategory; subject: string; body: string; status: 'open' | 'pending' | 'resolved' | 'closed';
@@ -14,9 +14,10 @@ export const TICKET_STATUS = { open: 'Terkirim', pending: 'Menunggu balasanmu', 
 export const DISPUTE_STATUS = { open: 'Terkirim', under_review: 'Ditinjau', resolved: 'Diterima', rejected: 'Ditolak' } as const;
 
 export async function fetchHelp(): Promise<{ tickets: Ticket[]; disputes: Dispute[] }> {
+  const uid = await myId();
   const [t, d] = await Promise.all([
-    supabase.from('support_tickets').select('id, category, subject, body, status, admin_reply, replied_at, created_at').order('created_at', { ascending: false }).limit(50),
-    supabase.from('disputes').select('id, submission_id, payout_request_id, reason, status, resolution, created_at').order('created_at', { ascending: false }).limit(50),
+    supabase.from('support_tickets').select('id, category, subject, body, status, admin_reply, replied_at, created_at').eq('user_id', uid).order('created_at', { ascending: false }).limit(50),
+    supabase.from('disputes').select('id, submission_id, payout_request_id, reason, status, resolution, created_at').eq('raised_by', uid).order('created_at', { ascending: false }).limit(50),
   ]);
   if (t.error) throw t.error;
   if (d.error) throw d.error;

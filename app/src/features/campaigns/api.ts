@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { myId, supabase } from '@/lib/supabase';
 import type { Platform } from '@/features/creator/options';
 
 export type Sort = 'recommended' | 'newest' | 'cpm' | 'deadline';
@@ -123,7 +123,7 @@ export type MyCampaign = {
 };
 export async function fetchMyCampaigns(): Promise<MyCampaign[]> {
   const { data, error } = await supabase.from('campaign_creators')
-    .select('id, status, joined_at, campaign:campaigns(id, title, status, cpm, submission_deadline, brand:brands(name))')
+    .select('id, status, joined_at, campaign:campaigns(id, title, status, cpm, submission_deadline, brand:brands(name))').eq('creator_id', await myId())
     .order('joined_at', { ascending: false });
   if (error) throw error;
   return data as unknown as MyCampaign[];

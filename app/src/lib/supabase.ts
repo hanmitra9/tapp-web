@@ -22,3 +22,12 @@ AppState.addEventListener('change', (state) => {
   if (state === 'active') supabase.auth.startAutoRefresh();
   else supabase.auth.stopAutoRefresh();
 });
+
+// The signed-in user's id. Admin accounts can read every creator's rows under RLS, so creator screens
+// must filter on this explicitly instead of trusting RLS to narrow the result to "mine".
+export async function myId(): Promise<string> {
+  const { data } = await supabase.auth.getSession();
+  const id = data.session?.user.id;
+  if (!id) throw new Error('not_signed_in');
+  return id;
+}

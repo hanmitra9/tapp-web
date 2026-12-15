@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { myId, supabase } from '@/lib/supabase';
 
 export type PayoutStatus = 'requested' | 'reviewing' | 'approved' | 'processing' | 'paid' | 'rejected';
 export type Payout = {
@@ -29,7 +29,7 @@ export const paidTotal = (rows: Payment[]) => rows.reduce((a, p) => a + p.net_am
 
 export async function fetchPayouts(): Promise<Payout[]> {
   const { data, error } = await supabase.from('payout_requests')
-    .select('*')
+    .select('*').eq('creator_id', await myId())
     .order('created_at', { ascending: false }).limit(50);
   if (error) throw error;
   return (data as Payout[]).map((p) => ({ ...p, amount: Number(p.amount), fee: Number(p.fee ?? 0), bonus: Number(p.bonus ?? 0), net_amount: Number(p.net_amount ?? p.amount) }));
