@@ -1,7 +1,6 @@
-import { FoundingPill } from '@/components/FoundingBadge';
 import Feather from '@expo/vector-icons/Feather';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { BarChart } from '@/components/BarChart';
 import { Header } from '@/components/Header';
@@ -14,22 +13,20 @@ import { compact, dateLabel, idr, num } from '@/lib/format';
 import { useAutoRefresh } from '@/lib/useAutoRefresh';
 import { useQuery } from '@/lib/useQuery';
 import { CostCard, HashtagReach, ViewsBreakdown } from '@/features/brand/ReportParts';
-import { ShareReport } from '@/features/brand/ShareReport';
 import { ForecastCard } from '@/features/brand/Forecast';
-import { Overview, Section, StatStrip, canExport, downloadCsv, printReport } from '@/features/brand/ui';
+import { Overview, Section, StatStrip } from '@/features/brand/ui';
 import { web } from '@/theme/web';
 import { color, radius, space, type, card } from '@/theme/tokens';
 import { BRAND_STATUS, CLIP_STATUS, fetchBrandCampaigns, fetchBrandDaily, fetchBrandSubmissions, fetchHashtagStats, fetchPlatformBreakdown,
   type Clip } from '@/features/brand/api';
 import { platformLabel, type Platform } from '@/features/creator/options';
 
-const TABS = [{ value: 'detail', label: 'Detail' }, { value: 'subs', label: 'Submission' }, { value: 'stats', label: 'Analitik' }, { value: 'clips', label: 'Klip' }];
+const TABS = [{ value: 'detail', label: 'Detail' }, { value: 'stats', label: 'Analitik' }, { value: 'clips', label: 'Klip' }];
 const RANGES = [{ value: '7', label: '7 hari' }, { value: '30', label: '30 hari' }, { value: '90', label: '90 hari' }];
-const FILTERS = [{ value: 'all', label: 'Semua' }, { value: 'review', label: 'Direview' }, { value: 'ok', label: 'Disetujui' }, { value: 'no', label: 'Ditolak' }];
 const dayLabel = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString('id-ID', { day: 'numeric', month: 'short' });
 const handle = (k: Clip) => `@${k.creator_username ?? 'kreator'}`;
 
-// Brand report for one campaign, in four tabs: Detail, Submission, Analitik, Klip. Read-only.
+// Brand report for one campaign, in three tabs: Detail, Analitik, Klip. Read-only.
 export default function BrandCampaignReport() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [tab, setTab] = useState('detail');
@@ -44,7 +41,6 @@ export default function BrandCampaignReport() {
   const daily = useQuery(() => fetchBrandDaily(id, Number(range)), [id, range]);
   const reloadAll = useCallback(async () => { await Promise.all([q.reload(), daily.reload()]); }, [q.reload, daily.reload]);
   useAutoRefresh(reloadAll);   // keeps the numbers fresh while the page is open
-  const subs = useMemo(() => (q.data?.subs ?? []).filter((k) => filter === 'all' || CLIP_STATUS[k.status]?.group === filter), [q.data, filter]);
 
   if (!q.data) return <Screen scroll={false}><Header title="Campaign" /><LoadState error={q.error} onRetry={q.reload} /></Screen>;
   const { c, platforms, tags } = q.data;
@@ -56,31 +52,6 @@ export default function BrandCampaignReport() {
   const funnel = [{ l: 'Kreator', v: c.creators_joined }, { l: 'Video masuk', v: c.submissions }, { l: 'Disetujui', v: c.approved }];
   const fmax = Math.max(1, ...funnel.map((f) => f.v));
 
-  function exportPdf() {
-    const all = q.data!.subs;
-    printReport({
-      title: c.title, subtitle: `${c.brand_name} · ${idr(c.cpm)} / 1K views · ${st.label}`,
-      kpis: [['Views terverifikasi', num(c.qualified_views)], ['Views mentah', num(c.raw_views)], ['Effective CPM', c.effective_cpm == null ? '—' : idr(c.effective_cpm)],
-        ['CPM asli', idr(c.cpm)], ['Budget', idr(c.budget)], ['Terpakai', idr(c.spent)], ['Total biaya', idr(c.total_cost)], ['Sisa budget', idr(c.remaining)],
-        ['Video masuk', num(c.submissions)], ['Disetujui', num(c.approved)], ['Kreator', num(c.creators_joined)],
-        ['Views hashtag', tags.length ? num(hashViews) : '—']],
-      tables: [
-        { title: 'Per platform', head: ['Platform', 'Video', 'Views', 'Biaya'], rows: platforms.map((p) => [platformLabel(p.platform as Platform), p.approved, num(p.qualified_views), idr(p.earned)]) },
-        { title: 'Klip terbaik', head: ['#', 'Kreator', 'Platform', 'Views lolos', 'Biaya'], rows: top.slice(0, 10).map((k, i) => [i + 1, handle(k), platformLabel(k.platform as Platform), num(k.qualified_views), idr(k.spend)]) },
-        { title: `Semua video (${all.length})`, head: ['Kreator', 'Platform', 'Status', 'Tanggal', 'Views', 'Lolos', 'Biaya'],
-          rows: all.map((k) => [handle(k), platformLabel(k.platform as Platform), CLIP_STATUS[k.status]?.label ?? k.status, k.published_at ? dateLabel(k.published_at) : '—', num(k.raw_views), num(k.qualified_views), idr(k.spend)]) },
-      ],
-    });
-  }
-
-  function exportCsv() {
-    downloadCsv(`${c.title.replace(/[^\w-]+/g, '_')}_submission.csv`, [
-      ['Kreator', 'Platform', 'Link', 'Status', 'Tanggal posting', 'Views', 'Views lolos', 'Biaya (Rp)'],
-      ...q.data!.subs.map((k) => [handle(k), platformLabel(k.platform as Platform), k.post_url, CLIP_STATUS[k.status]?.label ?? k.status,
-        k.published_at?.slice(0, 10) ?? '', k.raw_views, k.qualified_views, k.spend]),
-    ]);
-  }
-
   return (
     <Screen refreshControl={<RefreshControl refreshing={q.refreshing} onRefresh={async () => { await q.refresh(); await daily.refresh(); }} tintColor={color.blue} />}>
       <Header title="" />
@@ -91,16 +62,6 @@ export default function BrandCampaignReport() {
       <Text style={styles.title} accessibilityRole="header">{c.title}</Text>
       <Text style={styles.meta}>{idr(c.cpm)} / 1K views · {c.platforms.map((p) => platformLabel(p as Platform)).join(', ')}
         {c.submission_deadline ? ` · s/d ${dateLabel(c.submission_deadline)}` : ''}</Text>
-      {canExport ? (
-        <View style={styles.exportRow}>
-          <Pressable onPress={exportPdf} style={({ pressed }) => [styles.export, pressed && { opacity: 0.7 }]} accessibilityRole="button">
-            <Feather name="file-text" size={14} color={color.text} /><Text style={styles.exportText}>PDF</Text>
-          </Pressable>
-          <Pressable onPress={exportCsv} style={({ pressed }) => [styles.export, pressed && { opacity: 0.7 }]} accessibilityRole="button">
-            <Feather name="download" size={14} color={color.text} /><Text style={styles.exportText}>CSV</Text>
-          </Pressable>
-        </View>
-      ) : null}
 
       <View style={{ marginTop: space.lg }}><Segmented options={TABS} value={tab} onChange={setTab} /></View>
 
@@ -114,19 +75,10 @@ export default function BrandCampaignReport() {
             { label: 'Kreator', value: num(c.creators_joined), note: 'ikut campaign ini' },
           ]} />
           <ForecastCard campaignId={c.id} currentViews={hashViews} />
-          <ShareReport campaignId={c.id} title={c.title} />
           <Section title="Biaya">
             <CostCard spent={c.spent} fee={c.platform_fee} feePct={c.fee_pct} total={c.total_cost} effectiveCpm={c.effective_cpm} cpm={c.cpm} />
           </Section>
         </>
-      ) : null}
-
-      {tab === 'subs' ? (
-        <Section title={`${num(q.data.subs.length)} video`}>
-          <Segmented options={FILTERS} value={filter} onChange={setFilter} />
-          {!subs.length ? <Text style={styles.muted}>Belum ada video.</Text> : null}
-          <View style={{ gap: space.sm }}>{subs.map((k) => <SubRow key={k.submission_id} k={k} />)}</View>
-        </Section>
       ) : null}
 
       {tab === 'stats' ? (
@@ -202,26 +154,6 @@ export default function BrandCampaignReport() {
   );
 }
 
-function SubRow({ k }: { k: Clip }) {
-  const s = CLIP_STATUS[k.status] ?? { label: k.status, tone: 'neutral' as const };
-  return (
-    <Pressable onPress={() => Linking.openURL(k.post_url).catch(() => {})} accessibilityRole="link" style={({ pressed }) => [styles.row, pressed && { opacity: 0.7 }]}>
-      <View style={styles.avatar}><Text style={styles.avatarText}>{(k.creator_username ?? 'k').charAt(0).toUpperCase()}</Text></View>
-      <View style={{ flex: 1, gap: 2, minWidth: 0 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 }}>
-          <Text style={[styles.rowTitle, { flexShrink: 1 }]} numberOfLines={1}>{handle(k)}</Text>
-          {k.creator_founding ? <FoundingPill compact /> : null}
-        </View>
-        <Text style={styles.cap} numberOfLines={1}>{platformLabel(k.platform as Platform)} · {compact(k.raw_views)} views</Text>
-      </View>
-      <View style={{ alignItems: 'flex-end', gap: 4 }}>
-        <StatusBadge label={s.label} tone={s.tone} />
-        <Text style={styles.cap}>{k.spend ? idr(k.spend) : k.published_at ? dateLabel(k.published_at) : '—'}</Text>
-      </View>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
   headRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: -space.xl },
   brand: { ...type.label, color: color.textSecondary },
@@ -233,10 +165,6 @@ const styles = StyleSheet.create({
   cap: { ...type.caption, color: color.textMuted, fontVariant: ['tabular-nums'] },
   muted: { ...type.body, color: color.textMuted },
   more: { ...type.label, color: color.link, fontSize: 14 },
-  exportRow: { flexDirection: 'row', gap: space.sm, marginTop: space.md },
-  export: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md, paddingVertical: 7, borderRadius: radius.pill,
-    borderWidth: 1, borderColor: color.borderStrong },
-  exportText: { ...type.label, fontSize: 13, color: color.text },
   funnelRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   funnelLabel: { ...type.caption, color: color.textSecondary, width: 84 },
   funnelTrack: { flex: 1, height: 10, borderRadius: 5, backgroundColor: color.surfaceRaised, overflow: 'hidden' },
@@ -250,6 +178,4 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.lg, ...card },
   rowTitle: { ...type.label, color: color.text },
   rank: { ...type.heading, color: color.textMuted, width: 22, textAlign: 'center', fontVariant: ['tabular-nums'] },
-  avatar: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surfaceRaised },
-  avatarText: { ...type.label, color: color.textSecondary },
 });

@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
 import { Header } from '@/components/Header';
 import { Screen } from '@/components/Screen';
+import { useLayout } from '@/lib/useLayout';
 import { useQuery } from '@/lib/useQuery';
 import { useAuth } from '@/providers/AuthProvider';
 import { color, radius, space, type, card } from '@/theme/tokens';
@@ -23,16 +24,18 @@ export default function BrandAccount() {
     q.setData((xs) => xs?.map((b) => (b.id === id ? { ...b, [kind === 'daily' ? 'daily_report' : 'weekly_report']: on } : b)) ?? xs);
     try { await (kind === 'daily' ? setDailyReport : setWeeklyReport)(id, on); } catch (e) { setErr(errorMessage(e)); await q.reload(); } finally { setBusy(null); }
   }
+  const { isWide } = useLayout();
   const main = q.data?.[0];
   const email = session?.user.email ?? '';
+  const name = main?.name ?? (q.data ? email.split('@')[0] : '');
 
   return (
     <Screen inTabs>
       <Header title="Akun" back={false} />
       <LinearGradient colors={['#0F2C55', '#0B1830', '#0A0F1C']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.hero}>
-        <View style={styles.avatar}><Text style={styles.avatarText}>{(main?.name ?? email).charAt(0).toUpperCase()}</Text></View>
+        <View style={styles.avatar}><Text style={styles.avatarText}>{(name || email || '?').charAt(0).toUpperCase()}</Text></View>
         <View style={{ flex: 1, gap: 4 }}>
-          <Text style={styles.name} numberOfLines={1}>{main?.name ?? ' '}</Text>
+          <Text style={styles.name} numberOfLines={1}>{name || ' '}</Text>
           <Text style={styles.email} numberOfLines={1}>{email}</Text>
         </View>
         {main ? <Text style={styles.role}>{ROLE[main.role]}</Text> : null}
@@ -51,15 +54,17 @@ export default function BrandAccount() {
 
       <View style={styles.group}>
         <Text style={styles.groupTitle}>Laporan email</Text>
+        {q.data && !q.data.length ? <Text style={[styles.muted, styles.pad]}>Akun ini belum terhubung ke brand. Hubungi account manager.</Text> : null}
+        {q.error && !q.data ? <Text style={[styles.muted, styles.pad]}>Gagal memuat pengaturan. Muat ulang halaman untuk coba lagi.</Text> : null}
         {q.data?.map((b, i) => (
           <View key={`r-${b.id}`} style={styles.row}>
             <View style={styles.rowIcon}><Feather name="mail" size={16} color={color.link} /></View>
             <View style={{ flex: 1 }}>
               <Text style={styles.rowText}>{q.data!.length > 1 ? b.name : 'Email tiap pagi'}</Text>
-              <Text style={styles.muted}>08.00 WIB</Text>
+              <Text style={styles.muted}>Tiap hari 08.00 WIB</Text>
             </View>
             <Switch value={b.daily_report} disabled={busy === b.id} onValueChange={(on) => void toggle(b.id, on)}
-              trackColor={{ false: color.surfaceRaised, true: color.blue }} thumbColor={color.text} accessibilityLabel={`Laporan harian ${b.name}`} />
+              trackColor={{ false: color.surfaceRaised, true: color.blue }} thumbColor="#FFFFFF" {...{ activeThumbColor: '#FFFFFF' }} accessibilityLabel={`Laporan harian ${b.name}`} />
           </View>
         ))}
         {q.data?.map((b, i) => (
@@ -67,10 +72,10 @@ export default function BrandAccount() {
             <View style={styles.rowIcon}><Feather name="calendar" size={16} color={color.link} /></View>
             <View style={{ flex: 1 }}>
               <Text style={styles.rowText}>{q.data!.length > 1 ? `${b.name} · mingguan` : 'Email mingguan'}</Text>
-              <Text style={styles.muted}>Senin 07.45 WIB · views, klip terbaik, biaya, prediksi</Text>
+              <Text style={styles.muted}>Tiap Senin 07.45 WIB</Text>
             </View>
             <Switch value={b.weekly_report} disabled={busy === b.id} onValueChange={(on) => void toggle(b.id, on, 'weekly')}
-              trackColor={{ false: color.surfaceRaised, true: color.blue }} thumbColor={color.text} accessibilityLabel={`Laporan mingguan ${b.name}`} />
+              trackColor={{ false: color.surfaceRaised, true: color.blue }} thumbColor="#FFFFFF" {...{ activeThumbColor: '#FFFFFF' }} accessibilityLabel={`Laporan mingguan ${b.name}`} />
           </View>
         ))}
         {err ? <Text style={[styles.muted, { color: color.danger, padding: space.md }]}>{err}</Text> : null}
@@ -82,9 +87,12 @@ export default function BrandAccount() {
         <Action icon="rotate-ccw" label="Refund sisa budget" onPress={() => void Linking.openURL(`${BRAND_WA}?text=${encodeURIComponent(`Halo TAPP, saya mau refund sisa budget${main ? ` (${main.name})` : ''}.`)}`)} last />
       </View>
 
-      <Pressable onPress={signOut} accessibilityRole="button" style={({ pressed }) => [styles.out, pressed && { opacity: 0.7 }]}>
-        <Feather name="log-out" size={18} color={color.danger} /><Text style={styles.outText}>Keluar</Text>
-      </Pressable>
+      {/* Wide screens already have Keluar in the sidebar. */}
+      {!isWide ? (
+        <Pressable onPress={signOut} accessibilityRole="button" style={({ pressed }) => [styles.out, pressed && { opacity: 0.7 }]}>
+          <Feather name="log-out" size={18} color={color.danger} /><Text style={styles.outText}>Keluar</Text>
+        </Pressable>
+      ) : null}
     </Screen>
   );
 }
@@ -92,7 +100,7 @@ export default function BrandAccount() {
 function Action({ icon, label, onPress, last }: { icon: 'plus-circle' | 'message-circle' | 'rotate-ccw'; label: string; onPress: () => void; last?: boolean }) {
   return (
     <Pressable onPress={onPress} accessibilityRole="link" style={({ pressed }) => [styles.row, last && styles.rowLast, pressed && { backgroundColor: 'rgba(255,255,255,0.03)' }]}>
-      <View style={[styles.rowIcon, { backgroundColor: 'rgba(37,211,102,0.12)' }]}><Feather name={icon} size={16} color="#25D366" /></View>
+      <View style={styles.rowIcon}><Feather name={icon} size={16} color={color.link} /></View>
       <Text style={[styles.rowText, { flex: 1 }]}>{label}</Text>
       <Feather name="chevron-right" size={18} color={color.textMuted} />
     </Pressable>
@@ -114,6 +122,7 @@ const styles = StyleSheet.create({
   rowIcon: { width: 34, height: 34, borderRadius: 11, alignItems: 'center', justifyContent: 'center', backgroundColor: color.accentSoft },
   rowText: { ...type.label, color: color.text },
   muted: { ...type.caption, color: color.textMuted },
+  pad: { paddingHorizontal: space.lg, paddingBottom: space.md },
   out: { marginTop: space.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.sm, height: 50, borderRadius: radius.pill,
     borderWidth: 1, borderColor: 'rgba(255,90,95,0.3)' },
   outText: { ...type.label, color: color.danger },
