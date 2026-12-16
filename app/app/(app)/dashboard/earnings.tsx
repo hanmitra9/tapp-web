@@ -116,7 +116,7 @@ export default function Payments() {
     ? d.payouts.map((p) => ({ id: p.id, title: `Ke ${p.payout_method?.provider ?? 'rekening'}`, at: p.paid_at ?? p.created_at,
       amount: p.amount + Number(p.bonus ?? 0) - Number(p.fee ?? 0), state: payState(p.status) }))
     : tab === 'income'
-      ? d.rows.filter((r) => r.amount !== 0).map((r) => ({ id: r.id, title: `${r.needs_review && r.status === 'pending' ? 'Views naik · ' : ''}${r.campaign?.title ?? 'Klip'}`, at: r.created_at, amount: r.amount,
+      ? d.rows.filter((r) => r.amount !== 0).map((r) => ({ id: r.id, title: r.kind === 'bonus' ? (r.note || 'Bonus dari TAPP') : `${r.needs_review && r.status === 'pending' ? 'Views naik · ' : ''}${r.campaign?.title ?? 'Klip'}`, at: r.created_at, amount: r.amount,
         state: (r.status === 'reversed' ? 'failed' : r.status === 'pending' ? 'pending' : 'done') as Filter }))
       : d.payouts.filter((p) => Number(p.bonus ?? 0) > 0).map((p) => ({ id: p.id, title: 'Bonus level & referral', at: p.paid_at ?? p.created_at,
         amount: Number(p.bonus), state: payState(p.status) }));
