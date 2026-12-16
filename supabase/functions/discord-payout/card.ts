@@ -60,7 +60,6 @@ export function card(d: CardData, logo: string): El {
           background: 'linear-gradient(160deg,rgba(37,128,235,0.30),rgba(12,101,196,0.08) 55%,#0B0B0F)', border: '1px solid rgba(164,204,248,0.35)' },
         h('div', { fontSize: 19, color: '#A4CCF8', fontWeight: 600 }, 'Dihasilkan creator hari ini'),
         h('div', { marginTop: 10, fontSize: 82, fontWeight: 700, letterSpacing: -3, color: '#F4F4F5' }, 'Rp' + fmt(d.earned)),
-        h('div', { marginTop: 8, fontSize: 20, color: '#A1A1AA' }, `dari ${fmt(d.creators)} creator · ${fmt(d.clips)} klip baru`),
         h('div', { marginTop: 'auto', flexDirection: 'column' },
           h('div', { fontSize: 14, color: '#71717A', fontWeight: 600, letterSpacing: 1.5, marginBottom: 4 }, 'VIEWS 7 HARI'),
           spark(d.week, 562, 120))),
