@@ -30,9 +30,9 @@ const bool = (src: string, key: string) => { const m = src.match(new RegExp(`"${
 const tags = (...t: (string | null | undefined)[]) => [...new Set(t.join(' ').match(/#[\p{L}\p{N}_]+/gu) ?? [])].map((x) => x.slice(1).toLowerCase()).slice(0, 30);
 // Drop empty keys so the stored object stays small.
 const clean = (d: Details): Details => Object.fromEntries(Object.entries(d).filter(([, v]) => v != null && !(Array.isArray(v) && !v.length))) as Details;
-// Unix seconds → ISO, ignoring values that can't be a real post time.
 // A counter from an outside source: a whole, non-negative, sane number, else null.
 const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 1e12 ? v : null);
+// Unix seconds → ISO, ignoring values that can't be a real post time.
 const fromUnix = (n: number | null | undefined) => (n && n > 1.2e9 && n < 4e9 ? new Date(n * 1000).toISOString() : null);
 
 const MAX_PAGE = 3_000_000;   // characters; bigger pages are not a real post page
