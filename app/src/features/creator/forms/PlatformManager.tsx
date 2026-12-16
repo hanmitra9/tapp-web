@@ -9,7 +9,7 @@ import { TextField } from '@/components/TextField';
 import { errorMessage } from '@/lib/errors';
 import { color, radius, space, type } from '@/theme/tokens';
 import { addPlatform, removePlatform, type LinkedPlatform } from '../api';
-import { parseFollowers, parseHandle, profileUrl } from '../handles';
+import { parseHandle, profileUrl } from '../handles';
 import { PLATFORMS, platformLabel, type Platform } from '../options';
 
 type Props = {
@@ -21,35 +21,30 @@ type Props = {
   error?: string | null;
 };
 
-const nf = new Intl.NumberFormat('id-ID');
-
 // Writes go straight to the server so the list always reflects what TAPP will verify.
 export function PlatformManager({ uid, platforms, onPlatforms, mainPlatform, onMainPlatform, error }: Props) {
   const [adding, setAdding] = useState(platforms.length === 0);
   const [platform, setPlatform] = useState<Platform>('tiktok');
   const [handle, setHandle] = useState('');
-  const [followers, setFollowers] = useState('');
   const [touched, setTouched] = useState(false);
   const [busy, setBusy] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
 
   const parsed = parseHandle(handle);
-  const f = parseFollowers(followers);
   const dup = platforms.some((p) => p.platform === platform && p.handle.toLowerCase() === parsed?.toLowerCase());
   const handleErr = !handle.trim() ? 'Masukkan username atau link profil.' : !parsed ? 'Username tidak valid.'
     : dup ? 'Akun ini sudah ditambahkan.' : null;
-  const followersErr = f === 'invalid' ? 'Masukkan angka saja.' : null;
 
   async function add() {
     setTouched(true);
-    if (handleErr || followersErr || busy || !parsed) return;
+    if (handleErr || busy || !parsed) return;
     setBusy(true); setServerError(null);
     try {
-      const row = await addPlatform(uid, { platform, handle: parsed, profile_url: profileUrl(platform, parsed), followers: f === 'invalid' ? null : f });
+      const row = await addPlatform(uid, { platform, handle: parsed, profile_url: profileUrl(platform, parsed), followers: null });
       const next = [...platforms, row];
       onPlatforms(next);
       if (!mainPlatform) onMainPlatform(row.platform);
-      setHandle(''); setFollowers(''); setTouched(false); setAdding(false);
+      setHandle(''); setTouched(false); setAdding(false);
     } catch (e) { setServerError(errorMessage(e)); }
     finally { setBusy(false); }
   }
@@ -82,8 +77,7 @@ export function PlatformManager({ uid, platforms, onPlatforms, mainPlatform, onM
                 <View style={styles.rowText}>
                   <Text style={styles.rowTitle}>{platformLabel(p.platform)}  <Text style={styles.handle}>@{p.handle}</Text></Text>
                   <Text style={styles.rowMeta}>
-                    {p.followers != null ? `${nf.format(p.followers)} followers` : 'Followers belum diisi'}
-                    {p.verified_at ? ' · Terverifikasi' : ''}
+                    {p.verified_at ? 'Terverifikasi' : 'Belum terverifikasi · tempel kode di bawah'}
                   </Text>
                 </View>
                 <Pressable onPress={() => onMainPlatform(p.platform)} hitSlop={8} accessibilityRole="radio"
@@ -107,8 +101,6 @@ export function PlatformManager({ uid, platforms, onPlatforms, mainPlatform, onM
           </Field>
           <TextField label="Username atau link profil" value={handle} onChangeText={setHandle} autoCapitalize="none"
             autoCorrect={false} placeholder="@namakamu" error={touched ? handleErr : null} />
-          <TextField label="Jumlah followers (opsional)" value={followers} onChangeText={setFollowers}
-            keyboardType="number-pad" hint="TAPP akan mengecek angka ini saat verifikasi." error={followersErr} />
           <Button label="Tambahkan akun" onPress={add} loading={busy} />
           {platforms.length ? <Button variant="quiet" label="Batal" onPress={() => { setAdding(false); setTouched(false); }} /> : null}
         </View>

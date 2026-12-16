@@ -61,7 +61,8 @@ export default function Socials() {
 
   return (
     <Screen scroll={!!platforms}>
-      <Header title="Akun media sosial" subtitle="Verifikasi akun lewat kode di bio." />
+      <Header title="Akun media sosial" subtitle={platforms?.length && platforms.every((p) => p.verified_at)
+        ? 'Semua akun sudah terverifikasi. Kode bio boleh dihapus.' : 'Verifikasi akun lewat kode di bio.'} />
       {platforms ? (
         <>
           <Notice tone={returned && q[returned] === 'error' ? 'error' : 'info'} message={result} />
