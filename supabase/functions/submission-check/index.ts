@@ -51,9 +51,14 @@ async function tiktok(url: string, handle: string | null): Promise<Result> {
   const item = html.match(/"itemStruct":\{"id":"(\d+)"/)?.[1];
   // Only "doesn't exist" (10204) and private (10216/10222) mean gone; other codes (e.g. 10231 cross_border_violation:
   // the video is region-limited and hidden from our server) leave the post live, so it goes to manual review instead.
-  if (!item) return code && ['10204', '10216', '10222'].includes(code) ? { status: 'not_found', note: 'Video tidak ditemukan, dihapus, atau diprivat' }
-    : code === '10231' ? { status: 'unreadable', note: 'Video ada, tapi dibatasi wilayah oleh TikTok sehingga bot tidak bisa membaca; cek manual' }
-    : { status: 'unreadable', note: code && code !== '0' ? `TikTok menolak dibaca bot (kode ${code}); cek manual` : 'Halaman TikTok tidak berisi data video' };
+  if (!item) {
+    if (code && ['10204', '10216', '10222'].includes(code)) return { status: 'not_found', note: 'Video tidak ditemukan, dihapus, atau diprivat' };
+    // Region-limited or otherwise hidden from our server: read it through tikwm, which fetches from an ID-region node.
+    const alt = await tikwm(url, handle);
+    if (alt) return alt;
+    return code === '10231' ? { status: 'unreadable', note: 'Video ada, tapi dibatasi wilayah oleh TikTok sehingga bot tidak bisa membaca; cek manual' }
+      : { status: 'unreadable', note: code && code !== '0' ? `TikTok menolak dibaca bot (kode ${code}); cek manual` : 'Halaman TikTok tidak berisi data video' };
+  }
   const author = html.match(/"author":\{[^{}]*?"uniqueId":"([^"]+)"/)?.[1] ?? null;
   const stats = html.match(/"stats"\s*:\s*\{[^{}]*"playCount"[^{}]*\}/)?.[0] ?? '';
   const at = html.slice(html.indexOf('"itemStruct"')).match(/"createTime":"?(\d{9,11})"?/)?.[1];
@@ -74,6 +79,30 @@ async function tiktok(url: string, handle: string | null): Promise<Result> {
     thumb: html.slice(html.indexOf('"itemStruct"')).match(/"(?:originCover|cover)":"(https:[^"]+)"/)?.[1]?.replace(/\\u002F/g, '/') ?? null };
   if (handle && author && !same(author, handle)) return { status: 'not_owner', ...c, note: `Diposting oleh @${author}, bukan @${handle}` };
   return { status: c.views == null ? 'unreadable' : 'ok', ...c };
+}
+
+// Fallback reader (tikwm.com public API) for TikTok videos our server can't see, e.g. statusCode 10231 cross_border_violation.
+type Tikwm = { code?: number; data?: { play_count?: number; digg_count?: number; comment_count?: number; share_count?: number; collect_count?: number;
+  create_time?: number; duration?: number; title?: string; region?: string; is_ad?: boolean; origin_cover?: string; cover?: string;
+  author?: { unique_id?: string; nickname?: string }; music_info?: { title?: string; original?: boolean } } };
+async function tikwm(url: string, handle: string | null): Promise<Result | null> {
+  try {
+    const r = await fetch(`https://www.tikwm.com/api/?hd=0&url=${encodeURIComponent(url)}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15_000) });
+    if (!r.ok) return null;
+    const j = (await r.json()) as Tikwm;
+    const d = j.data;
+    if (j.code !== 0 || !d || typeof d.play_count !== 'number') return null;
+    const author = d.author?.unique_id ?? null;
+    const caption = d.title ?? null;
+    const mentions = [...new Set((caption?.match(/@[\w.]+/g) ?? []).map((m) => m.slice(1).toLowerCase()))];
+    const c = { author, views: d.play_count, likes: d.digg_count ?? null, comments: d.comment_count ?? null, shares: d.share_count ?? null,
+      posted_at: fromUnix(d.create_time), thumb: d.origin_cover || d.cover || null,
+      details: clean({ caption, hashtags: tags(caption), mentions: mentions.length ? mentions : undefined, duration_s: d.duration ?? null,
+        saves: d.collect_count ?? null, music: d.music_info?.title ?? null, music_original: d.music_info?.original ?? null,
+        author_name: d.author?.nickname ?? null, region: d.region ?? null, is_ad: d.is_ad ?? null }) };
+    if (handle && author && !same(author, handle)) return { status: 'not_owner', ...c, note: `Diposting oleh @${author}, bukan @${handle}` };
+    return { status: 'ok', ...c };
+  } catch { return null; }
 }
 
 function youtubeId(url: string) {
