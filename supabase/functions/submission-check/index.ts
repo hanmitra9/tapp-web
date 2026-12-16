@@ -42,22 +42,42 @@ async function page(url: string) {
 const num = (src: string, key: string) => { const m = src.match(new RegExp(`"${key}"\\s*:\\s*"?(\\d+)"?`)); return m ? Number(m[1]) : null; };
 const same = (a?: string | null, b?: string | null) => !!a && !!b && a.replace(/^@/, '').toLowerCase() === b.replace(/^@/, '').toLowerCase();
 
+// TikTok page through the Jakarta relay (relay/server.mjs): same HTML, but seen from an Indonesian IP.
+// Off unless the function has RELAY_URL and RELAY_SECRET.
+async function relayPage(url: string): Promise<string | null> {
+  const base = Deno.env.get('RELAY_URL'), secret = Deno.env.get('RELAY_SECRET');
+  if (!base || !secret) return null;
+  try {
+    const r = await fetch(`${base.replace(/\/$/, '')}/tiktok?url=${encodeURIComponent(url)}`,
+      { headers: { 'x-relay-secret': secret }, signal: AbortSignal.timeout(20_000) });
+    return r.ok ? await r.text() : null;
+  } catch { return null; }
+}
+const NOT_FOUND_CODES = ['10204', '10216', '10222'];   // doesn't exist / private
+const ttCode = (html: string) => html.match(/"statusCode":(\d+)/)?.[1];
+const ttItem = (html: string) => html.match(/"itemStruct":\{"id":"(\d+)"/)?.[1];
+
 async function tiktok(url: string, handle: string | null): Promise<Result> {
   const p = await page(url);
-  if (!p) return { status: 'unreadable', note: 'TikTok tidak bisa dibaca otomatis' };
-  if ('notFound' in p) return { status: 'not_found', note: 'Video tidak ditemukan' };
-  const html = p.html;
-  const code = html.match(/"statusCode":(\d+)/)?.[1];
-  const item = html.match(/"itemStruct":\{"id":"(\d+)"/)?.[1];
+  if (p && 'notFound' in p) return { status: 'not_found', note: 'Video tidak ditemukan' };
+  let html = p?.html ?? '';
+  const code = ttCode(html);
   // Only "doesn't exist" (10204) and private (10216/10222) mean gone; other codes (e.g. 10231 cross_border_violation:
   // the video is region-limited and hidden from our server) leave the post live, so it goes to manual review instead.
-  if (!item) {
-    if (code && ['10204', '10216', '10222'].includes(code)) return { status: 'not_found', note: 'Video tidak ditemukan, dihapus, atau diprivat' };
-    // Region-limited or otherwise hidden from our server: read it through tikwm, which fetches from an ID-region node.
-    const alt = await tikwm(url, handle);
-    if (alt) return alt;
-    return code === '10231' ? { status: 'unreadable', note: 'Video ada, tapi dibatasi wilayah oleh TikTok sehingga bot tidak bisa membaca; cek manual' }
-      : { status: 'unreadable', note: code && code !== '0' ? `TikTok menolak dibaca bot (kode ${code}); cek manual` : 'Halaman TikTok tidak berisi data video' };
+  if (!ttItem(html)) {
+    if (code && NOT_FOUND_CODES.includes(code)) return { status: 'not_found', note: 'Video tidak ditemukan, dihapus, atau diprivat' };
+    // Hidden from our server: 1) the Jakarta relay, 2) tikwm, 3) manual review.
+    const viaRelay = await relayPage(url);
+    if (viaRelay && ttItem(viaRelay)) html = viaRelay;
+    else {
+      const rc = viaRelay ? ttCode(viaRelay) : undefined;
+      if (rc && NOT_FOUND_CODES.includes(rc)) return { status: 'not_found', note: 'Video tidak ditemukan, dihapus, atau diprivat' };
+      const alt = await tikwm(url, handle);
+      if (alt) return alt;
+      if (!p) return { status: 'unreadable', note: 'TikTok tidak bisa dibaca otomatis' };
+      return code === '10231' ? { status: 'unreadable', note: 'Video ada, tapi dibatasi wilayah oleh TikTok sehingga bot tidak bisa membaca; cek manual' }
+        : { status: 'unreadable', note: code && code !== '0' ? `TikTok menolak dibaca bot (kode ${code}); cek manual` : 'Halaman TikTok tidak berisi data video' };
+    }
   }
   const author = html.match(/"author":\{[^{}]*?"uniqueId":"([^"]+)"/)?.[1] ?? null;
   const stats = html.match(/"stats"\s*:\s*\{[^{}]*"playCount"[^{}]*\}/)?.[0] ?? '';
