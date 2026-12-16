@@ -13,7 +13,7 @@ import { errorMessage } from '@/lib/errors';
 import { compact, cpmLabel, deadlineLabel, idr, idrCompact } from '@/lib/format';
 import { useQuery } from '@/lib/useQuery';
 import { useAuth } from '@/providers/AuthProvider';
-import { color, radius, space, type, card } from '@/theme/tokens';
+import { color, radius, space, type } from '@/theme/tokens';
 import { web } from '@/theme/web';
 import { assetLink, fetchAssets, fetchCampaign, type Asset, type CampaignDetail } from '@/features/campaigns/api';
 import { CAMPAIGN_STATUS } from '@/features/campaigns/copy';
@@ -222,22 +222,11 @@ const styles = StyleSheet.create({
   wStatValue: { ...type.label, fontSize: 15, color: '#FFFFFF', fontVariant: ['tabular-nums'] },
   wStatLabel: { ...type.caption, fontSize: 11, color: 'rgba(255,255,255,0.7)' },
   shareRow: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.md, alignSelf: 'flex-start', paddingVertical: space.xs },
-  brand: { ...type.label, color: color.textSecondary, marginTop: -space.xl },
-  title: { ...type.title, color: color.text, marginTop: space.xs },
-  meta: { ...type.caption, color: color.textMuted, marginTop: space.xs, fontVariant: ['tabular-nums'] },
   gap: { marginTop: space.lg },
-  stats: { flexDirection: 'row', marginTop: space.xl, gap: space.sm },
-  stat: { flex: 1, padding: space.md, gap: 4, ...card, borderRadius: radius.md },
-  statValue: { ...type.heading, color: color.text, fontVariant: ['tabular-nums'] },
-  statLabel: { ...type.caption, color: color.textMuted },
   section: { marginTop: space.xxl, gap: space.md },
   sectionHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
   sectionTitle: { ...type.heading, color: color.text },
   link: { ...type.label, color: color.link },
-  step: { flexDirection: 'row', gap: space.md },
-  stepNum: { ...type.label, color: color.link, width: 14, fontVariant: ['tabular-nums'] },
-  bullet: { ...type.body, color: color.link, width: 14 },
-  stepText: { ...type.body, color: color.text, flex: 1 },
   muted: { ...type.body, color: color.textMuted },
   asset: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderWidth: 1, borderColor: color.border, borderRadius: radius.md },
   assetTitle: { ...type.label, color: color.text },

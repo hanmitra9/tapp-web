@@ -1,6 +1,5 @@
 import { router } from 'expo-router';
 import { RefreshControl, StyleSheet, Text, View } from 'react-native';
-import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { Header } from '@/components/Header';
 import { Notice } from '@/components/Notice';

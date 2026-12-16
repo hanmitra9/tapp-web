@@ -29,29 +29,6 @@ test('turned-off report link says so', async ({ page }) => {
   await expect(page.getByText(/sudah tidak aktif/)).toBeVisible();
 });
 
-test('brand makes a share link for the report', async ({ page }) => {
-  let made = false;
-  await signedInCreator(page, {
-    profiles: { id: UID, full_name: 'Dina', role: 'brand' },
-    my_brands: [{ id: 'b1', name: 'Kopi Nusa', logo_url: null, role: 'owner', daily_report: true }],
-    brand_campaigns: [{ id: CID, brand_id: 'b1', brand_name: 'Kopi Nusa', title: 'Kopi Susu Launch', category: 'product', status: 'active', cpm: 1500,
-      budget: 15000000, spent: 6000000, remaining: 9000000, starts_at: NOW, ends_at: null, submission_deadline: null, platforms: ['tiktok'],
-      creators_joined: 12, submissions: 3, approved: 2, qualified_views: 4000000, raw_views: 5000000, pending_views: 0, excluded_views: 0,
-      fee_pct: 15, platform_fee: 900000, total_cost: 6900000, effective_cpm: 1200, last_metrics_at: NOW, last_qualified_at: NOW }],
-    brand_report_link: null,
-  });
-  await page.route('**/rest/v1/rpc/brand_set_report_link', (r) => { made = true; return r.fulfill({ json: TOKEN }); });
-  await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined }); });
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write']);
-  await page.goto(`/brand-campaign/${CID}`);
-  await expect(page.getByText('Laporan publik')).toBeVisible();
-  await page.getByRole('button', { name: 'Buat link' }).click();
-  await expect(page.getByText(`laporan.html?t=${TOKEN}`)).toBeVisible();
-  expect(made).toBe(true);
-  await expect(page.getByRole('button', { name: 'Matikan' })).toBeVisible();
-});
-
-
 test('a raw video asset has a trim button that opens the trimmer', async ({ page }) => {
   await signedInCreator(page, {
     get_campaign: { id: CID, title: 'Kopi Susu Launch', objective: null, description: 'x', category: 'product', content_type: 'clipping', status: 'active',

@@ -2,7 +2,7 @@ import FontAwesome6 from '@expo/vector-icons/FontAwesome6';
 import { LinearGradient } from 'expo-linear-gradient';
 import { memo } from 'react';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
-import { deadlineLabel, idr, isUrgent } from '@/lib/format';
+import { deadlineLabel, isUrgent } from '@/lib/format';
 import { color, radius, space, type, card } from '@/theme/tokens';
 import type { FeedItem } from './api';
 import { categoryLabel, rateLabel } from './copy';
@@ -82,6 +82,4 @@ const styles = StyleSheet.create({
   budget: { ...type.caption, color: color.textSecondary, fontVariant: ['tabular-nums'] },
   track: { height: 4, borderRadius: 2, backgroundColor: 'rgba(255,255,255,0.07)', overflow: 'hidden', marginTop: -4 },
   fill: { height: 4, borderRadius: 2, backgroundColor: color.blueLight },
-  reason: { ...type.caption, color: color.blueLight, backgroundColor: color.accentSoft, alignSelf: 'flex-start',
-    paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.pill, overflow: 'hidden' },
 });

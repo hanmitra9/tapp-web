@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { Chips } from '@/components/Chips';
 import { Field } from '@/components/Field';

@@ -89,10 +89,6 @@ export function captionChecks(req: CaptionReq | null | undefined, c: SubmissionC
   ];
 }
 export const likeRate = (c: SubmissionCheck | null | undefined) => (c && c.views && c.likes != null ? c.likes / c.views : null);
-export async function fetchCampaignHashtag(id: string): Promise<string | null> {
-  const { data } = await supabase.from('campaigns').select('hashtag').eq('id', id).maybeSingle();
-  return (data?.hashtag as string | null) ?? null;
-}
 export async function fetchChecks(ids: string[]): Promise<Record<string, SubmissionCheck>> {
   if (!ids.length) return {};
   const { data } = await supabase.from('submission_checks').select('*').in('submission_id', ids);
@@ -161,26 +157,6 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   return data as T;
 }
 // ── Direct payout (0035): accept → pay the clip ──
-export type PayTo = { kind: string; provider: string; account_name: string; account_number: string } | null;
-export async function fetchPayTo(creatorId: string): Promise<PayTo> {
-  const { data, error } = await supabase.from('creator_payout_methods').select('kind, provider, account_name, account_number')
-    .eq('creator_id', creatorId).eq('is_default', true).maybeSingle();
-  if (error) throw error;
-  return data as PayTo;
-}
-async function tierPct(key: string, tier: string): Promise<number> {
-  const { data } = await supabase.from('app_settings').select('value').eq('key', key).maybeSingle();
-  return Number((data?.value as Record<string, number> | undefined)?.[tier] ?? 0);
-}
-export const fetchFeePct = (tier: string) => tierPct('withdrawal_fee_pct', tier);
-export const fetchBonusPct = (tier: string) => tierPct('tier_bonus_pct', tier);   // 0037: TAPP-paid bonus by level
-export type PaidRow = { id: string; amount: number; fee: number; net_amount: number; processed_reference: string | null; paid_at: string | null };
-export async function fetchPaid(submissionId: string): Promise<PaidRow[]> {
-  const { data, error } = await supabase.from('payout_requests').select('id, amount, fee, net_amount, processed_reference, paid_at')
-    .eq('submission_id', submissionId).eq('status', 'paid').order('paid_at', { ascending: false });
-  if (error) throw error;
-  return (data ?? []).map((r) => ({ ...r, amount: Number(r.amount), fee: Number(r.fee), net_amount: Number(r.net_amount) })) as PaidRow[];
-}
 export async function countPayable(): Promise<number> {
   const { count, error } = await supabase.from('submissions').select('id', { count: 'exact', head: true }).in('status', ['approved', 'tracking']);
   if (error) throw error;
@@ -524,21 +500,6 @@ export async function listWebinarRegs(): Promise<WebinarReg[]> {
   return data as WebinarReg[];
 }
 
-// ── Automatic view filtering (migration 030) ──
-export type AutoQualify = { enabled: boolean; held: number; auto_24h: number; manual_24h: number };
-export async function fetchAutoQualify(): Promise<AutoQualify> {
-  const d = await rpc<Record<string, unknown>>('admin_auto_qualify_status', {});
-  return { enabled: !!d.enabled, held: Number(d.held ?? 0), auto_24h: Number(d.auto_24h ?? 0), manual_24h: Number(d.manual_24h ?? 0) };
-}
-export const setAutoQualify = (enabled: boolean) => rpc('admin_set_auto_qualify', { p_enabled: enabled });
-
-// ── Platform connections (migration 032) ──
-export type ConnStatus = 'connected' | 'expired' | 'revoked' | 'error';
-export type Connection = {
-  id: string; creator_id: string; full_name: string | null; username: string | null; platform: string; handle: string | null;
-  status: ConnStatus; scopes: string[]; token_expires_at: string | null; last_synced_at: string | null; last_error: string | null;
-  connected_at: string; revoked_at: string | null; verified: boolean; tracked: number; last_api_metric_at: string | null;
-};
 // ── Bio code reviews (0039) ──
 export type BioReview = { id: string; platform: string; handle: string; profile_url: string | null; followers: number | null; bio_code: string;
   bio_note: string | null; bio_checked_at: string | null; full_name: string | null; username: string | null };
@@ -549,10 +510,6 @@ export async function listBioReviews(): Promise<BioReview[]> {
 }
 export const reviewBio = (id: string, ok: boolean, note: string | null) => rpc('admin_review_bio', { p_platform_id: id, p_ok: ok, p_note: note });
 
-export async function listConnections(status: ConnStatus | null, search: string): Promise<Connection[]> {
-  const rows = await rpc<Record<string, unknown>[]>('admin_platform_connections', { p_status: status, p_search: search.trim() || null });
-  return (rows ?? []).map((r) => ({ ...r, tracked: Number(r.tracked ?? 0) }) as unknown as Connection);
-}
 // Linked accounts (0103): what creators connected with the bio code.
 export type AccountFilter = 'verified' | 'pending' | 'all';
 export type LinkedAccount = { id: string; creator_id: string; full_name: string | null; username: string | null; founding: boolean; platform: string;
@@ -564,8 +521,6 @@ export async function listLinkedAccounts(filter: AccountFilter, search: string):
     clips_paid: Number(r.clips_paid ?? 0), other_creators: Number(r.other_creators ?? 0) }) as LinkedAccount);
 }
 export const unverifyPlatform = (id: string, reason: string) => rpc('admin_unverify_platform', { p_platform_id: id, p_reason: reason });
-export const disconnectPlatform = (id: string, reason: string, unverify: boolean) =>
-  rpc('admin_disconnect_platform', { p_connection_id: id, p_reason: reason, p_unverify: unverify });
 
 // ── Finance (0068): brand deposits/refunds, monthly recap, uptime ──
 export type LedgerEntry = { id: string; brand_id: string; brand_name: string; campaign_id: string | null; campaign_title: string | null;

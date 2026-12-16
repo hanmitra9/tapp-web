@@ -6,7 +6,6 @@ import { EmptyState } from '@/components/EmptyState';
 import { TopBar } from '@/components/TopBar';
 import { Notice } from '@/components/Notice';
 import { Screen } from '@/components/Screen';
-import { Segmented } from '@/components/Segmented';
 import { CardSkeleton } from '@/components/Skeleton';
 import { cpmLabel, dateLabel, deadlineLabel, isUrgent } from '@/lib/format';
 import { useQuery } from '@/lib/useQuery';

@@ -104,7 +104,6 @@ export const BRAND_STATUS: Record<BrandCampaign['status'], { label: string; tone
   paused: { label: 'Dijeda', tone: 'warning' }, ending: { label: 'Segera berakhir', tone: 'warning' },
   completed: { label: 'Selesai', tone: 'blue' }, archived: { label: 'Diarsipkan', tone: 'neutral' }, cancelled: { label: 'Dibatalkan', tone: 'danger' },
 };
-export const cpvLabel = (v: number | null) => (v == null ? '—' : `Rp${v.toLocaleString('id-ID', { maximumFractionDigits: 2 })}`);
 
 // Campaign hashtag reach on TikTok (migration 0043): one row per reading, oldest first.
 export type HashtagStat = { hashtag: string; platform: string; video_count: number; view_count: number; captured_at: string };
@@ -130,40 +129,9 @@ export async function fetchHashtagStats(campaignId: string): Promise<HashtagStat
 export type BrandSubscription = { id: string; campaign_id: string; campaign_title: string; plan_name: string; monthly_price: number; price_per_1k: number;
   status: 'pending' | 'active' | 'past_due'; next_bill_at: string | null;
   progress: { delivered: number; target_total: number; period_start: string | null; period_end: string | null; period_target: number | null; period_delivered: number; bonus_pct?: number } };
-export async function fetchSubscriptions(): Promise<BrandSubscription[]> {
-  const { data, error } = await supabase.rpc('brand_subscriptions_summary');
-  if (error) throw error;
-  return ((data ?? []) as Record<string, any>[]).map((r) => ({
-    ...r, monthly_price: n(r.monthly_price), price_per_1k: n(r.price_per_1k),
-    progress: { ...r.progress, delivered: n(r.progress?.delivered), target_total: n(r.progress?.target_total),
-      period_target: r.progress?.period_target == null ? null : n(r.progress.period_target), period_delivered: n(r.progress?.period_delivered), bonus_pct: n(r.progress?.bonus_pct) },
-  })) as BrandSubscription[];
-}
 
 // Plans a brand can subscribe to (0069/0070): guaranteed views include the plan's bonus.
 export type SubscriptionPlan = { id: string; name: string; monthly_price: number; price_per_1k: number; bonus_pct: number; views: number };
-export async function fetchPlans(): Promise<SubscriptionPlan[]> {
-  const { data, error } = await supabase.from('subscription_plans').select('id, name, monthly_price, price_per_1k, bonus_pct').eq('active', true).order('sort');
-  if (error) throw error;
-  return ((data ?? []) as Record<string, unknown>[]).map((p) => {
-    const price = n(p.monthly_price), per1k = n(p.price_per_1k), bonus = n(p.bonus_pct);
-    return { id: String(p.id), name: String(p.name), monthly_price: price, price_per_1k: per1k, bonus_pct: bonus, views: Math.floor(price * 1000 * (100 + bonus) / (per1k * 100)) };
-  });
-}
-
-// Shareable report link (0075): anyone with it sees the campaign's results without logging in. No money shown.
-export const reportUrl = (token: string) =>
-  `${(process.env.EXPO_PUBLIC_SITE_URL ?? 'https://tappcreators.com').replace(/\/$/, '')}/laporan.html?t=${token}`;
-export async function fetchReportLink(campaignId: string): Promise<string | null> {
-  const { data, error } = await supabase.rpc('brand_report_link', { p_campaign_id: campaignId });
-  if (error) throw error;
-  return (data as string | null) ?? null;
-}
-export async function setReportLink(campaignId: string, on: boolean, renew = false): Promise<string | null> {
-  const { data, error } = await supabase.rpc('brand_set_report_link', { p_campaign_id: campaignId, p_on: on, p_renew: renew });
-  if (error) throw error;
-  return (data as string | null) ?? null;
-}
 
 // Views forecast (0076): last 7 days' pace projected to the end date or until the budget runs out.
 export type Forecast = { qualified_views: number; daily_views: number; daily_spend: number; projected_views: number; horizon_days: number;

@@ -6,7 +6,6 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Dropdown } from '@/components/Dropdown';
 import { TopBar } from '@/components/TopBar';
 import { CampaignTile } from '@/features/campaigns/CampaignTile';
-import { idr } from '@/lib/format';
 import { web } from '@/theme/web';
 import { useIsFocused } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -251,16 +250,8 @@ const styles = StyleSheet.create({
   dotI: { width: 7, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.22)' },
   dotOn: { width: 24, backgroundColor: color.blueLight },
   closeText: { ...type.label, color: color.link },
-  filterDotText: { color: color.onAccent, fontSize: 11, fontFamily: type.label.fontFamily },
-  sortsWrap: { flexGrow: 0, marginTop: space.lg },
-  sorts: { paddingHorizontal: space.xl, gap: space.sm },
-  sort: { height: 38, paddingHorizontal: 16, justifyContent: 'center', borderRadius: radius.pill, backgroundColor: color.surface },
-  sortOn: { backgroundColor: color.blue },
-  sortText: { ...type.label, color: color.textSecondary },
-  sortTextOn: { color: color.onAccent },
   wideColumn: { width: '100%', maxWidth: 1040, alignSelf: 'center' },
   list: { paddingHorizontal: space.xl, paddingTop: space.lg, paddingBottom: 48, flexGrow: 1, gap: space.md },
-  err: { marginTop: space.lg },
   sheetHead: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: space.xl },
   sheetBody: { paddingHorizontal: space.xl, gap: space.xl, paddingBottom: space.xl },
   sheetFoot: { paddingHorizontal: space.xl, paddingBottom: space.lg, gap: space.sm },

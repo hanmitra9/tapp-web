@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import {
   fetchCheckLog, fetchChecks, fetchCreatorLogs, fetchHistory, runCheck, type SubmissionCheck, getSubmission, listSubmissions, creditSubmission, approveSubmission, proofUrl, readPublicViews, type PublicViews, qualifyViews, recordMetrics, reviewSubmission, forfeitSubmission, heldValue, getReviewPresets, setReviewPresets, type ReviewPresets,
-  type AdminSubmission, type Queue, type SubStatus, fetchCaptionReqs, captionChecks, likeRate, type CaptionReq, type CheckDetails, fetchTopups, decideTopups, type Topup,
+  type AdminSubmission, type Queue, type SubStatus, fetchCaptionReqs, captionChecks, likeRate, type CaptionReq, type CheckDetails, fetchTopups, decideTopups,
 } from '../lib/api';
 import { fairness, previewEarnings, signals, typicalEngagement, type CheckPoint, type Fairness } from '../lib/engine';
 import { adminError } from '../lib/errors';

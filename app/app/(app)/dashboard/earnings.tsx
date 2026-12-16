@@ -278,13 +278,6 @@ export default function Payments() {
 }
 
 const styles = StyleSheet.create({
-  top: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginBottom: space.lg },
-  title: { ...type.title, color: color.text, flex: 1 },
-  invite: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12, height: 34, borderRadius: radius.pill,
-    borderWidth: 1, borderColor: 'rgba(245,196,81,0.45)', backgroundColor: 'rgba(245,196,81,0.10)' },
-  inviteText: { ...type.label, fontSize: 12, letterSpacing: 0.6, color: '#F5C451' },
-  iconBtn: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: color.surfaceRaised },
-  dot: { position: 'absolute', top: 9, right: 10, width: 8, height: 8, borderRadius: 4, backgroundColor: color.blueLight },
   actionsRow: { flexDirection: 'row', gap: space.sm, marginBottom: space.lg },
   squareBtn: { width: 50, height: 50, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', ...card },
   withdrawBtn: { height: 50, borderRadius: radius.md, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },

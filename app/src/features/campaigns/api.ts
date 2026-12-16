@@ -111,11 +111,6 @@ export async function leaveCampaign(id: string) {
 }
 
 export type Home = { available: number; active: number; qualified_views: number; total_earned: number };
-export async function fetchHome(): Promise<Home> {
-  const { data, error } = await supabase.rpc('creator_home');
-  if (error) throw error;
-  return { available: num(data.available), active: num(data.active), qualified_views: num(data.qualified_views), total_earned: num(data.total_earned) };
-}
 
 export type MyCampaign = {
   id: string; status: 'joined' | 'left' | 'removed'; joined_at: string;

@@ -5,10 +5,6 @@ export const NICHES: [string, string][] = [
   ['food', 'Kuliner'], ['travel', 'Travel'], ['fashion', 'Fashion'], ['beauty', 'Kecantikan'], ['health', 'Kesehatan & fitness'],
   ['music', 'Musik'], ['automotive', 'Otomotif'], ['parenting', 'Parenting'], ['lifestyle', 'Lifestyle'], ['news', 'Berita'],
 ];
-export const CONTENT_TYPES: [string, string][] = [
-  ['podcast_clips', 'Klip podcast'], ['stream_clips', 'Klip live stream'], ['film_series', 'Klip film & series'], ['talking_head', 'Talking head'],
-  ['tutorial', 'Tutorial'], ['product_review', 'Review produk'], ['meme', 'Meme & komedi'], ['motivation', 'Motivasi'],
-];
 // Campaign types shown to creators. Older campaigns may still carry a niche slug; label() falls back to NICHES.
 export const CAMPAIGN_TYPES: [string, string][] = [
   ['entertainment', 'Entertainment'], ['brand', 'Brand'], ['music', 'Music'], ['podcast', 'Podcast'], ['gaming', 'Gaming'],

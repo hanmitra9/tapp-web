@@ -26,17 +26,6 @@ export async function fetchEarnings(uid: string): Promise<{ summary: EarningsSum
   };
 }
 
-// Next date on which held earnings become payable, and how much.
-export function nextMaturity(rows: EarningRow[]): { at: string; amount: number } | null {
-  const now = Date.now();
-  const pending = rows.filter((r) => r.status === 'pending' && !r.needs_review && r.amount > 0 && new Date(r.available_at).getTime() > now)
-    .sort((a, b) => a.available_at.localeCompare(b.available_at));
-  const first = pending[0];
-  if (!first) return null;
-  const day = first.available_at.slice(0, 10);
-  return { at: first.available_at, amount: pending.filter((r) => r.available_at.slice(0, 10) === day).reduce((a, r) => a + r.amount, 0) };
-}
-
 // Lightweight read for the home balance card.
 export async function fetchAvailable(): Promise<number> {
   const { data, error } = await supabase.from('my_earnings_summary').select('available').eq('creator_id', await myId()).maybeSingle();
