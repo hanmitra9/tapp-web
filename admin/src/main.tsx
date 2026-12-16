@@ -18,6 +18,7 @@ import { Connections } from './pages/Connections';
 import { Payouts } from './pages/Payouts';
 import { Support } from './pages/Support';
 import { Submissions } from './pages/Submissions';
+import { BriefReport } from './pages/BriefReport';
 import { Traffic } from './pages/Traffic';
 import { Errors } from './pages/Errors';
 import './styles.css';
@@ -30,6 +31,7 @@ createRoot(document.getElementById('root')!).render(
           <Route element={<Layout />}>
             <Route index element={<Dashboard />} />
             <Route path="submissions" element={<Submissions mode="review" />} />
+            <Route path="brief" element={<BriefReport />} />
             <Route path="performance" element={<Submissions mode="performance" />} />
             <Route path="creators" element={<Creators />} />
             <Route path="payouts" element={<Payouts />} />

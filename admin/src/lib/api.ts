@@ -2,7 +2,7 @@ import { supabase } from './supabase';
 import type { CheckPoint, Metric } from './engine';
 
 export type SubStatus = 'pending_review' | 'needs_changes' | 'approved' | 'rejected' | 'flagged' | 'tracking' | 'completed';
-export type AdminSubmission = { check?: SubmissionCheck | null; req?: CaptionReq | null;
+export type AdminSubmission = { check?: SubmissionCheck | null; req?: CaptionReq | null; brief?: BriefCheck | null;
   id: string; campaign_id: string; creator_id: string; platform: string; post_url: string; published_at: string;
   caption: string | null; screenshot_path: string | null; status: SubStatus; review_reason: string | null; reviewed_at: string | null;
   content_state: string; qualified_views: number; earned: number; last_metrics_at: string | null; created_at: string;
@@ -45,8 +45,8 @@ export async function listSubmissions(queue: Queue, search: string): Promise<Adm
   let rows = (data ?? []).map(norm);
   // Held clips: biggest money at stake first (unqualified views × CPM), then the most views.
   if (queue === 'held') rows = rows.sort((a, b) => heldValue(b) - heldValue(a) || Number(b.views ?? 0) - Number(a.views ?? 0));
-  const [checks, reqs] = await Promise.all([fetchChecks(rows.map((r) => r.id)), fetchCaptionReqs([...new Set(rows.map((r) => r.campaign_id))])]);
-  return rows.map((r) => ({ ...r, check: checks[r.id] ?? null, req: reqs[r.campaign_id] ?? null }));
+  const [checks, reqs, briefs] = await Promise.all([fetchChecks(rows.map((r) => r.id)), fetchCaptionReqs([...new Set(rows.map((r) => r.campaign_id))]), fetchBriefChecks(rows.map((r) => r.id))]);
+  return rows.map((r) => ({ ...r, check: checks[r.id] ?? null, req: reqs[r.campaign_id] ?? null, brief: briefs[r.id] ?? null }));
 }
 // Automatic link check made when the creator submitted (migration 0041 / submission-check function).
 export type SubmissionCheck = { submission_id: string; status: 'ok' | 'not_owner' | 'not_found' | 'unreadable'; author: string | null;
@@ -111,6 +111,47 @@ export async function fetchCreatorLogs(creatorId: string, exceptId: string): Pro
 export async function runCheck(id: string): Promise<SubmissionCheck | null> {
   const { data, error } = await supabase.functions.invoke<SubmissionCheck>('submission-check', { body: { submission_id: id } });
   return error || !data?.status ? null : data;
+}
+// Brief check (0109 / brief-check function): every point of the campaign brief judged against the clip.
+export type BriefItem = { rule: string; kind: 'do' | 'dont' | 'rule' | 'meta'; verdict: 'ok' | 'fail' | 'unsure'; reason: string };
+export type BriefCheck = { submission_id: string; campaign_id: string; verdict: 'pass' | 'fail' | 'unsure' | 'error'; items: BriefItem[];
+  summary: string | null; watched: boolean; attempts: number; error: string | null; checked_at: string };
+export async function fetchBriefChecks(ids: string[]): Promise<Record<string, BriefCheck>> {
+  if (!ids.length) return {};
+  const { data } = await supabase.from('submission_brief_checks').select('*').in('submission_id', ids);
+  return Object.fromEntries(((data ?? []) as BriefCheck[]).map((c) => [c.submission_id, c]));
+}
+export async function runBriefCheck(id: string): Promise<BriefCheck> {
+  const { data, error } = await supabase.functions.invoke<BriefCheck>('brief-check', { body: { submission_id: id } });
+  if (error) {
+    const body = await (error as { context?: Response }).context?.json?.().catch(() => null);
+    throw new Error(body?.error === 'no_gemini_key' ? 'Kunci Gemini belum dipasang (secret GEMINI_API_KEY).' : 'Cek brief gagal. Coba lagi.');
+  }
+  return data!;
+}
+// Report: brief results per campaign, worst first, with the clip and creator next to them.
+export type BriefRow = BriefCheck & { sub: AdminSubmission | null };
+export async function listBriefReport(campaignId: string | null, verdict: BriefCheck['verdict'] | 'all'): Promise<BriefRow[]> {
+  let q = supabase.from('submission_brief_checks').select('*').order('checked_at', { ascending: false }).limit(500);
+  if (campaignId) q = q.eq('campaign_id', campaignId);
+  if (verdict !== 'all') q = q.eq('verdict', verdict);
+  const { data, error } = await q;
+  if (error) throw error;
+  const rows = (data ?? []) as BriefCheck[];
+  const subs: Record<string, AdminSubmission> = {};
+  for (let i = 0; i < rows.length; i += 100) {
+    const { data: s } = await supabase.from('admin_submissions').select('*').in('id', rows.slice(i, i + 100).map((r) => r.submission_id));
+    for (const x of (s ?? []).map(norm)) subs[x.id] = x;
+  }
+  const rank = { fail: 0, error: 1, unsure: 2, pass: 3 };
+  return rows.map((r) => ({ ...r, sub: subs[r.submission_id] ?? null })).sort((a, b) => rank[a.verdict] - rank[b.verdict]);
+}
+export async function briefCoverage(campaignId: string | null): Promise<{ total: number; checked: number }> {
+  let a = supabase.from('submissions').select('id', { count: 'exact', head: true });
+  let b = supabase.from('submission_brief_checks').select('submission_id', { count: 'exact', head: true }).neq('verdict', 'error');
+  if (campaignId) { a = a.eq('campaign_id', campaignId); b = b.eq('campaign_id', campaignId); }
+  const [{ count: total }, { count: checked }] = await Promise.all([a, b]);
+  return { total: total ?? 0, checked: checked ?? 0 };
 }
 export async function getSubmission(id: string) {
   const { data, error } = await supabase.from('admin_submissions').select('*').eq('id', id).single();
