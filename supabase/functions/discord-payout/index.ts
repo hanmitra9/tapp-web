@@ -66,6 +66,7 @@ Deno.serve(async (req) => {
   const form = new FormData();
   form.append('payload_json', JSON.stringify({
     username: 'TAPP', content,
+    flags: 4,   // SUPPRESS_EMBEDS: no link preview under the message; the attached card still shows
     allowed_mentions: { parse: p.mention_all ? ['everyone'] : [] },
     attachments: [{ id: 0, filename: `tapp-payout-${day}.png` }],
   }));
