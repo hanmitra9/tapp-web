@@ -271,9 +271,9 @@ export async function listPayouts(statuses: PayoutStatus[]): Promise<AdminPayout
     creator_open_disputes: Number(r.creator_open_disputes), creator_paid_total: Number(r.creator_paid_total),
     fee: Number(r.fee ?? 0), fee_pct: Number(r.fee_pct ?? 0), net_amount: Number(r.net_amount ?? r.amount) })) as AdminPayout[];
 }
-export type PayoutEarning = { id: string; amount: number; qualified_views_delta: number; created_at: string; campaign: { title: string } | null; submission_id: string };
+export type PayoutEarning = { id: string; amount: number; qualified_views_delta: number; created_at: string; campaign: { title: string } | null; submission_id: string | null; kind?: 'clip' | 'bonus'; note?: string | null };
 export async function payoutEarnings(payoutId: string): Promise<PayoutEarning[]> {
-  const { data, error } = await supabase.from('earnings').select('id, amount, qualified_views_delta, created_at, submission_id, campaign:campaigns(title)')
+  const { data, error } = await supabase.from('earnings').select('id, amount, qualified_views_delta, created_at, submission_id, kind, note, campaign:campaigns(title)')
     .eq('payout_request_id', payoutId).order('created_at');
   if (error) throw error;
   return (data as unknown as PayoutEarning[]).map((e) => ({ ...e, amount: Number(e.amount), qualified_views_delta: Number(e.qualified_views_delta) }));

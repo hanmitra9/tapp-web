@@ -5,12 +5,13 @@ export type EarningRow = {
   id: string; amount: number; status: 'pending' | 'available' | 'paid' | 'reversed'; qualified_views_delta: number;
   available_at: string; created_at: string; payout_request_id: string | null; campaign: { title: string } | null;
   needs_review?: boolean;   // views top-up on a paid clip (0102): released by an admin, not by the hold timer
+  kind?: 'clip' | 'bonus'; note?: string | null;   // 0108: bonus from TAPP, not tied to a clip
 };
 
 export async function fetchEarnings(uid: string): Promise<{ summary: EarningsSummary; rows: EarningRow[]; minPayout: number; holdDays: number }> {
   const [s, r, m] = await Promise.all([
     supabase.from('my_earnings_summary').select('pending, available, in_payout, paid').eq('creator_id', uid).maybeSingle(),
-    supabase.from('earnings').select('id, amount, status, qualified_views_delta, available_at, created_at, payout_request_id, needs_review, campaign:campaigns(title)').eq('creator_id', uid)
+    supabase.from('earnings').select('id, amount, status, qualified_views_delta, available_at, created_at, payout_request_id, needs_review, kind, note, campaign:campaigns(title)').eq('creator_id', uid)
       .order('created_at', { ascending: false }).limit(100),
     supabase.from('app_settings').select('key, value').in('key', ['min_payout_idr', 'earnings_hold_days']),
   ]);

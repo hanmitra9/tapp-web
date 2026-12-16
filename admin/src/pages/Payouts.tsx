@@ -117,7 +117,7 @@ function Detail({ p, onChanged }: { p: AdminPayout; onChanged: () => Promise<voi
         <table>
           <thead><tr><th>Tanggal</th><th>Campaign</th><th className="n">Qualified views</th><th className="n">Jumlah</th></tr></thead>
           <tbody>{rows.data?.map((e) => (
-            <tr key={e.id}><td>{dt(e.created_at)}</td><td>{e.campaign?.title ?? '—'}</td><td className="n">{num(e.qualified_views_delta)}</td>
+            <tr key={e.id}><td>{dt(e.created_at)}</td><td>{e.kind === 'bonus' ? `Bonus · ${e.note ?? 'dari TAPP'}` : e.campaign?.title ?? '—'}</td><td className="n">{num(e.qualified_views_delta)}</td>
               <td className="n" style={{ color: e.amount < 0 ? 'var(--danger)' : undefined }}>{idr(e.amount)}</td></tr>
           ))}</tbody>
         </table>
