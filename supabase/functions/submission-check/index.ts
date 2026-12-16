@@ -49,7 +49,11 @@ async function tiktok(url: string, handle: string | null): Promise<Result> {
   const html = p.html;
   const code = html.match(/"statusCode":(\d+)/)?.[1];
   const item = html.match(/"itemStruct":\{"id":"(\d+)"/)?.[1];
-  if (!item) return code && code !== '0' ? { status: 'not_found', note: 'Video tidak ditemukan, dihapus, atau diprivat' } : { status: 'unreadable', note: 'Halaman TikTok tidak berisi data video' };
+  // Only "doesn't exist" (10204) and private (10216/10222) mean gone; other codes (e.g. 10231 cross_border_violation:
+  // the video is region-limited and hidden from our server) leave the post live, so it goes to manual review instead.
+  if (!item) return code && ['10204', '10216', '10222'].includes(code) ? { status: 'not_found', note: 'Video tidak ditemukan, dihapus, atau diprivat' }
+    : code === '10231' ? { status: 'unreadable', note: 'Video ada, tapi dibatasi wilayah oleh TikTok sehingga bot tidak bisa membaca; cek manual' }
+    : { status: 'unreadable', note: code && code !== '0' ? `TikTok menolak dibaca bot (kode ${code}); cek manual` : 'Halaman TikTok tidak berisi data video' };
   const author = html.match(/"author":\{[^{}]*?"uniqueId":"([^"]+)"/)?.[1] ?? null;
   const stats = html.match(/"stats"\s*:\s*\{[^{}]*"playCount"[^{}]*\}/)?.[0] ?? '';
   const at = html.slice(html.indexOf('"itemStruct"')).match(/"createTime":"?(\d{9,11})"?/)?.[1];
