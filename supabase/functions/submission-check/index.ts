@@ -247,6 +247,12 @@ async function check(sb: Sb, s: Sub) {
     for (const h of handles.slice(1)) { const x = await read(h); if (x.status === 'ok') { r = x; break; } }
   }
   if (r.status === 'not_owner' && handles.length > 1) r = { ...r, note: `Diposting oleh @${r.author}, bukan akun kreator (${handles.map((h) => '@' + h).join(', ')})` };
+  // tikwm sometimes answers 0 or stale counters. Views never go down, so a lower tikwm reading is dropped:
+  // nothing is saved, the last good reading stays, and the next sweep tries again.
+  if (r.details?.source === 'tikwm' && r.views != null) {
+    const { data: last } = await sb.from('submission_checks').select('*').eq('submission_id', s.id).maybeSingle();
+    if (last?.views != null && r.views < last.views) return last;
+  }
   const row = { submission_id: s.id, status: r.status, author: r.author ?? null, views: r.views ?? null, likes: r.likes ?? null,
     comments: r.comments ?? null, shares: r.shares ?? null, note: r.note ?? null, checked_at: new Date().toISOString(),
     ...(r.posted_at ? { posted_at: r.posted_at } : {}),     // keep an earlier reading when this one has no date
