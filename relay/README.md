@@ -8,8 +8,8 @@ Bot order for a TikTok clip: direct read → **relay (Jakarta)** → tikwm.com �
 
 | Route | What |
 |---|---|
-| `GET /` | health: `{ ok: true, secret: true }` |
-| `GET /tiktok?url=<tiktok url>` | the page HTML; header `x-relay-secret` required; TikTok hosts only (not an open proxy) |
+| `GET /` | health: `{ ok: true }` |
+| `GET /tiktok?url=<tiktok url>` | the page HTML as plain text; header `x-relay-secret` required; TikTok hosts only (not an open proxy) |
 
 Node 20+, no dependencies. Env: `RELAY_SECRET` (required, at least 32 characters), `PORT` (default 8080),
 `RATE_PER_MIN` (default 60; half of it per caller IP).
