@@ -8,7 +8,8 @@ import { color, radius, space, type, card } from '@/theme/tokens';
 import { BRAND_STATUS, type BrandCampaign } from './api';
 
 // Campaign card: price, results, and how much budget is left.
-export function BrandCampaignRow({ c }: { c: BrandCampaign }) {
+// hashtagVideos: videos using the campaign hashtag (TikTok + YouTube); '—' until the first reading.
+export function BrandCampaignRow({ c, hashtagVideos }: { c: BrandCampaign; hashtagVideos?: number | null }) {
   const used = c.budget ? Math.min(1, c.spent / c.budget) : 0;
   const st = BRAND_STATUS[c.status];
   return (
@@ -24,7 +25,7 @@ export function BrandCampaignRow({ c }: { c: BrandCampaign }) {
       </View>
       <View style={styles.metrics}>
         <Metric icon="eye" value={compact(c.qualified_views)} label="Views" />
-        <Metric icon="film" value={compact(c.submissions)} label="Video" />
+        <Metric icon="film" value={hashtagVideos == null ? '—' : compact(hashtagVideos)} label="Video" />
         <Metric icon="users" value={compact(c.creators_joined)} label="Kreator" />
       </View>
       <View style={styles.track} {...web('track')}><View style={[styles.fill, { width: `${Math.max(used * 100, 1)}%` }]} {...web(used >= 0.9 ? 'seg-p' : 'seg-q')} /></View>

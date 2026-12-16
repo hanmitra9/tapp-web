@@ -13,7 +13,7 @@ import { useQuery } from '@/lib/useQuery';
 import { Announcements } from '@/features/announcements/Announcements';
 import { Overview, Section, StatStrip } from '@/features/brand/ui';
 import { color, space, type, card, radius } from '@/theme/tokens';
-import { fetchBrandCampaigns, fetchBrandDaily, fetchHashtagTotals, fetchMyBrands, totals, BRAND_WA } from '@/features/brand/api';
+import { fetchBrandCampaigns, fetchBrandDaily, fetchHashtagTotals, fetchMyBrands, totals, BRAND_WA, HASHTAG_PLATFORM } from '@/features/brand/api';
 import { BrandCampaignRow } from '@/features/brand/BrandCampaignRow';
 
 const RANGES = [{ value: '7', label: '7 hari' }, { value: '30', label: '30 hari' }, { value: '90', label: '90 hari' }];
@@ -24,7 +24,7 @@ export default function BrandHome() {
   const [range, setRange] = useState('30');
   const q = useQuery(async () => {
     const [brands, campaigns, tags] = await Promise.all([fetchMyBrands(), fetchBrandCampaigns(), fetchHashtagTotals().catch(() => null)]);
-    return { brands, campaigns, tags, t: totals(campaigns), videos: campaigns.reduce((a, c) => a + c.submissions, 0) };
+    return { brands, campaigns, tags, t: totals(campaigns) };
   }, []);
   const daily = useQuery(() => fetchBrandDaily(null, Number(range)), [range]);
   const reloadAll = useCallback(async () => { await Promise.all([q.reload(), daily.reload()]); }, [q.reload, daily.reload]);
@@ -56,7 +56,7 @@ export default function BrandHome() {
       <StatStrip items={[
         { label: 'Views terverifikasi', value: d ? compact(d.t.qualified) : null, note: d && d.t.pending > 0 ? `+${compact(d.t.pending)} sedang dicek` : 'dibayar ke kreator' },
         { label: 'Views hashtag', value: d ? (d.tags ? compact(d.tags.views) : '—') : null, note: d?.tags ? d.tags.tags.map((t) => `#${t}`).join(' ') : 'belum ada data' },
-        { label: 'Video masuk', value: d ? num(d.videos) : null, note: d ? `${num(d.t.approved)} disetujui` : undefined },
+        { label: 'Video hashtag', value: d ? (d.tags ? num(d.tags.videos) : '—') : null, note: d?.tags ? d.tags.platforms.map((p) => HASHTAG_PLATFORM[p] ?? p).join(' + ') : 'belum ada data' },
         { label: 'Kreator', value: d ? num(d.t.creators) : null, note: d ? `${d.t.active} campaign aktif` : undefined },
       ]} />
 
@@ -91,7 +91,7 @@ export default function BrandHome() {
 
       <Section title="Campaign" right={d && d.campaigns.length > 3 ? <Text style={styles.link} onPress={() => router.navigate('/brand/campaigns')}>Lihat semua</Text> : null}>
         {d && !d.campaigns.length ? <EmptyState title="Belum ada campaign" body="Hubungi account manager untuk mulai." /> : null}
-        {d?.campaigns.slice(0, 3).map((c) => <BrandCampaignRow key={c.id} c={c} />)}
+        {d?.campaigns.slice(0, 3).map((c) => <BrandCampaignRow key={c.id} c={c} hashtagVideos={d.tags?.byCampaign[c.id]?.videos ?? null} />)}
       </Section>
     </Screen>
   );

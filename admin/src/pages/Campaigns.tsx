@@ -656,6 +656,8 @@ function HashtagCard({ f, onDone }: { f: CampaignFull; onDone: () => Promise<voi
   const [error, setError] = useState<string | null>(null);
   const stats = useLoad(() => fetchHashtagStats(f.id), [f.id]);
   const last = stats.data?.at(-1);
+  // Latest reading per platform (rows come oldest first).
+  const latest = [...new Map((stats.data ?? []).map((r) => [r.platform, r])).values()];
   async function save() {
     setBusy(true); setError(null);
     try { await setCampaignHashtag(f.id, tag.trim() || null); await onDone(); } catch (e) { setError(adminError(e)); } finally { setBusy(false); }
@@ -667,18 +669,20 @@ function HashtagCard({ f, onDone }: { f: CampaignFull; onDone: () => Promise<voi
   return (
     <div className="section">
       <h3>Hashtag campaign</h3>
-      <p className="sub" style={{ margin: '0 0 8px' }}>Pakai hashtag unik untuk campaign ini (mis. TAPPKopiSenja). Jumlah video &amp; total views hashtag di TikTok dicatat otomatis tiap 6 jam dan masuk ke laporan brand. Angkanya dari TikTok untuk semua video yang memakai hashtag itu.</p>
+      <p className="sub" style={{ margin: '0 0 8px' }}>Pakai hashtag unik untuk campaign ini (mis. TAPPKopiSenja). Jumlah video &amp; total views hashtag di TikTok dan YouTube dicatat otomatis tiap 6 jam dan masuk ke laporan brand: semua video yang memakai hashtag itu, termasuk di luar TAPP. Instagram tidak menampilkan views hashtag.</p>
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
         <input value={tag} onChange={(e) => setTag(e.target.value.replace(/[#\s]/g, ''))} placeholder="TAPPNamaBrand" style={{ maxWidth: 260 }} />
         <button className="btn" onClick={save} disabled={busy || tag === (f.hashtag ?? '')}>Simpan</button>
         {f.hashtag ? <button className="btn secondary" onClick={refreshNow} disabled={busy}>{busy ? 'Membaca…' : 'Perbarui sekarang'}</button> : null}
       </div>
       {error ? <div className="notice error" style={{ marginTop: 8 }}>{error}</div> : null}
-      {last ? <p style={{ margin: '10px 0 0' }}>#{last.hashtag} di TikTok: <b>{num(last.video_count)}</b> video · <b>{num(last.view_count)}</b> views <span className="sub">· dicatat {ago(last.captured_at)}</span></p>
+      {last ? latest.map((r) => <p key={r.platform} style={{ margin: '10px 0 0' }}>#{r.hashtag} di {PLATFORM_NAME[r.platform] ?? r.platform}: <b>{num(r.video_count)}</b> video · <b>{num(r.view_count)}</b> views <span className="sub">· dicatat {ago(r.captured_at)}</span></p>)
         : f.hashtag ? <p className="sub" style={{ margin: '10px 0 0' }}>Belum ada catatan. Tekan Perbarui sekarang atau tunggu jadwal otomatis.</p> : null}
     </div>
   );
 }
+
+const PLATFORM_NAME: Record<string, string> = { tiktok: 'TikTok', youtube: 'YouTube', instagram: 'Instagram' };
 
 // Platform profit on one campaign (admin only, never shown to brands or creators).
 // Brand pays brand_budget; budget_fee_pct of it is TAPP's service fee, the rest buys views at brand_cpm;
