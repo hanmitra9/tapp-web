@@ -2,7 +2,7 @@
 // and store a per-point verdict for the admin report. Gemini watches the video (with sound) and reads the post data.
 //   POST { sweep: true } with x-dispatch-secret (cron every 10 min): checks clips that have no brief check yet.
 //   POST { submission_id } with an admin session JWT: check (again) now.
-// Needs the GEMINI_API_KEY secret (optional GEMINI_MODEL). Without it nothing is written, so every clip is
+// Needs the GEMINI_API_KEY secret (optional GEMINI_MODEL, default gemini-3.5-flash). Without it nothing is written, so every clip is
 // still checked once the key is added. Nothing is approved or rejected here: the admin decides.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
@@ -182,12 +182,14 @@ async function askGemini(key: string, model: string, text: string, video: Video 
   const parts: unknown[] = [];
   if (video) parts.push({ file_data: video.mime_type ? { mime_type: video.mime_type, file_uri: video.file_uri } : { file_uri: video.file_uri } });
   parts.push({ text });
-  const r = await fetch(`${GEMINI}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+  const send = () => fetch(`${GEMINI}/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
     method: 'POST', signal: AbortSignal.timeout(120_000),
     headers: { 'x-goog-api-key': key, 'Content-Type': 'application/json' },
     body: JSON.stringify({ contents: [{ role: 'user', parts }],
       generationConfig: { temperature: 0.2, responseMimeType: 'application/json', responseSchema: SCHEMA } }),
   });
+  let r = await send();
+  if (r.status === 503 || r.status === 429) { await r.body?.cancel(); await new Promise((res) => setTimeout(res, 8000)); r = await send(); }   // busy: one retry, then the hourly retry
   const body = await r.json().catch(() => null);
   if (!r.ok) throw new Error(`gemini_${r.status}: ${String(body?.error?.message ?? '').slice(0, 200)}`);
   const out = body?.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? '';
@@ -257,7 +259,7 @@ Deno.serve(async (req) => {
   if (req.method !== 'POST') return json(405, { error: 'method_not_allowed' });
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
   const key = Deno.env.get('GEMINI_API_KEY');
-  const model = Deno.env.get('GEMINI_MODEL') || 'gemini-2.5-flash';
+  const model = Deno.env.get('GEMINI_MODEL') || 'gemini-3.5-flash';
   const body = await req.json().catch(() => ({}));
 
   const secret = req.headers.get('x-dispatch-secret');
