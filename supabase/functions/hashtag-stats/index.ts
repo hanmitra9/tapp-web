@@ -1,6 +1,7 @@
 // hashtag-stats — read the public counters for each campaign hashtag (videos using it, total views) on TikTok and
 // YouTube, and append one row per platform to campaign_hashtag_stats for the brand report (0043).
-// YouTube needs the YOUTUBE_API_KEY secret (YouTube Data API v3); without it only TikTok is read.
+// YouTube: with the YOUTUBE_API_KEY secret the Data API is used (views of up to 200 videos); without it the public
+// hashtag page is read (YouTube's own video total, views of the videos listed on the first page).
 // Instagram shows no public view totals for a hashtag, so it is not read.
 //   POST with x-dispatch-secret (hourly cron; each campaign is read at most every 6 hours)
 //   POST { campaign_id } with an admin's session JWT: read that campaign now ("Perbarui sekarang" in admin).
@@ -31,7 +32,7 @@ async function tiktokTag(tag: string): Promise<{ videos: number; views: number }
 const YT_PAGES = 4;
 async function youtubeTag(tag: string): Promise<{ videos: number; views: number } | null> {
   const key = Deno.env.get('YOUTUBE_API_KEY');
-  if (!key) return null;
+  if (!key) return youtubeTagPage(tag);
   const want = `#${tag.toLowerCase()}`;
   try {
     const ids: string[] = [];
@@ -60,6 +61,37 @@ async function youtubeTag(tag: string): Promise<{ videos: number; views: number 
       }
     }
     return { videos, views };
+  } catch { return null; }
+}
+
+// "14K videos" → 14000 (the page is asked for in English so the format is fixed).
+const ytCount = (s: string) => {
+  const m = s.replace(/,/g, '').match(/^([\d.]+)\s*([KMB]?)$/i);
+  if (!m) return null;
+  const n = Number(m[1]) * ({ K: 1e3, M: 1e6, B: 1e9 }[m[2].toUpperCase() as 'K' | 'M' | 'B'] ?? 1);
+  return Number.isFinite(n) ? Math.round(n) : null;
+};
+// No API key: youtube.com/hashtag/<tag>. The header carries YouTube's video total; views are summed over the
+// videos listed on the page (all of them for a small campaign hashtag, the first ~20 otherwise).
+async function youtubeTagPage(tag: string): Promise<{ videos: number; views: number } | null> {
+  try {
+    const r = await fetch(`https://www.youtube.com/hashtag/${encodeURIComponent(tag)}?hl=en&gl=ID`,
+      { headers: { 'User-Agent': UA, 'Accept-Language': 'en' }, signal: AbortSignal.timeout(12_000) });
+    if (!r.ok) return null;
+    const html = await r.text();
+    if (html.length > 3_000_000 || !html.includes('ytInitialData')) return null;
+    const total = ytCount(html.match(/"content":"([\d.,]+[KMB]?) videos?\b/i)?.[1] ?? '');
+    const seen = new Set<string>();
+    let views = 0;
+    const parts = html.split('"videoRenderer":{"videoId":"');
+    for (const part of parts.slice(1)) {
+      const id = part.slice(0, 11);
+      if (!/^[\w-]{11}$/.test(id) || seen.has(id)) continue;
+      seen.add(id);
+      const v = part.match(/"viewCountText":\{"simpleText":"([\d,]+) views?"/)?.[1];
+      if (v) views += Number(v.replace(/,/g, ''));
+    }
+    return { videos: Math.max(total ?? 0, seen.size), views };
   } catch { return null; }
 }
 
