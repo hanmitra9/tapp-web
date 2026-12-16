@@ -21,7 +21,8 @@ type Result = { status: 'ok' | 'not_owner' | 'not_found' | 'unreadable'; author?
 type Details = { caption?: string | null; hashtags?: string[]; mentions?: string[]; duration_s?: number | null; saves?: number | null; music?: string | null;
   music_original?: boolean | null; author_name?: string | null; author_followers?: number | null; author_videos?: number | null;
   author_likes?: number | null; author_verified?: boolean | null; region?: string | null; is_ad?: boolean | null;
-  title?: string | null; subscribers?: string | null };
+  title?: string | null; subscribers?: string | null;
+  source?: 'relay' | 'tikwm' };   // where a TikTok reading came from when the direct read was blocked
 // JSON string literal body → text ("\u0026" etc.).
 const unq = (x?: string | null) => { if (x == null) return null; try { return JSON.parse(`"${x}"`) as string; } catch { return x; } };
 const str = (src: string, key: string) => unq(src.match(new RegExp(`"${key}"\\s*:\\s*"((?:[^"\\\\]|\\\\.)*)"`))?.[1]);
@@ -30,13 +31,18 @@ const tags = (...t: (string | null | undefined)[]) => [...new Set(t.join(' ').ma
 // Drop empty keys so the stored object stays small.
 const clean = (d: Details): Details => Object.fromEntries(Object.entries(d).filter(([, v]) => v != null && !(Array.isArray(v) && !v.length))) as Details;
 // Unix seconds → ISO, ignoring values that can't be a real post time.
+// A counter from an outside source: a whole, non-negative, sane number, else null.
+const count = (v: unknown) => (typeof v === 'number' && Number.isInteger(v) && v >= 0 && v < 1e12 ? v : null);
 const fromUnix = (n: number | null | undefined) => (n && n > 1.2e9 && n < 4e9 ? new Date(n * 1000).toISOString() : null);
 
+const MAX_PAGE = 3_000_000;   // characters; bigger pages are not a real post page
 async function page(url: string) {
   try {
     const r = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'id,en;q=0.8' }, redirect: 'follow', signal: AbortSignal.timeout(12_000) });
     if (r.status === 404) return { notFound: true as const };
-    return r.ok ? { html: await r.text() } : null;
+    if (!r.ok) return null;
+    const html = await r.text();
+    return html.length <= MAX_PAGE ? { html } : null;
   } catch { return null; }
 }
 const num = (src: string, key: string) => { const m = src.match(new RegExp(`"${key}"\\s*:\\s*"?(\\d+)"?`)); return m ? Number(m[1]) : null; };
@@ -46,21 +52,31 @@ const same = (a?: string | null, b?: string | null) => !!a && !!b && a.replace(/
 // Off unless the function has RELAY_URL and RELAY_SECRET.
 async function relayPage(url: string): Promise<string | null> {
   const base = Deno.env.get('RELAY_URL'), secret = Deno.env.get('RELAY_SECRET');
-  if (!base || !secret) return null;
+  if (!base || !secret || !/^https:\/\//.test(base)) return null;   // never send the secret over plain http
   try {
     const r = await fetch(`${base.replace(/\/$/, '')}/tiktok?url=${encodeURIComponent(url)}`,
-      { headers: { 'x-relay-secret': secret }, signal: AbortSignal.timeout(20_000) });
-    return r.ok ? await r.text() : null;
+      { headers: { 'x-relay-secret': secret }, redirect: 'error', signal: AbortSignal.timeout(20_000) });
+    if (!r.ok) return null;
+    const html = await r.text();
+    return html.length <= MAX_PAGE ? html : null;
   } catch { return null; }
 }
 const NOT_FOUND_CODES = ['10204', '10216', '10222'];   // doesn't exist / private
 const ttCode = (html: string) => html.match(/"statusCode":(\d+)/)?.[1];
 const ttItem = (html: string) => html.match(/"itemStruct":\{"id":"(\d+)"/)?.[1];
 
+// Defence in depth: the database already checks the link, but only https TikTok post pages are ever opened here.
+const isTikTokUrl = (raw: string) => {
+  try { const u = new URL(raw); return u.protocol === 'https:' && !u.port && !u.username && !u.password && /^(www\.|m\.)?tiktok\.com$/.test(u.hostname); }
+  catch { return false; }
+};
+
 async function tiktok(url: string, handle: string | null): Promise<Result> {
+  if (!isTikTokUrl(url)) return { status: 'unreadable', note: 'Link TikTok tidak dikenali; cek manual' };
   const p = await page(url);
   if (p && 'notFound' in p) return { status: 'not_found', note: 'Video tidak ditemukan' };
   let html = p?.html ?? '';
+  let via: 'relay' | undefined;
   const code = ttCode(html);
   // Only "doesn't exist" (10204) and private (10216/10222) mean gone; other codes (e.g. 10231 cross_border_violation:
   // the video is region-limited and hidden from our server) leave the post live, so it goes to manual review instead.
@@ -68,7 +84,7 @@ async function tiktok(url: string, handle: string | null): Promise<Result> {
     if (code && NOT_FOUND_CODES.includes(code)) return { status: 'not_found', note: 'Video tidak ditemukan, dihapus, atau diprivat' };
     // Hidden from our server: 1) the Jakarta relay, 2) tikwm, 3) manual review.
     const viaRelay = await relayPage(url);
-    if (viaRelay && ttItem(viaRelay)) html = viaRelay;
+    if (viaRelay && ttItem(viaRelay)) { html = viaRelay; via = 'relay'; }
     else {
       const rc = viaRelay ? ttCode(viaRelay) : undefined;
       if (rc && NOT_FOUND_CODES.includes(rc)) return { status: 'not_found', note: 'Video tidak ditemukan, dihapus, atau diprivat' };
@@ -93,7 +109,7 @@ async function tiktok(url: string, handle: string | null): Promise<Result> {
   const details = clean({ caption, hashtags: tags(caption), mentions: mentions.length ? mentions : undefined, duration_s: num(videoBlock, 'duration'), saves: num(stats, 'collectCount'),
     music: str(musicBlock, 'title'), music_original: bool(musicBlock, 'original'), author_name: str(authorBlock, 'nickname'),
     author_followers: num(aStats, 'followerCount'), author_videos: num(aStats, 'videoCount'), author_likes: num(aStats, 'heartCount'),
-    author_verified: bool(authorBlock, 'verified'), region: str(it, 'locationCreated'), is_ad: bool(it, 'isAd') });
+    author_verified: bool(authorBlock, 'verified'), region: str(it, 'locationCreated'), is_ad: bool(it, 'isAd'), source: via });
   const c = { author, views: num(stats, 'playCount'), likes: num(stats, 'diggCount'), comments: num(stats, 'commentCount'), shares: num(stats, 'shareCount'),
     posted_at: fromUnix(at ? Number(at) : null), details,
     thumb: html.slice(html.indexOf('"itemStruct"')).match(/"(?:originCover|cover)":"(https:[^"]+)"/)?.[1]?.replace(/\\u002F/g, '/') ?? null };
@@ -107,19 +123,24 @@ type Tikwm = { code?: number; data?: { play_count?: number; digg_count?: number;
   author?: { unique_id?: string; nickname?: string }; music_info?: { title?: string; original?: boolean } } };
 async function tikwm(url: string, handle: string | null): Promise<Result | null> {
   try {
-    const r = await fetch(`https://www.tikwm.com/api/?hd=0&url=${encodeURIComponent(url)}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15_000) });
+    const r = await fetch(`https://www.tikwm.com/api/?hd=0&url=${encodeURIComponent(url)}`, { headers: { 'User-Agent': UA }, redirect: 'error', signal: AbortSignal.timeout(15_000) });
     if (!r.ok) return null;
-    const j = (await r.json()) as Tikwm;
+    const text = await r.text();
+    if (text.length > 200_000) return null;
+    const j = JSON.parse(text) as Tikwm;
     const d = j.data;
-    if (j.code !== 0 || !d || typeof d.play_count !== 'number') return null;
-    const author = d.author?.unique_id ?? null;
-    const caption = d.title ?? null;
+    // Third-party data: keep only well-formed values.
+    if (j.code !== 0 || !d || count(d.play_count) == null) return null;
+    const author = typeof d.author?.unique_id === 'string' && /^[\w.]{1,40}$/.test(d.author.unique_id) ? d.author.unique_id : null;
+    const caption = typeof d.title === 'string' ? d.title.slice(0, 2200) : null;
     const mentions = [...new Set((caption?.match(/@[\w.]+/g) ?? []).map((m) => m.slice(1).toLowerCase()))];
-    const c = { author, views: d.play_count, likes: d.digg_count ?? null, comments: d.comment_count ?? null, shares: d.share_count ?? null,
-      posted_at: fromUnix(d.create_time), thumb: d.origin_cover || d.cover || null,
-      details: clean({ caption, hashtags: tags(caption), mentions: mentions.length ? mentions : undefined, duration_s: d.duration ?? null,
-        saves: d.collect_count ?? null, music: d.music_info?.title ?? null, music_original: d.music_info?.original ?? null,
-        author_name: d.author?.nickname ?? null, region: d.region ?? null, is_ad: d.is_ad ?? null }) };
+    const txt = (v: unknown, n: number) => (typeof v === 'string' ? v.slice(0, n) : null);
+    const flag = (v: unknown) => (typeof v === 'boolean' ? v : null);
+    const c = { author, views: count(d.play_count), likes: count(d.digg_count), comments: count(d.comment_count), shares: count(d.share_count),
+      posted_at: fromUnix(count(d.create_time)), thumb: txt(d.origin_cover, 2000) || txt(d.cover, 2000) || null,
+      details: clean({ caption, hashtags: tags(caption), mentions: mentions.length ? mentions.slice(0, 20) : undefined, duration_s: count(d.duration),
+        saves: count(d.collect_count), music: txt(d.music_info?.title, 200), music_original: flag(d.music_info?.original),
+        author_name: txt(d.author?.nickname, 100), region: txt(d.region, 8), is_ad: flag(d.is_ad), source: 'tikwm' }) };
     if (handle && author && !same(author, handle)) return { status: 'not_owner', ...c, note: `Diposting oleh @${author}, bukan @${handle}` };
     return { status: 'ok', ...c };
   } catch { return null; }
@@ -189,10 +210,14 @@ async function ttOembedThumb(url: string) {
   } catch { return null; }
 }
 // Platform CDN links expire: keep our own copy (public bucket clip-thumbs) and put its URL on the submission.
+// Only image CDNs of the platforms we read: a cover URL comes from page data (or tikwm) and must not
+// make the function fetch anything else (SSRF).
+const THUMB_HOSTS = /(^|\.)(tiktokcdn(-[a-z]+)?\.com|ibyteimg\.com|byteimg\.com|ytimg\.com|cdninstagram\.com|fbcdn\.net)$/;
+const thumbOk = (src: string) => { try { const u = new URL(src); return u.protocol === 'https:' && !u.port && THUMB_HOSTS.test(u.hostname); } catch { return false; } };
 async function saveThumb(sb: Sb, s: Sub, src: string | null | undefined) {
-  if (!src || !/^https:\/\//.test(src)) return;
+  if (!src || !thumbOk(src)) return;
   try {
-    const r = await fetch(src, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(12_000) });
+    const r = await fetch(src, { headers: { 'User-Agent': UA }, redirect: 'error', signal: AbortSignal.timeout(12_000) });
     const type = (r.headers.get('content-type') ?? '').split(';')[0];
     if (!r.ok || !['image/jpeg', 'image/png', 'image/webp'].includes(type)) return;
     const buf = new Uint8Array(await r.arrayBuffer());
