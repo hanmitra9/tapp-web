@@ -2,7 +2,6 @@ import * as ImagePicker from 'expo-image-picker';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { Avatar } from '@/components/Avatar';
-import { Chips } from '@/components/Chips';
 import { Field } from '@/components/Field';
 import { Notice } from '@/components/Notice';
 import { TextField } from '@/components/TextField';

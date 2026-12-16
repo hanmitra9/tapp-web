@@ -31,7 +31,6 @@ export default function BrandCampaignReport() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const [tab, setTab] = useState('detail');
   const [range, setRange] = useState('30');
-  const [filter, setFilter] = useState('all');
   const q = useQuery(async () => {
     const [all, platforms, subs, tags] = await Promise.all([fetchBrandCampaigns(), fetchPlatformBreakdown(id), fetchBrandSubmissions(id), fetchHashtagStats(id)]);
     const c = all.find((x) => x.id === id);

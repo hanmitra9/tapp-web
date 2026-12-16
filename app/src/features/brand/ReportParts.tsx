@@ -1,23 +1,8 @@
-import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { ago, dateLabel, idr, num } from '@/lib/format';
+import { dateLabel, idr, num } from '@/lib/format';
 import { web } from '@/theme/web';
 import type { HashtagStat } from './api';
 import { color, radius, space, type, card } from '@/theme/tokens';
-
-// "Views masuk 12 menit lalu · verifikasi 2 jam lalu · diperbarui otomatis" — so a brand knows how fresh the numbers are.
-export function Freshness({ metricsAt, qualifiedAt, refreshedAt }: { metricsAt: string | null; qualifiedAt: string | null; refreshedAt: number }) {
-  const [, tick] = useState(0);
-  useEffect(() => { const t = setInterval(() => tick((x) => x + 1), 30_000); return () => clearInterval(t); }, []);
-  void qualifiedAt; void refreshedAt;   // the page refreshes itself; one line on data age is enough
-  const parts = ['Live', metricsAt ? `views update ${ago(metricsAt)}` : 'belum ada data views'];
-  return (
-    <View style={styles.fresh} accessibilityRole="text">
-      <View style={styles.dot} />
-      <Text style={styles.freshText}>{parts.join(' · ')}</Text>
-    </View>
-  );
-}
 
 // Where every raw view went: qualified (paid) + waiting for verification + not counted.
 export function ViewsBreakdown({ raw, qualified, pending, excluded }: { raw: number; qualified: number; pending: number; excluded: number }) {
@@ -90,9 +75,6 @@ function Row({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  fresh: { flexDirection: 'row', alignItems: 'center', gap: space.sm, marginTop: space.md },
-  dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: color.success, boxShadow: '0 0 8px rgba(52,208,122,0.8)' },
-  freshText: { ...type.caption, color: color.textMuted, flex: 1 },
   card: { ...card, borderRadius: radius.lg, padding: space.lg, gap: space.md },
   cardHead: { gap: 2 },
   big: { ...type.metric, fontSize: 26, color: color.text },

@@ -56,7 +56,7 @@ export default function BrandAccount() {
         <Text style={styles.groupTitle}>Laporan email</Text>
         {q.data && !q.data.length ? <Text style={[styles.muted, styles.pad]}>Akun ini belum terhubung ke brand. Hubungi account manager.</Text> : null}
         {q.error && !q.data ? <Text style={[styles.muted, styles.pad]}>Gagal memuat pengaturan. Muat ulang halaman untuk coba lagi.</Text> : null}
-        {q.data?.map((b, i) => (
+        {q.data?.map((b) => (
           <View key={`r-${b.id}`} style={styles.row}>
             <View style={styles.rowIcon}><Feather name="mail" size={16} color={color.link} /></View>
             <View style={{ flex: 1 }}>

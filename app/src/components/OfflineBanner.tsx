@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, Text } from 'react-native';
 import { useOnline } from '@/providers/NetworkProvider';
-import { color, space, type } from '@/theme/tokens';
+import { color, type } from '@/theme/tokens';
 
 // Persistent top banner while offline; auto-hides on reconnect. Screens still handle their own
 // per-action errors (this is ambient status, not a substitute for inline error handling).

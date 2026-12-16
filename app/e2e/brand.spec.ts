@@ -1,8 +1,7 @@
-import { readFileSync } from 'fs';
 import { expect, test } from '@playwright/test';
 import { signedInCreator, UID } from './mock';
 
-// Brand portal against a mocked Supabase: summary, campaign tabs, submission filter, CSV/PDF export, account.
+// Brand portal against a mocked Supabase: summary, campaign tabs, account.
 const CID = '30000000-0000-0000-0000-000000000001';
 const NOW = new Date().toISOString();
 const CAMPAIGN = {
@@ -28,39 +27,22 @@ async function brand(page: import('@playwright/test').Page) {
   });
 }
 
-test('brand summary shows budget, KPIs and hashtag reach (Supabase mocked)', async ({ page }) => {
+test('brand summary shows budget and KPIs (Supabase mocked)', async ({ page }) => {
   await brand(page);
   await page.goto('/brand');
   await expect(page.getByText('Sisa budget')).toBeVisible();
   await expect(page.getByText('Rp9.000.000').first()).toBeVisible();
   await expect(page.getByText('Views terverifikasi')).toBeVisible();
-  await expect(page.getByText(/2,5\s?jt views/)).toBeVisible();
   await expect(page.getByRole('button', { name: /Chat account manager$/ })).toBeVisible();
   await expect(page.getByText('Kopi Susu Launch').first()).toBeVisible();
 });
 
-test('campaign tabs: submission filter, CSV and PDF export (Supabase mocked)', async ({ page }) => {
+test('campaign tabs: detail, analytics and clips, no export or submission tab (Supabase mocked)', async ({ page }) => {
   await brand(page);
   await page.goto(`/brand-campaign/${CID}`);
   await expect(page.getByRole('heading', { name: 'Kopi Susu Launch' })).toBeVisible();
-  await page.getByText('Submission', { exact: true }).first().click();
-  await expect(page.getByText('3 video')).toBeVisible();
-  await expect(page.getByText('@lina')).toBeVisible();
-  await page.getByText('Ditolak', { exact: true }).first().click();
-  await expect(page.getByText('@rani')).toHaveCount(0);
-  await expect(page.getByText('@lina')).toBeVisible();
-
-  const download = page.waitForEvent('download');
-  await page.getByRole('button', { name: 'CSV' }).click();
-  const csv = readFileSync(await (await download).path(), 'utf8');
-  expect(csv).toContain('@rani');
-  expect(csv.split('\n')).toHaveLength(4);
-
-  const popup = page.waitForEvent('popup');
-  await page.getByRole('button', { name: 'PDF' }).click();
-  const pdf = await popup;
-  await expect(pdf.getByRole('heading', { name: 'Kopi Susu Launch' })).toBeVisible();
-  await expect(pdf.getByText('Semua video (3)')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'CSV' })).toHaveCount(0);
+  await expect(page.getByText('Laporan publik')).toHaveCount(0);
 
   await page.getByText('Analitik', { exact: true }).first().click();
   await expect(page.getByText('Validasi views')).toBeVisible();

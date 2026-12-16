@@ -20,12 +20,6 @@ export const STEPS: PayoutStatus[] = ['requested', 'reviewing', 'approved', 'pro
 // Direct payouts (migration 035): one row per paid clip.
 export type Payment = { id: string; submission_id: string | null; amount: number; fee: number; bonus: number; net_amount: number; processed_reference: string | null;
   paid_at: string | null; provider: string | null; account_last4: string | null; post_url: string | null; campaign_id: string | null; campaign_title: string | null };
-export async function fetchPayments(): Promise<Payment[]> {
-  const { data, error } = await supabase.from('my_payments').select('*').order('paid_at', { ascending: false }).limit(100);
-  if (error) throw error;
-  return (data ?? []).map((p) => ({ ...p, amount: Number(p.amount), fee: Number(p.fee ?? 0), bonus: Number(p.bonus ?? 0), net_amount: Number(p.net_amount ?? p.amount) })) as Payment[];
-}
-export const paidTotal = (rows: Payment[]) => rows.reduce((a, p) => a + p.net_amount, 0);
 
 export async function fetchPayouts(): Promise<Payout[]> {
   const { data, error } = await supabase.from('payout_requests')
@@ -37,15 +31,6 @@ export async function fetchPayouts(): Promise<Payout[]> {
 
 // Withdrawal fee for the creator's current level (app_settings.withdrawal_fee_pct, migration 034): higher level, lower fee.
 export const TIER_LABEL: Record<string, string> = { new: 'New', rising: 'Rising', verified: 'Verified', proven: 'Proven', elite: 'Elite' };
-export async function fetchWithdrawalFee(uid: string): Promise<{ tier: string; pct: number }> {
-  const [c, s] = await Promise.all([
-    supabase.from('creator_profiles').select('tier').eq('user_id', uid).single(),
-    supabase.from('app_settings').select('value').eq('key', 'withdrawal_fee_pct').maybeSingle(),
-  ]);
-  const tier = (c.data?.tier as string | undefined) ?? 'new';
-  const table = (s.data?.value ?? {}) as Record<string, number>;
-  return { tier, pct: Number(table[tier] ?? 0) };
-}
 
 // Withdrawal terms (0045/0046): platform fee % + flat transfer fee per withdrawal, level bonus on top, minimum balance.
 export type WithdrawTerms = { tier: string; bonusPct: number; feePct: number; fee: number; min: number; max: number | null };

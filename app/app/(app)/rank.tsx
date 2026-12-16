@@ -31,7 +31,6 @@ export default function RankScreen() {
   const idx = TIERS.indexOf(p.tier);
   const shownIdx = TIERS.indexOf(shown);
   const m = RANK_METAL[shown];
-  const ratio = p.to == null ? 1 : Math.min(1, Math.max(0, (p.views - p.from) / Math.max(1, p.to - p.from)));
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={q.refreshing} onRefresh={q.refresh} tintColor={color.blue} />}>
@@ -156,14 +155,10 @@ const styles = StyleSheet.create({
   stripLabel: { ...type.caption, fontSize: 11, color: color.textMuted },
   youDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: '#F5C451' },
 
-  auto: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.md, ...card },
-  autoTitle: { ...type.label, color: color.text },
-  autoSub: { ...type.caption, color: color.textMuted },
 
   row2: { flexDirection: 'row', gap: space.md, marginTop: space.md },
   rewards: { flexDirection: 'row', alignItems: 'center', padding: space.lg, borderRadius: radius.lg, ...card },
   rewardCol: { flex: 1, alignItems: 'center', gap: 4 },
-  rewardLabel: { ...type.label, color: color.textSecondary },
   rewardBig: { ...type.title, fontSize: 24, color: color.text, fontVariant: ['tabular-nums'] },
   rewardSub: { ...type.caption, fontSize: 12, color: color.textMuted, textAlign: 'center' },
   vline: { width: 1, alignSelf: 'stretch', backgroundColor: 'rgba(255,255,255,0.08)', marginHorizontal: space.sm },
@@ -193,5 +188,4 @@ const styles = StyleSheet.create({
   tierReq2: { ...type.caption, fontSize: 11, color: color.textMuted, textAlign: 'center' },
   tierFoot: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 6 },
   mineText: { ...type.label, fontSize: 12, color: color.text },
-  lockText: { ...type.caption, fontSize: 12, color: color.textMuted },
 });

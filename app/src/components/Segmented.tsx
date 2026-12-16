@@ -1,5 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { color, radius, space, type } from '@/theme/tokens';
+import { color, radius, type } from '@/theme/tokens';
 
 type Opt = { value: string; label: string };
 

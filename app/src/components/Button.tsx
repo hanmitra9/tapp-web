@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { ActivityIndicator, Pressable, StyleSheet, Text, type PressableProps } from 'react-native';
-import { color, gradient, radius, type } from '@/theme/tokens';
+import { color, gradient, type } from '@/theme/tokens';
 
 type Variant = 'primary' | 'secondary' | 'quiet';
 type Props = Omit<PressableProps, 'children'> & { label: string; variant?: Variant; loading?: boolean };

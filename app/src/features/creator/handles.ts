@@ -22,10 +22,4 @@ export function parseHandle(input: string): string | null {
 
 export const profileUrl = (platform: Platform, handle: string) => PROFILE_BASE[platform]?.(handle) ?? null;
 
-export function parseFollowers(input: string): number | null | 'invalid' {
-  const s = input.trim().replace(/[.,\s]/g, '');
-  if (!s) return null;
-  return /^\d{1,10}$/.test(s) && Number(s) <= 2_000_000_000 ? Number(s) : 'invalid';
-}
-
 export const maskAccount = (n: string) => (n.length <= 4 ? n : `•••• ${n.slice(-4)}`);
