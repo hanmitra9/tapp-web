@@ -56,7 +56,7 @@ export default function BrandHome() {
       <StatStrip items={[
         { label: 'Views terverifikasi', value: d ? compact(d.t.qualified) : null, note: d && d.t.pending > 0 ? `+${compact(d.t.pending)} sedang dicek` : 'dibayar ke kreator' },
         { label: 'Views hashtag', value: d ? (d.tags ? compact(d.tags.views) : '—') : null, note: d?.tags ? d.tags.tags.map((t) => `#${t}`).join(' ') : 'belum ada data' },
-        { label: 'Video hashtag', value: d ? (d.tags ? num(d.tags.videos) : '—') : null, note: d?.tags ? d.tags.platforms.map((p) => HASHTAG_PLATFORM[p] ?? p).join(' + ') : 'belum ada data' },
+        { label: 'Video', value: d ? (d.tags ? num(d.tags.videos) : '—') : null, note: d?.tags ? d.tags.platforms.map((p) => HASHTAG_PLATFORM[p] ?? p).join(' + ') : 'belum ada data' },
         { label: 'Kreator', value: d ? num(d.t.creators) : null, note: d ? `${d.t.active} campaign aktif` : undefined },
       ]} />
 

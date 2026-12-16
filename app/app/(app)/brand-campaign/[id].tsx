@@ -71,7 +71,7 @@ export default function BrandCampaignReport() {
           <StatStrip items={[
             { label: 'Views terverifikasi', value: compact(c.qualified_views), note: c.pending_views > 0 ? `+${compact(c.pending_views)} sedang dicek` : 'dibayar ke kreator' },
             { label: 'Views hashtag', value: tags.length ? compact(hashViews) : '—', note: tags.length ? `#${tags.at(-1)!.hashtag}` : 'belum ada data' },
-            { label: 'Video hashtag', value: tags.length ? num(hash.videos) : '—', note: tags.length ? hash.latest.map((t) => HASHTAG_PLATFORM[t.platform] ?? t.platform).join(' + ') : 'belum ada data' },
+            { label: 'Video', value: tags.length ? num(hash.videos) : '—', note: tags.length ? hash.latest.map((t) => HASHTAG_PLATFORM[t.platform] ?? t.platform).join(' + ') : 'belum ada data' },
             { label: 'Kreator', value: num(c.creators_joined), note: 'ikut campaign ini' },
           ]} />
           <ForecastCard campaignId={c.id} currentViews={hashViews} />
