@@ -2,11 +2,11 @@ import Feather from '@expo/vector-icons/Feather';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { errorMessage } from '@/lib/errors';
 import { logEvent } from '@/lib/analytics';
 import { card, color, radius, space, type } from '@/theme/tokens';
-import { assetLink, fetchAssets, type Asset, type CampaignDetail } from './api';
+import { fetchAssets, openAsset, type Asset, type CampaignDetail } from './api';
 
 // Hashtags and mentions the brief asks for, pulled from the rules, the do-list and the UGC caption rules.
 export function captionTags(c: CampaignDetail): string {
@@ -36,9 +36,8 @@ export function PostSteps({ c, where }: { c: CampaignDetail; where: 'take' | 'jo
     if (list.length !== 1) return router.push({ pathname: '/workspace/[id]', params: { id: c.id } });
     setBusy(true);
     try {
-      const url = await assetLink(list[0]!);
-      if (!url) setErr('File tidak tersedia.');
-      else { logEvent('source_downloaded', { campaign_id: c.id, where }); await Linking.openURL(url); }
+      if (!(await openAsset(list[0]!))) setErr('File tidak tersedia.');
+      else logEvent('source_downloaded', { campaign_id: c.id, where });
     } catch (e) { setErr(errorMessage(e)); } finally { setBusy(false); }
   }
   async function copy() {

@@ -1,11 +1,12 @@
 import { Founding } from '../lib/founding';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 import {
   fetchCheckLog, fetchChecks, fetchCreatorLogs, fetchHistory, runCheck, type SubmissionCheck, getSubmission, listSubmissions, creditSubmission, approveSubmission, proofUrl, readPublicViews, type PublicViews, qualifyViews, recordMetrics, reviewSubmission, forfeitSubmission, heldValue, getReviewPresets, setReviewPresets, type ReviewPresets,
-  type AdminSubmission, type Queue, type SubStatus, fetchCaptionReqs, captionChecks, likeRate, type CaptionReq, type CheckDetails, fetchTopups, decideTopups,
+  type AdminSubmission, type Queue, type SubStatus, fetchBriefChecks, fetchCaptionReqs, captionChecks, likeRate, type CaptionReq, type CheckDetails, fetchTopups, decideTopups,
 } from '../lib/api';
 import { fairness, previewEarnings, signals, typicalEngagement, type CheckPoint, type Fairness } from '../lib/engine';
+import { BriefBadge, BriefPanel } from '../components/Brief';
 import { adminError } from '../lib/errors';
 import { ago, dt, idr, num, pct, toLocalInput } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
@@ -38,11 +39,12 @@ export function Submissions({ mode }: { mode: 'review' | 'performance' }) {
   const tabs = TABS[mode];
   const queue = (tabs.find((t) => t.q === params.get('q'))?.q ?? tabs[0]!.q) as Queue;
   const [search, setSearch] = useState('');
-  const [selected, setSelected] = useState<string | null>(null);
+  const [selected, setSelected] = useState<string | null>(params.get('id'));   // ?id= from the brief report
   const [editPresets, setEditPresets] = useState(false);
   const list = useLoad(() => (queue === 'topup' ? Promise.resolve([] as AdminSubmission[]) : listSubmissions(queue, search)), [queue, search]);
 
-  useEffect(() => { setSelected(null); }, [queue, mode]);
+  const first = useRef(true);
+  useEffect(() => { if (first.current) { first.current = false; return; } setSelected(null); }, [queue, mode]);
   const after = async () => { await list.reload(); refreshCounts(); };
 
   return (
@@ -75,6 +77,7 @@ export function Submissions({ mode }: { mode: 'review' | 'performance' }) {
               <div className="row"><span className="title">{s.campaign_title}</span><span className={`badge ${STATUS[s.status].tone}`}>{STATUS[s.status].label}</span></div>
               <div className="meta">{s.creator_founding ? <><Founding /> </> : null}@{s.creator_username ?? '—'} · {s.platform} · masuk {ago(s.created_at)}</div>
               {s.check ? <CheckLine c={s.check} req={s.req} caption={s.caption} brand={s.brand_name} /> : null}
+              {s.brief ? <div className="meta"><BriefBadge b={s.brief} /></div> : null}
               {s.status === 'completed' ? <div className="meta">Dibayar {idr(s.earned)} · {num(s.qualified_views)} views</div> : null}
               {mode === 'performance' ? <div className="meta">Raw {num(s.views)} · Qualified {num(s.qualified_views)} · metrik {ago(s.last_metrics_at)}</div> : null}
               {mode === 'performance' && s.auto_hold_reason ? <div className="meta" style={{ color: 'var(--warning)' }}>
@@ -92,9 +95,9 @@ export function Submissions({ mode }: { mode: 'review' | 'performance' }) {
 
 function Detail({ id, mode, onChanged }: { id: string; mode: 'review' | 'performance'; onChanged: () => Promise<void> }) {
   const d = useLoad(async () => {
-    const [s, h, checks, log] = await Promise.all([getSubmission(id), fetchHistory(id), fetchChecks([id]), fetchCheckLog(id)]);
+    const [s, h, checks, log, briefs] = await Promise.all([getSubmission(id), fetchHistory(id), fetchChecks([id]), fetchCheckLog(id), fetchBriefChecks([id])]);
     const [others, reqs] = await Promise.all([fetchCreatorLogs(s.creator_id, id), fetchCaptionReqs([s.campaign_id]).catch(() => ({} as Record<string, CaptionReq>))]);
-    return { s, h, req: reqs[s.campaign_id] ?? null, check: checks[id] ?? null, log, fair: fairness(log, s.account_followers, typicalEngagement(others)) };
+    return { s, h, req: reqs[s.campaign_id] ?? null, check: checks[id] ?? null, brief: briefs[id] ?? null, log, fair: fairness(log, s.account_followers, typicalEngagement(others)) };
   }, [id]);
   const [shot, setShot] = useState<string | null>(null);
   useEffect(() => {
@@ -130,6 +133,7 @@ function Detail({ id, mode, onChanged }: { id: string; mode: 'review' | 'perform
         <KV k="Disubmit" v={dt(s.created_at)} />
         <KV k="Deadline campaign" v={dt(s.submission_deadline)} />
       </dl>
+      {mode === 'review' ? <BriefPanel key={s.id} id={s.id} initial={d.data.brief} /> : null}
       {mode === 'review' ? <CheckPanel id={s.id} initial={d.data.check} log={d.data.log} fair={d.data.fair} req={d.data.req} caption={s.caption} brand={s.brand_name} followers={s.account_followers} onRechecked={d.reload} /> : null}
       {s.caption ? <div className="section"><h3>Caption</h3><p style={{ margin: 0, whiteSpace: 'pre-wrap' }}>{s.caption}</p></div> : null}
       {shot ? <div className="section"><h3>Screenshot</h3><a href={shot} target="_blank" rel="noreferrer noopener"><img src={shot} alt="Screenshot bukti" className="shot" /></a></div> : null}

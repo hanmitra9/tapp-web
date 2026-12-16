@@ -1,3 +1,4 @@
+import { Linking, Platform as RN } from 'react-native';
 import { myId, supabase } from '@/lib/supabase';
 import type { Platform } from '@/features/creator/options';
 
@@ -99,6 +100,39 @@ export async function assetLink(a: Asset): Promise<string | null> {
   const { data, error } = await supabase.storage.from('campaign-assets').createSignedUrl(a.storage_path, 60 * 30);
   if (error) throw error;
   return data.signedUrl;
+}
+
+// Files are saved straight to the device (Downloads / Files on iPhone) instead of opening in a browser player.
+// Only our own files can be saved this way: the site's /assets and the campaign-assets bucket. Links still open.
+const fileName = (a: Asset) => {
+  const base = (a.storage_path ?? a.url ?? '').split(/[?#]/)[0]!.split('/').pop() ?? '';
+  const ext = base.includes('.') ? base.slice(base.lastIndexOf('.')) : '';
+  const slug = a.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+  return slug ? `${slug}${ext}` : base || 'tapp-file';
+};
+export const canSave = (a: Asset) => RN.OS === 'web' && a.kind !== 'link' && (!!a.storage_path || sameOrigin(a.url));
+function sameOrigin(url: string | null) {
+  if (!url || typeof window === 'undefined') return false;
+  try { return new URL(url, window.location.href).origin === window.location.origin; } catch { return false; }
+}
+export async function openAsset(a: Asset): Promise<boolean> {
+  if (!canSave(a)) {
+    const url = await assetLink(a);
+    if (!url) return false;
+    await Linking.openURL(url);
+    return true;
+  }
+  const name = fileName(a);
+  let href = a.url;
+  if (!href) {
+    const { data, error } = await supabase.storage.from('campaign-assets').createSignedUrl(a.storage_path!, 60 * 30, { download: name });
+    if (error) throw error;
+    href = data.signedUrl;
+  }
+  const el = document.createElement('a');
+  el.href = href; el.download = name; el.rel = 'noopener';
+  document.body.appendChild(el); el.click(); el.remove();
+  return true;
 }
 
 export async function joinCampaign(id: string) {

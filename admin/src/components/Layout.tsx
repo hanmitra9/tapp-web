@@ -27,6 +27,7 @@ export function Layout() {
         <div className="nav-group">Operasional</div>
         <NavLink to="/" end><I d={IC.home} />Ringkasan</NavLink>
         <NavLink to="/submissions"><I d={IC.clip} />Submission <Count n={c ? c.pending_review + c.flagged : undefined} /></NavLink>
+        <NavLink to="/brief"><I d={IC.check} />Laporan brief</NavLink>
         <NavLink to="/creators"><I d={IC.users} />Kreator</NavLink>
         <NavLink to="/connections"><I d={IC.link} />Koneksi akun</NavLink>
         <NavLink to="/disputes"><I d={IC.flag} />Keberatan <Count n={c?.disputes_open} /></NavLink>
@@ -75,4 +76,5 @@ const IC = {
   mega: 'M4 10v4h3l7 4V6L7 10zM17 9a4 4 0 0 1 0 6',
   ban: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18M5.6 5.6l12.8 12.8',
   list: 'M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01',
+  check: 'M9 5H5v15h14V5h-4M9 3h6v4H9zM8.5 13.5l2.5 2.5 4.5-5',
 };
