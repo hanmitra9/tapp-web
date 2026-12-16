@@ -53,14 +53,13 @@ Deno.serve(async (req) => {
   }
   if (!p.webhook_url) return json(200, { skipped: 'discord_off' });
 
+  // TAPP's own wording: one sentence with the money, one line with the numbers behind it.
   const content = [
-    `## ${dateLong(day, false)}: Penghasilan Clipper TAPP`,
-    `Views Dihasilkan: ${idNum(d.views)}`,
-    `Klip Diupload: ${idNum(d.clips)}`,
-    `Creator Menghasilkan: ${idNum(d.creators)}`,
-    `Total Dihasilkan Creator: Rp${idNum(d.earned)}`,
+    `**Rekap harian TAPP · ${dateLong(day, false)}**`,
+    d.earned > 0 ? `**Rp${idNum(d.earned)}** masuk ke saldo ${idNum(d.creators)} clipper hari ini.` : 'Belum ada pembayaran hari ini.',
+    `${idNum(d.views)} views lolos verifikasi · ${idNum(d.clips)} klip baru`,
     '',
-    'Mulai clipping sekarang! https://tappcreators.com/campaigns',
+    'Campaign yang masih buka: https://tappcreators.com/campaigns',
     ...(p.mention_all ? ['', '@everyone'] : []),
   ].join('\n');
   const form = new FormData();
