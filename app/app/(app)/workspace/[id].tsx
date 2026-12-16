@@ -2,7 +2,7 @@ import type React from 'react';
 import Feather from '@expo/vector-icons/Feather';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { Header } from '@/components/Header';
@@ -15,7 +15,7 @@ import { useQuery } from '@/lib/useQuery';
 import { useAuth } from '@/providers/AuthProvider';
 import { color, radius, space, type } from '@/theme/tokens';
 import { web } from '@/theme/web';
-import { assetLink, fetchAssets, fetchCampaign, type Asset, type CampaignDetail } from '@/features/campaigns/api';
+import { fetchAssets, fetchCampaign, openAsset, type Asset, type CampaignDetail } from '@/features/campaigns/api';
 import { CAMPAIGN_STATUS } from '@/features/campaigns/copy';
 import { fetchMySubmissions, withdrawSubmission } from '@/features/submissions/api';
 import { SubmissionRow } from '@/features/submissions/SubmissionRow';
@@ -192,7 +192,7 @@ function AssetRow({ a, campaignId }: { a: Asset; campaignId: string }) {
     <Pressable accessibilityRole="link" style={({ pressed }) => [styles.asset, pressed && { backgroundColor: color.surface }]}
       onPress={async () => {
         setErr(null);
-        try { const url = await assetLink(a); if (url) { logEvent('source_downloaded', { campaign_id: campaignId, where: 'workspace' }); await Linking.openURL(url); } else setErr('File tidak tersedia.'); }
+        try { if (await openAsset(a)) logEvent('source_downloaded', { campaign_id: campaignId, where: 'workspace' }); else setErr('File tidak tersedia.'); }
         catch (e) { setErr(errorMessage(e)); }
       }}>
       <Feather name={icon} size={18} color={color.blue} />

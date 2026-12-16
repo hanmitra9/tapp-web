@@ -5,7 +5,7 @@ import Feather from '@expo/vector-icons/Feather';
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState, useEffect } from 'react';
-import { Image, Linking, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { Image, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { Button } from '@/components/Button';
 import { Header } from '@/components/Header';
 import { LoadState } from '@/components/LoadState';
@@ -16,7 +16,7 @@ import { compact, cpmLabel, dateLabel, deadlineLabel, idr, num } from '@/lib/for
 import { useQuery } from '@/lib/useQuery';
 import { web } from '@/theme/web';
 import { card, color, radius, space, type } from '@/theme/tokens';
-import { assetLink, fetchAssets, fetchCampaign, leaveCampaign, type Asset } from '@/features/campaigns/api';
+import { canSave, fetchAssets, fetchCampaign, leaveCampaign, openAsset, type Asset } from '@/features/campaigns/api';
 import { JoinedRow } from '@/features/campaigns/JoinedRow';
 import { GuideCard, GuideSheet, guideSteps } from '@/features/campaigns/GuideSheet';
 import { CAMPAIGN_STATUS, categoryLabel, joinBlockCopy, platformsLabel, rateLabel } from '@/features/campaigns/copy';
@@ -215,7 +215,7 @@ function AssetRow({ a, campaignId }: { a: Asset; campaignId: string }) {
     <Pressable accessibilityRole="link" style={({ pressed }) => [styles.asset, pressed && { backgroundColor: color.surface }]}
       onPress={async () => {
         setErr(null);
-        try { const url = await assetLink(a); if (url) { logEvent('source_downloaded', { campaign_id: campaignId, where: 'campaign' }); await Linking.openURL(url); } else setErr('File tidak tersedia.'); }
+        try { if (await openAsset(a)) logEvent('source_downloaded', { campaign_id: campaignId, where: 'campaign' }); else setErr('File tidak tersedia.'); }
         catch (e) { setErr(errorMessage(e)); }
       }}>
       <Feather name={icon} size={18} color={color.blue} />
@@ -229,7 +229,7 @@ function AssetRow({ a, campaignId }: { a: Asset; campaignId: string }) {
           <Feather name="scissors" size={13} color={color.link} /><Text style={styles.trimText}>Potong</Text>
         </Pressable>
       ) : null}
-      <Feather name="external-link" size={16} color={color.textMuted} />
+      <Feather name={canSave(a) ? 'download' : 'external-link'} size={16} color={color.textMuted} />
     </Pressable>
   );
 }
