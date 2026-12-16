@@ -113,7 +113,7 @@ export default function BrandCampaignReport() {
             { label: 'Video masuk', value: num(c.submissions), note: `${num(c.approved)} disetujui` },
             { label: 'Kreator', value: num(c.creators_joined), note: 'ikut campaign ini' },
           ]} />
-          <ForecastCard campaignId={c.id} />
+          <ForecastCard campaignId={c.id} currentViews={hashViews} />
           <ShareReport campaignId={c.id} title={c.title} />
           <Section title="Biaya">
             <CostCard spent={c.spent} fee={c.platform_fee} feePct={c.fee_pct} total={c.total_cost} effectiveCpm={c.effective_cpm} cpm={c.cpm} />

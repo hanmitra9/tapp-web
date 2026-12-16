@@ -7,11 +7,12 @@ import { fetchForecast } from './api';
 
 // "Prediksi views": where the campaign lands at today's pace (last 7 days), until the end date or until the
 // budget runs out, whichever comes first. An estimate, said plainly.
-export function ForecastCard({ campaignId }: { campaignId: string }) {
+// "+X lagi" counts from the campaign's current views: the hashtag total when we have it (what the brand sees), else qualified.
+export function ForecastCard({ campaignId, currentViews }: { campaignId: string; currentViews?: number }) {
   const q = useQuery(() => fetchForecast(campaignId), [campaignId]);
   const f = q.data;
   if (!f || !f.enough_data) return null;   // nothing to predict yet: no empty card
-  const gain = Math.max(0, f.projected_views - f.qualified_views);
+  const gain = Math.max(0, f.projected_views - Math.max(f.qualified_views, currentViews ?? 0));
   const until = f.budget_runout_at ? `budget habis ±${dateLabel(f.budget_runout_at)}` : f.ends_at ? `sampai ${dateLabel(f.ends_at)}` : `${f.horizon_days} hari ke depan`;
   return (
     <View style={styles.box}>
