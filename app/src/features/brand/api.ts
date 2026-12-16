@@ -107,18 +107,28 @@ export const BRAND_STATUS: Record<BrandCampaign['status'], { label: string; tone
 
 // Campaign hashtag reach on TikTok (migration 0043): one row per reading, oldest first.
 export type HashtagStat = { hashtag: string; platform: string; video_count: number; view_count: number; captured_at: string };
-// Latest hashtag reading per campaign and platform, summed: total TikTok views/videos on the brand's campaign hashtags.
-export async function fetchHashtagTotals(): Promise<{ views: number; videos: number; tags: string[] } | null> {
+// Latest hashtag reading per campaign and platform, summed: total views/videos on the brand's campaign hashtags (TikTok + YouTube).
+export type HashtagTotals = { views: number; videos: number; tags: string[]; platforms: string[]; byCampaign: Record<string, { views: number; videos: number }> };
+export async function fetchHashtagTotals(): Promise<HashtagTotals | null> {
   const { data } = await supabase.from('campaign_hashtag_stats').select('campaign_id, hashtag, platform, video_count, view_count, captured_at')
     .not('view_count', 'is', null).order('captured_at', { ascending: false }).limit(1000);
-  const seen = new Set<string>(), out = { views: 0, videos: 0, tags: [] as string[] };
+  const seen = new Set<string>(), out: HashtagTotals = { views: 0, videos: 0, tags: [], platforms: [], byCampaign: {} };
   for (const r of (data ?? []) as (HashtagStat & { campaign_id: string })[]) {
     const k = `${r.campaign_id}:${r.platform}`;
     if (seen.has(k)) continue;
     seen.add(k); out.views += n(r.view_count); out.videos += n(r.video_count);
+    const per = (out.byCampaign[r.campaign_id] ??= { views: 0, videos: 0 });
+    per.views += n(r.view_count); per.videos += n(r.video_count);
     if (!out.tags.includes(r.hashtag)) out.tags.push(r.hashtag);
+    if (!out.platforms.includes(r.platform)) out.platforms.push(r.platform);
   }
   return seen.size ? out : null;
+}
+export const HASHTAG_PLATFORM: Record<string, string> = { tiktok: 'TikTok', youtube: 'YouTube', instagram: 'Instagram' };
+// Latest reading per platform from a campaign's hashtag history (rows oldest first), summed.
+export function hashtagNow(stats: HashtagStat[]) {
+  const latest = [...new Map(stats.map((t) => [t.platform, t])).values()];
+  return { latest, views: latest.reduce((a, t) => a + t.view_count, 0), videos: latest.reduce((a, t) => a + t.video_count, 0) };
 }
 export async function fetchHashtagStats(campaignId: string): Promise<HashtagStat[]> {
   const { data } = await supabase.from('campaign_hashtag_stats').select('hashtag, platform, video_count, view_count, captured_at').eq('campaign_id', campaignId).order('captured_at');

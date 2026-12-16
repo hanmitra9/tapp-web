@@ -18,7 +18,7 @@ import { Overview, Section, StatStrip } from '@/features/brand/ui';
 import { web } from '@/theme/web';
 import { color, radius, space, type, card } from '@/theme/tokens';
 import { BRAND_STATUS, CLIP_STATUS, fetchBrandCampaigns, fetchBrandDaily, fetchBrandSubmissions, fetchHashtagStats, fetchPlatformBreakdown,
-  type Clip } from '@/features/brand/api';
+  type Clip, HASHTAG_PLATFORM, hashtagNow } from '@/features/brand/api';
 import { platformLabel, type Platform } from '@/features/creator/options';
 
 const TABS = [{ value: 'detail', label: 'Detail' }, { value: 'stats', label: 'Analitik' }, { value: 'clips', label: 'Klip' }];
@@ -43,12 +43,13 @@ export default function BrandCampaignReport() {
 
   if (!q.data) return <Screen scroll={false}><Header title="Campaign" /><LoadState error={q.error} onRetry={q.reload} /></Screen>;
   const { c, platforms, tags } = q.data;
-  // Hashtag views: latest reading per platform, summed (same basis as the effective CPM).
-  const hashViews = [...new Map(tags.map((t) => [t.platform, t.view_count])).values()].reduce((a, v) => a + v, 0);
+  // Hashtag views and videos: latest reading per platform, summed (same basis as the effective CPM).
+  const hash = hashtagNow(tags);
+  const hashViews = hash.views;
   const st = BRAND_STATUS[c.status];
   const gain = daily.data?.reduce((a, x) => a + x.qualified_gain, 0) ?? 0;
   const top = [...q.data.subs].filter((k) => CLIP_STATUS[k.status]?.group === 'ok').sort((a, b) => b.qualified_views - a.qualified_views);
-  const funnel = [{ l: 'Kreator', v: c.creators_joined }, { l: 'Video masuk', v: c.submissions }, { l: 'Disetujui', v: c.approved }];
+  const funnel = [{ l: 'Kreator', v: c.creators_joined }, { l: 'Disubmit', v: c.submissions }, { l: 'Disetujui', v: c.approved }];
   const fmax = Math.max(1, ...funnel.map((f) => f.v));
 
   return (
@@ -70,7 +71,7 @@ export default function BrandCampaignReport() {
           <StatStrip items={[
             { label: 'Views terverifikasi', value: compact(c.qualified_views), note: c.pending_views > 0 ? `+${compact(c.pending_views)} sedang dicek` : 'dibayar ke kreator' },
             { label: 'Views hashtag', value: tags.length ? compact(hashViews) : '—', note: tags.length ? `#${tags.at(-1)!.hashtag}` : 'belum ada data' },
-            { label: 'Video masuk', value: num(c.submissions), note: `${num(c.approved)} disetujui` },
+            { label: 'Video', value: tags.length ? num(hash.videos) : '—', note: tags.length ? hash.latest.map((t) => HASHTAG_PLATFORM[t.platform] ?? t.platform).join(' + ') : 'belum ada data' },
             { label: 'Kreator', value: num(c.creators_joined), note: 'ikut campaign ini' },
           ]} />
           <ForecastCard campaignId={c.id} currentViews={hashViews} />

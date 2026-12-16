@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { dateLabel, idr, num } from '@/lib/format';
 import { web } from '@/theme/web';
-import type { HashtagStat } from './api';
+import { HASHTAG_PLATFORM, hashtagNow, type HashtagStat } from './api';
 import { color, radius, space, type, card } from '@/theme/tokens';
 
 // Where every raw view went: qualified (paid) + waiting for verification + not counted.
@@ -92,24 +92,37 @@ const styles = StyleSheet.create({
   cpmValue: { ...type.metric, fontSize: 20, lineHeight: 26, color: color.text },
 });
 
-// Hashtag reach: TikTok's own totals for the campaign hashtag (all videos using it), and growth since the first reading.
+// Hashtag reach: each platform's own totals for the campaign hashtag (all videos using it, also outside TAPP),
+// summed over TikTok + YouTube, with growth since the first reading per platform.
 export function HashtagReach({ stats }: { stats: HashtagStat[] }) {
-  const first = stats[0], last = stats.at(-1);
-  if (!first || !last) return null;
+  const { latest, views, videos } = hashtagNow(stats);
+  if (!latest.length) return null;
   const grow = (a: number, b: number) => (b > a ? `+${num(b - a)}` : null);
+  const tag = latest.at(-1)!.hashtag;
   return (
     <View style={styles.card}>
       <View style={styles.cardHead}>
-        <Text style={styles.cap}>#{last.hashtag} di TikTok</Text>
-        <Text style={styles.big}>{num(last.view_count)} views</Text>
+        <Text style={styles.cap}>#{tag} · {num(videos)} video</Text>
+        <Text style={styles.big}>{num(views)} views</Text>
       </View>
-      <View style={styles.legendRow}>
-        <View style={{ flex: 1, gap: 2 }}>
-          <Text style={styles.legendTitle}>{num(last.video_count)} video</Text>
-          <Text style={styles.cap}>{grow(first.video_count, last.video_count) ? `${grow(first.video_count, last.video_count)} video` : 'Belum ada tambahan video'}{grow(first.view_count, last.view_count) ? ` · ${grow(first.view_count, last.view_count)} views` : ''} sejak dicatat {dateLabel(first.captured_at)}</Text>
-        </View>
-      </View>
-      <Text style={styles.cap}>Data TikTok, semua video dengan hashtag ini. Update tiap 6 jam.</Text>
+      {latest.map((last) => {
+        const first = stats.find((t) => t.platform === last.platform)!;
+        const g = [grow(first.video_count, last.video_count) && `${grow(first.video_count, last.video_count)} video`,
+          grow(first.view_count, last.view_count) && `${grow(first.view_count, last.view_count)} views`].filter(Boolean).join(' · ');
+        return (
+          <View key={last.platform} style={styles.row}>
+            <View style={{ flex: 1, gap: 2 }}>
+              <Text style={styles.legendTitle}>{HASHTAG_PLATFORM[last.platform] ?? last.platform}</Text>
+              <Text style={styles.cap}>{g || 'Belum ada tambahan'} sejak {dateLabel(first.captured_at)}</Text>
+            </View>
+            <View style={{ alignItems: 'flex-end', gap: 2 }}>
+              <Text style={styles.rowValue}>{num(last.view_count)} views</Text>
+              <Text style={styles.cap}>{num(last.video_count)} video</Text>
+            </View>
+          </View>
+        );
+      })}
+      <Text style={styles.cap}>Semua video dengan hashtag ini di TikTok dan YouTube. Instagram tidak menampilkan views hashtag. Update tiap 6 jam.</Text>
     </View>
   );
 }
