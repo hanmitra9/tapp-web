@@ -90,6 +90,48 @@ QUALITY = frame(f'''
 <div style="position:absolute;right:130px;bottom:30px;font:italic 400 15px G;color:rgba(255,255,255,.3);z-index:4">Ilustrasi hasil cek brief</div>''',
   BG(23, (78, 45, 1300, 'rgba(20,100,240,.4)'), (0, 120, 1200, 'rgba(10,50,130,.3)')))
 
+# · Track record: TAPP Talks (real data from the TAPP system; refresh before sending) ----------------
+TR_ASOF = '22 Des 2026'
+TR_DAYS = [('11/12', 497), ('12/12', 658), ('13/12', 731), ('14/12', 2212), ('15/12', 5490), ('16/12', 13013),
+           ('17/12', 14881), ('18/12', 16273), ('19/12', 16792), ('20/12', 17294), ('21/12', 17722), ('22/12', 18465)]
+TR_KPI = [('54', 'Video ber-#tappcreators'), ('18,5 rb', 'Views hashtag'), ('15', 'Creator bergabung'),
+          ('7,7%', 'Engagement rate klip'), ('4,0 rb', 'Views klip teratas')]
+def tr_chart(w=1600, h=190):
+    mx = max(v for _, v in TR_DAYS) * 1.08
+    pts = [(i * w / (len(TR_DAYS) - 1), h - v / mx * h) for i, (_, v) in enumerate(TR_DAYS)]
+    line = 'M' + ' L'.join(f'{x:.0f} {y:.0f}' for x, y in pts)
+    grid = ''.join(f'<line x1="0" x2="{w}" y1="{y}" y2="{y}" stroke="rgba(255,255,255,.06)"/>' for y in (0, h / 2, h))
+    dots = ''.join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="5" fill="#0A0B10" stroke="#6AAEFF" stroke-width="3"/>' for x, y in pts[:-1])
+    lx, ly = pts[-1]
+    labels = ''.join(f'<text x="{x:.0f}" y="{h + 34}" text-anchor="middle" fill="rgba(255,255,255,.4)" font-size="16" font-family="G">{d}</text>' for (d, _), (x, _) in zip(TR_DAYS, pts))
+    return (f'<svg viewBox="0 -20 {w} {h + 60}" style="width:100%;height:{h + 60}px;overflow:visible">'
+            f'<defs><linearGradient id="tra" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3C8DFF" stop-opacity=".45"/><stop offset="1" stop-color="#3C8DFF" stop-opacity="0"/></linearGradient></defs>'
+            f'{grid}<path d="{line} L{w} {h} L0 {h} Z" fill="url(#tra)"/><path d="{line}" fill="none" stroke="#6AAEFF" stroke-width="4" stroke-linejoin="round"/>{dots}'
+            f'<circle cx="{lx:.0f}" cy="{ly:.0f}" r="10" fill="#fff" stroke="#3C8DFF" stroke-width="5"/>{labels}</svg>')
+TRACK = frame(f'''
+<div class="z" style="position:absolute;left:120px;top:150px;width:980px">
+  <div class="k">Track Record</div>
+  <h1 style="font-size:84px;margin-top:16px">TAPP Talks,<br><span>Campaign Pertama Kami</span></h1>
+  <p class="lead" style="margin-top:22px;width:920px;font-size:22px">Creator memotong 4 video podcast TAPP Talks jadi klip pendek dan memostingnya dengan hashtag #tappcreators.</p>
+</div>
+<div class="card" style="position:absolute;left:1200px;right:120px;top:150px;height:280px;z-index:3;overflow:hidden">
+  <div style="height:120px;background:url({m.B['mega']}) 70% 50%/cover"></div>
+  <div style="padding:20px 28px;display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;font:500 17px G">
+    {''.join(f'<div><div style="color:rgba(255,255,255,.45);font-size:14px">{k}</div><div style="margin-top:4px">{v}</div></div>' for k, v in [('Tipe', 'Clipping'), ('Materi', '4 video podcast'), ('Hashtag', '#tappcreators'), ('Klip diposting di', 'TikTok')])}
+  </div></div>
+<div class="z" style="position:absolute;left:120px;right:120px;top:470px;display:grid;grid-template-columns:repeat(5,1fr);gap:20px">
+ {''.join(f"""<div class="card{' hi' if i == 1 else ''}" style="padding:24px 26px"><div style="font:600 52px IT;letter-spacing:-.04em;{'' if i == 1 else 'color:#F4F4F5'}"{' class="gr"' if i == 1 else ''}>{v}</div>
+   <div style="font:500 17px G;color:rgba(255,255,255,.55);margin-top:6px">{l}</div></div>""" for i, (v, l) in enumerate(TR_KPI))}
+</div>
+<div class="card hi" style="position:absolute;left:120px;right:120px;top:640px;height:360px;z-index:3;padding:26px 40px">{HUD}
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <span class="ct" style="font-size:24px">Views hashtag #tappcreators per hari</span>
+    <span class="chip" style="color:#A4CCF8;border-color:rgba(84,160,241,.4)">497 &rarr; 18.465 views dalam 12 hari</span></div>
+  <div style="margin-top:18px">{tr_chart()}</div>
+</div>
+<div style="position:absolute;left:120px;right:120px;bottom:30px;font:italic 400 15px G;color:rgba(255,255,255,.35);z-index:4">Data sistem TAPP per {TR_ASOF}. Views hashtag mencakup semua video TikTok ber-#tappcreators; engagement rate dari 19 klip yang disubmit (likes, komentar, share ÷ views).</div>''',
+  BG(25, (50, 70, 1600, 'rgba(20,100,240,.35)'), (50, -10, 1400, 'rgba(10,50,130,.3)')))
+
 # · Assemble -------------------------------------------------------------------------------------
 base = dict(zip(['cover', 'problem', 'solution', 'compare', 'how', 'qualified', 'budget', 'fee', 'dash', 'report', 'uses', 'brands', 'pilot', 'next', 'cta'], m.S))
 ORDER = [
@@ -106,6 +148,7 @@ ORDER = [
   ('dash', 'Dashboard brand'),
   ('report', 'Laporan otomatis'),
   ('uses', 'Cocok untuk'),
+  (TRACK, 'Track record: TAPP Talks'),
   ('brands', 'Campaign di TAPP'),
   ('cta', 'Hubungi TAPP'),
 ]
