@@ -4,10 +4,10 @@ import Feather from '@expo/vector-icons/Feather';
 import FontAwesome5 from '@expo/vector-icons/FontAwesome5';
 import { color, radius, space, type } from '@/theme/tokens';
 
-// Community channels. Leave a url empty to hide its row (WhatsApp waits for a group link).
+// Community channels. Leave a url empty to hide its row. Discord: campaigns & announcements; WhatsApp group: chatting.
 const CHANNELS = [
-  { key: 'discord', name: 'Discord', note: 'Info campaign & diskusi', icon: 'discord', tint: '#5865F2', url: 'https://discord.gg/P29n8gWVu5' },
-  { key: 'whatsapp', name: 'WhatsApp', note: 'Update cepat', icon: 'whatsapp', tint: '#25D366', url: '' },
+  { key: 'discord', name: 'Discord', note: 'Info campaign & pengumuman', icon: 'discord', tint: '#5865F2', url: 'https://discord.gg/P29n8gWVu5' },
+  { key: 'whatsapp', name: 'Grup WhatsApp', note: 'Ngobrol bareng clipper', icon: 'whatsapp', tint: '#25D366', url: 'https://chat.whatsapp.com/D9mN2WHT8qh80cb60hS5pG' },
 ].filter((c) => c.url);
 
 const store = () => { try { return Platform.OS === 'web' ? globalThis.localStorage ?? null : null; } catch { return null; } };
