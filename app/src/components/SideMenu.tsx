@@ -150,7 +150,7 @@ export function BrandSidebar() {
 
 // Menu content shared by the phone drawer and the desktop sidebar. `run` closes the drawer (if any) and then navigates.
 function MenuBody({ run }: { run: (then?: () => void) => void }) {
-  const { signOut } = useAuth();
+  const { signOut, account } = useAuth();
   const path = usePathname();
   const [campaigns, setCampaigns] = useState<MyCampaign[]>([]);
   const [unread, setUnread] = useState(0);
@@ -180,7 +180,7 @@ function MenuBody({ run }: { run: (then?: () => void) => void }) {
       {item('bar-chart-2', 'Performa', '/performance')}
       {item('credit-card', 'Saldo', '/dashboard/earnings')}
       {item('award', 'Rank & Rewards', '/rank')}
-      {item('gift', 'Ajak teman', '/referral')}
+      {account?.founding ? item('gift', 'Ajak teman', '/referral') : null}
       {item('calendar', 'Rekap bulanan', '/recap')}
 
       <Pressable onPress={() => go('/help')} accessibilityRole="button" style={({ pressed }) => [styles.learn, pressed && { opacity: 0.85 }]}>

@@ -18,6 +18,15 @@ export default function ReferralScreen() {
   const [copied, setCopied] = useState(false);
   if (!q.data) return <Screen scroll={false}><Header title="Ajak teman" /><LoadState error={q.error} onRetry={q.reload} /></Screen>;
   const r = q.data;
+  if (!r.eligible || !r.code) return (
+    <Screen><Header title="Ajak teman" />
+      <View style={styles.hero}>
+        <Text style={styles.rowTitle}>Khusus Founding Clipper</Text>
+        <Text style={styles.stepText}>Program ajak teman saat ini hanya dibuka untuk pemilik badge Founding Clipper.</Text>
+      </View>
+      {r.available > 0 ? <Text style={styles.note}>{idr(r.available)} bonus referral ikut cair di penarikan berikutnya.</Text> : null}
+    </Screen>
+  );
   const link = inviteLink(r.code);
 
   async function share() {
@@ -36,7 +45,7 @@ export default function ReferralScreen() {
 
   return (
     <Screen refreshControl={<RefreshControl refreshing={q.refreshing} onRefresh={q.refresh} tintColor={color.blue} />}>
-      <Header title="Ajak teman" subtitle={`${idr(r.bonus)} per teman.`} />
+      <Header title="Ajak teman" subtitle={`${idr(r.bonus)} per teman · khusus Founding Clipper.`} />
 
       <View style={styles.hero}>
         <Text style={styles.label}>Kode undanganmu</Text>

@@ -3,22 +3,26 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { unreadCount } from '@/features/notifications/api';
+import { useAuth } from '@/providers/AuthProvider';
 import { color, radius, space, type } from '@/theme/tokens';
 import { MenuButton } from './SideMenu';
 
-// Tab screen header (konten-style): menu, title, "Ajak & cuan" pill, bell with unread dot.
+// Tab screen header (konten-style): menu, title, "Ajak & cuan" pill (Founding Clippers only), bell with unread dot.
 // Desktop has the sidebar on every page (SideMenu DesktopSidebar), phones the hamburger. `back` is kept for callers.
 export function TopBar({ title }: { title: string; back?: boolean }) {
   const [unread, setUnread] = useState(0);
+  const founding = useAuth().account?.founding ?? false;
   useFocusEffect(useCallback(() => { unreadCount().then(setUnread).catch(() => {}); }, []));
   return (
     <View style={styles.top}>
       <MenuButton />
       <Text style={styles.title} accessibilityRole="header" numberOfLines={1}>{title}</Text>
-      <Pressable onPress={() => router.push('/referral')} accessibilityRole="button" style={({ pressed }) => [styles.invite, pressed && { opacity: 0.8 }]}>
-        <Feather name="gift" size={14} color="#F5C451" />
-        <Text style={styles.inviteText}>AJAK & CUAN</Text>
-      </Pressable>
+      {founding ? (
+        <Pressable onPress={() => router.push('/referral')} accessibilityRole="button" style={({ pressed }) => [styles.invite, pressed && { opacity: 0.8 }]}>
+          <Feather name="gift" size={14} color="#F5C451" />
+          <Text style={styles.inviteText}>AJAK & CUAN</Text>
+        </Pressable>
+      ) : null}
       <Pressable onPress={() => router.push('/notifications')} hitSlop={8} accessibilityRole="button"
         accessibilityLabel={unread ? `Notifikasi, ${unread} belum dibaca` : 'Notifikasi'} style={styles.iconBtn}>
         <Feather name="bell" size={19} color={color.text} />

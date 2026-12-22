@@ -37,14 +37,15 @@ export async function claimPendingReferral() {
 }
 
 export type Referral = {
-  code: string; bonus: number; invited: number; rewarded: number; available: number; earned: number;
+  eligible: boolean;             // Founding Clippers only (0112)
+  code: string | null; bonus: number; invited: number; rewarded: number; available: number; earned: number;
   friends: { name: string; joined_at: string; rewarded: boolean; clips?: number; paid?: boolean }[];
 };
 export async function fetchReferral(): Promise<Referral> {
   const { data, error } = await supabase.rpc('my_referral');
   if (error) throw error;
   const d = data as Referral;
-  return { ...d, bonus: Number(d.bonus), invited: Number(d.invited), rewarded: Number(d.rewarded), available: Number(d.available), earned: Number(d.earned), friends: d.friends ?? [] };
+  return { ...d, eligible: d.eligible !== false, bonus: Number(d.bonus), invited: Number(d.invited), rewarded: Number(d.rewarded), available: Number(d.available), earned: Number(d.earned), friends: d.friends ?? [] };
 }
 
 export const inviteLink = (code: string) => {
