@@ -11,7 +11,7 @@ Static pages of the TAPP website. `python3 site/tools/build_all.py https://yourd
 |---|---|
 | `APP_URL` | Where Sign Up / Log In go. `/` = the same site (default; the signed-in pages ship in the same build). |
 | `SUPPORT_EMAIL` | Every contact link. Now `tappcreators@gmail.com`; switch to `support@<domain>` once you have one. |
-| `DISCORD_URL`, `INSTAGRAM_URL`, `WHATSAPP_URL` (creator), `WHATSAPP_BRAND_URL` (brand) | Leave empty to hide the link (empty footer columns hide too). The floating chat button on the landing links straight to the TAPP WhatsApp group (set in `src/generator/gen.py`). |
+| `DISCORD_URL`, `INSTAGRAM_URL`, `WHATSAPP_URL` (creator), `WHATSAPP_BRAND_URL` (brand) | Leave empty to hide the link (empty footer columns hide too). The floating Discord button hides too when `DISCORD_URL` is empty. |
 
 ## Deploy
 See `../DEPLOY.md` (cPanel/Apache `.htaccess` included, Nginx config in `../deploy/`).
