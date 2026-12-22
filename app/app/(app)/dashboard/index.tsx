@@ -87,11 +87,13 @@ export default function Home() {
         <Stat icon="check-circle" tint={color.success} label="Diterima" value={d ? String(d.subs.filter((s) => DONE.includes(s.status)).length) : null} onPress={() => router.navigate('/dashboard/activity')} />
         <Stat icon="zap" tint="#F5C451" label="Campaign" value={d ? String(d.campaigns.length) : null} onPress={() => router.navigate('/dashboard/campaigns')} />
       </View>
-      <Pressable onPress={() => router.push('/referral')} accessibilityRole="button" style={({ pressed }) => [styles.invite, pressed && { opacity: 0.85 }]}>
-        <View style={styles.inviteIcon}><Feather name="gift" size={16} color="#F5C451" /></View>
-        <Text style={styles.inviteText} numberOfLines={1}>Ajak teman, dapat bonus</Text>
-        <Feather name="chevron-right" size={18} color={color.textMuted} />
-      </Pressable>
+      {account?.founding ? (
+        <Pressable onPress={() => router.push('/referral')} accessibilityRole="button" style={({ pressed }) => [styles.invite, pressed && { opacity: 0.85 }]}>
+          <View style={styles.inviteIcon}><Feather name="gift" size={16} color="#F5C451" /></View>
+          <Text style={styles.inviteText} numberOfLines={1}>Ajak teman, dapat bonus</Text>
+          <Feather name="chevron-right" size={18} color={color.textMuted} />
+        </Pressable>
+      ) : null}
 
       {account && STATUS_NOTE[account.status] ? <View style={styles.notice}><Notice tone="info" message={STATUS_NOTE[account.status]!} /></View> : null}
       {q.error && !d ? <View style={styles.notice}><Notice tone="error" message={`${q.error} Tarik ke bawah untuk memuat ulang.`} /></View> : null}

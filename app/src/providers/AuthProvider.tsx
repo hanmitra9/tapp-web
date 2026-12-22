@@ -14,6 +14,7 @@ export type Account = {
   status: CreatorStatus;
   statusReason: string | null;
   onboarded: boolean;
+  founding: boolean;              // Founding Clipper badge (0096); unlocks "Ajak & cuan" (0112)
 };
 
 type AuthState = {
@@ -31,7 +32,7 @@ const AuthContext = createContext<AuthState | null>(null);
 
 async function loadAccount(userId: string): Promise<Account> {
   const [p, c] = await Promise.all([
-    supabase.from('profiles').select('id, full_name, username, role, avatar_url').eq('id', userId).single(),
+    supabase.from('profiles').select('id, full_name, username, role, avatar_url, founding_clipper_at').eq('id', userId).single(),
     supabase.from('creator_profiles').select('status, status_reason, onboarding_completed_at').eq('user_id', userId).maybeSingle(),
   ]);
   if (p.error) throw p.error;
@@ -46,6 +47,7 @@ async function loadAccount(userId: string): Promise<Account> {
     status: c.data?.status ?? 'pending',
     statusReason: c.data?.status_reason ?? null,
     onboarded: c.data?.onboarding_completed_at != null,
+    founding: p.data.founding_clipper_at != null,
   };
 }
 

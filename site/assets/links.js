@@ -115,8 +115,10 @@
   window.addEventListener('resize', function () { if (window.innerWidth > 900) set(false); });
 })();
 
-// Announcement bar for Webinar #1, shown on every site page except /webinar until the event is over.
+// Announcement bar for Webinar #1, shown on every site page except /webinar until the event is over. Hidden for now (SHOW).
 (function () {
+  var SHOW = false;
+  if (!SHOW) return;
   var END = Date.parse('2026-12-27T23:00:00+07:00');
   if (Date.now() > END || /\/webinar(\.html)?$/.test(location.pathname) || document.getElementById('wbbar')) return;
   var css = '#wbbar{position:relative;z-index:60;display:flex;align-items:center;justify-content:center;gap:16px;height:46px;padding:0 16px;overflow:hidden;'

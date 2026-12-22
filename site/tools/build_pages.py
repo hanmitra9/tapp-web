@@ -38,14 +38,19 @@ def head(title, desc, path='', extra=''):
 <div class="wrap">
 <div class="glow-top" aria-hidden="true"></div>'''
 
+# Webinar is hidden for now (registrations stay in public.webinar_registrations); True brings back nav, page and sitemap.
+SHOW_WEBINAR = False
+
 def header(active):
     on = lambda k: ' on' if k == active else ''
+    wb = f'<a class="nl{on("webinar")}" href="webinar.html">Webinar</a>' if SHOW_WEBINAR else ''
+    wbm = '{wbm}' if SHOW_WEBINAR else ''
     return f'''<header class="top">
   <a class="logo" href="index.html" aria-label="TAPP beranda"><img src="assets/tapp-mark.svg" alt=""></a>
-  <nav><a class="nl{on('campaigns')}" href="campaigns.html">Campaigns</a><a class="nl{on('webinar')}" href="webinar.html">Webinar</a><a class="nl" href="index.html#alur">Cara Kerja</a><a class="nl{on('blog')}" href="blog.html">Blog</a><a class="nl{on('contact')}" href="contact.html">Contact</a><a class="nl" href="#app:/login">Log In</a></nav>
+  <nav><a class="nl{on('campaigns')}" href="campaigns.html">Campaigns</a>{wb}<a class="nl" href="index.html#alur">Cara Kerja</a><a class="nl{on('blog')}" href="blog.html">Blog</a><a class="nl{on('contact')}" href="contact.html">Contact</a><a class="nl" href="#app:/login">Log In</a></nav>
   <a class="btn" href="#app:/register" style="height: 42px; padding: 0 20px; font-size: 14px">Sign Up</a>
   <button type="button" class="hb" aria-label="Buka menu" aria-expanded="false" aria-controls="mmenu"><span></span><span></span></button>
-  <div class="mmenu" id="mmenu"><nav class="mm-links"><a href="campaigns.html">Campaigns</a><a href="webinar.html">Webinar</a><a href="index.html#alur">Cara Kerja</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a></nav><div class="mm-act"><a class="mm-btn ghost" href="#app:/login">Log In</a><a class="mm-btn pri" href="#app:/register">Sign Up</a></div></div>
+  <div class="mmenu" id="mmenu"><nav class="mm-links"><a href="campaigns.html">Campaigns</a>{wbm}<a href="index.html#alur">Cara Kerja</a><a href="blog.html">Blog</a><a href="contact.html">Contact</a></nav><div class="mm-act"><a class="mm-btn ghost" href="#app:/login">Log In</a><a class="mm-btn pri" href="#app:/register">Sign Up</a></div></div>
 </header>'''
 
 FOOT = footer('assets/tapp-mark.svg', 'index.html') + '''
@@ -680,7 +685,10 @@ WEBINAR = head('Daftar Webinar Gratis TAPP: Side Hustle dari Rumah, Tanpa Modal'
 </body>
 </html>
 '''
-(ROOT / 'webinar.html').write_text(WEBINAR.replace('__SITE_URL__', SITE_URL))
+if SHOW_WEBINAR:
+    (ROOT / 'webinar.html').write_text(WEBINAR.replace('__SITE_URL__', SITE_URL))
+else:
+    (ROOT / 'webinar.html').unlink(missing_ok=True)
 
 # ───────────────────────────── Contact ─────────────────────────────
 _cards = (ROOT / 'src' / 'generator' / 'contact_cards.html').read_text()
@@ -782,7 +790,7 @@ NOTFOUND = head('Halaman tidak ditemukan | TAPP', 'Halaman ini tidak ada di TAPP
 # ───────────────────────────── robots + sitemap ─────────────────────────────
 (ROOT / 'robots.txt').write_text(f"User-agent: *\nAllow: /\nDisallow: /src/\nDisallow: /tools/\n\nSitemap: {SITE_URL}/sitemap.xml\n")
 from blog_posts import POSTS as _BP
-urls = ['', 'campaigns', 'privacy', 'terms', 'meeting', 'webinar', 'contact', 'blog'] + [f"blog-{b['slug']}" for b in _BP]
+urls = ['', 'campaigns', 'privacy', 'terms', 'meeting'] + (['webinar'] if SHOW_WEBINAR else []) + ['contact', 'blog'] + [f"blog-{b['slug']}" for b in _BP]
 # lastmod = last commit that touched the page (helps search engines re-crawl changed pages, e.g. the favicon)
 import subprocess, datetime
 def _lastmod(u):
