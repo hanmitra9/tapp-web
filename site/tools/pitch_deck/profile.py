@@ -94,8 +94,13 @@ QUALITY = frame(f'''
 TR_ASOF = '22 Des 2026'
 TR_DAYS = [('11/12', 497), ('12/12', 658), ('13/12', 731), ('14/12', 2212), ('15/12', 5490), ('16/12', 13013),
            ('17/12', 14881), ('18/12', 16273), ('19/12', 16792), ('20/12', 17294), ('21/12', 17722), ('22/12', 18465)]
+TR_CPM = 3000                    # creator rate per 1.000 qualified views
+TR_PAID, TR_HASHTAG_VIEWS = 24546, 18465  # paid to creators so far / all #tappcreators views (only the ratio is shown)
+TR_ECPM = round(TR_PAID / TR_HASHTAG_VIEWS * 1000)
+rp = lambda n: 'Rp' + f'{n:,}'.replace(',', '.')
 TR_KPI = [('54', 'Video ber-#tappcreators'), ('18,5 rb', 'Views hashtag'), ('15', 'Creator bergabung'),
-          ('7,7%', 'Engagement rate klip'), ('4,0 rb', 'Views klip teratas')]
+          ('7,7%', 'Engagement rate klip'), ('4,0 rb', 'Views klip teratas'), (rp(TR_ECPM), 'CPM efektif')]
+TR_HI = 5
 def tr_chart(w=1600, h=190):
     mx = max(v for _, v in TR_DAYS) * 1.08
     pts = [(i * w / (len(TR_DAYS) - 1), h - v / mx * h) for i, (_, v) in enumerate(TR_DAYS)]
@@ -117,10 +122,10 @@ TRACK = frame(f'''
 <div class="card" style="position:absolute;left:1200px;right:120px;top:150px;height:280px;z-index:3;overflow:hidden">
   <div style="height:120px;background:url({m.B['mega']}) 70% 50%/cover"></div>
   <div style="padding:20px 28px;display:grid;grid-template-columns:1fr 1fr;gap:14px 20px;font:500 17px G">
-    {''.join(f'<div><div style="color:rgba(255,255,255,.45);font-size:14px">{k}</div><div style="margin-top:4px">{v}</div></div>' for k, v in [('Tipe', 'Clipping'), ('Materi', '4 video podcast'), ('Hashtag', '#tappcreators'), ('Klip diposting di', 'TikTok')])}
+    {''.join(f'<div><div style="color:rgba(255,255,255,.45);font-size:14px">{k}</div><div style="margin-top:4px">{v}</div></div>' for k, v in [('Tipe', 'Clipping'), ('CPM', rp(TR_CPM) + ' / 1.000 qualified views'), ('Hashtag', '#tappcreators'), ('Klip diposting di', 'TikTok')])}
   </div></div>
-<div class="z" style="position:absolute;left:120px;right:120px;top:470px;display:grid;grid-template-columns:repeat(5,1fr);gap:20px">
- {''.join(f"""<div class="card{' hi' if i == 1 else ''}" style="padding:24px 26px"><div style="font:600 52px IT;letter-spacing:-.04em;{'' if i == 1 else 'color:#F4F4F5'}"{' class="gr"' if i == 1 else ''}>{v}</div>
+<div class="z" style="position:absolute;left:120px;right:120px;top:470px;display:grid;grid-template-columns:repeat(6,1fr);gap:18px">
+ {''.join(f"""<div class="card{' hi' if i == TR_HI else ''}" style="padding:24px 24px"><div style="font:600 46px IT;letter-spacing:-.04em;{'' if i == TR_HI else 'color:#F4F4F5'}"{' class="gr"' if i == TR_HI else ''}>{v}</div>
    <div style="font:500 17px G;color:rgba(255,255,255,.55);margin-top:6px">{l}</div></div>""" for i, (v, l) in enumerate(TR_KPI))}
 </div>
 <div class="card hi" style="position:absolute;left:120px;right:120px;top:640px;height:360px;z-index:3;padding:26px 40px">{HUD}
@@ -129,7 +134,7 @@ TRACK = frame(f'''
     <span class="chip" style="color:#A4CCF8;border-color:rgba(84,160,241,.4)">497 &rarr; 18.465 views dalam 12 hari</span></div>
   <div style="margin-top:18px">{tr_chart()}</div>
 </div>
-<div style="position:absolute;left:120px;right:120px;bottom:30px;font:italic 400 15px G;color:rgba(255,255,255,.35);z-index:4">Data sistem TAPP per {TR_ASOF}. Views hashtag mencakup semua video TikTok ber-#tappcreators; engagement rate dari 19 klip yang disubmit (likes, komentar, share ÷ views).</div>''',
+<div style="position:absolute;left:120px;right:120px;bottom:30px;font:italic 400 15px G;color:rgba(255,255,255,.35);z-index:4">Data sistem TAPP per {TR_ASOF}. Views hashtag mencakup semua video TikTok ber-#tappcreators; engagement rate dari 19 klip yang disubmit. CPM efektif = total dibayar ke creator ÷ seluruh views hashtag × 1.000; 15 klip masih direview.</div>''',
   BG(25, (50, 70, 1600, 'rgba(20,100,240,.35)'), (50, -10, 1400, 'rgba(10,50,130,.3)')))
 
 # · Assemble -------------------------------------------------------------------------------------
