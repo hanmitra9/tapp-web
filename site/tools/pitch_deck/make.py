@@ -345,7 +345,7 @@ S.append(frame(7, headc('Realtime Dashboard', 'Pantau Setiap View,', 'Setiap Cre
 rep = [('M3 3h18v14H3zM8 21h8M12 17v4', 'Dashboard Realtime', 'Views, clip, dan creator diperbarui sepanjang campaign.'),
        ('M3 5h18v14H3zM3 7l9 6 9-6', 'Laporan Harian', 'Qualified views baru per campaign, langsung ke email.'),
        ('M12 2l3 7 7 .6-5.3 4.6 1.6 7L12 17.5 5.7 21.2l1.6-7L2 9.6 9 9z', 'Laporan Mingguan', 'Clip terbaik dan prediksi sampai campaign selesai.'),
-       ('M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3', 'Export CSV & PDF', 'Data lengkap untuk laporan internal atau presentasi.')]
+       ('M4 9h16M4 15h16M10 3 8 21M16 3l-2 18', 'Hashtag Tracking', 'Views hashtag campaign dilacak di TikTok, Instagram, dan YouTube.')]
 rows = [('Qualified views baru', '+412.580'), ('Product Launch', '268.120 qualified'), ('Clip terbaik', '@rani.clips · 96 rb'), ('Menunggu verifikasi', '38.400 views')]
 S.append(frame(8, f'''
 <div class="z" style="position:absolute;left:120px;top:200px;width:920px">
