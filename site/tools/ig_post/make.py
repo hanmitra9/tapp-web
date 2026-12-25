@@ -1,7 +1,7 @@
 """TAPP "Joins TAPP CREATORS" Instagram feed post (4:5, 1080x1350 rendered @2x).
 
 The standard format for every brand feed banner:
-  - TAPP mark only, top left (no wordmark)
+  - metal TAPP mark only, top left (no wordmark)
   - brand photo as background (darkened + tinted in the brand colour), else a generated glow
   - brand logo on a 3D tile in the centre, no outlined brand name behind it
   - "<Brand>" (regular), "Joins TAPP CREATORS" (TAPP CREATORS white, extra bold, no glow)
@@ -66,7 +66,7 @@ body{{width:1080px;height:1350px;background:{t['bg']};color:#fff;font-family:G;o
   color:transparent;-webkit-text-stroke:2px rgba(255,255,255,.14)}}
 .floorglow{{position:absolute;left:140px;top:420px;width:800px;height:500px;border-radius:50%;background:{t['glow']};filter:blur(140px);opacity:.45}}
 .vig{{position:absolute;inset:0;background:radial-gradient(80% 70% at 50% 45%,transparent 45%,rgba(0,0,0,.85) 100%),linear-gradient(180deg,transparent 60%,rgba(0,0,0,.92) 88%)}}
-.brand{{position:absolute;left:70px;top:62px;height:58px}}
+.brand{{position:absolute;left:70px;top:60px;height:64px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.6))}}
 .wrap{{position:absolute;left:0;right:0;top:330px;display:flex;justify-content:center;perspective:1400px}}
 .tile{{width:470px;height:470px;border-radius:96px;background:{t['tile']};display:flex;align-items:center;justify-content:center;position:relative;
   transform:rotateX(9deg) rotateY(-12deg) rotateZ(-4deg);
@@ -87,7 +87,7 @@ body{{width:1080px;height:1350px;background:{t['bg']};color:#fff;font-family:G;o
 {t['layers']()}
 <div class="floorglow"></div>
 <div class="vig"></div>
-<img class="brand" src="{R.as_uri()}/assets/tapp-mark.svg">
+<img class="brand" src="{H.as_uri()}/tapp-metal.png">
 {f'<img class="free" style="width:{t["free"]}px" src="{H.as_uri()}/{t["logo"]}">' if t.get('free') else f'<div class="wrap"><div class="tile"><img src="{H.as_uri()}/{t["logo"]}"></div></div>'}
 <div class="txt"><div class="n">{t['name']}</div><div class="j">Joins <em>TAPP CREATORS</em></div>
 <div class="ic">{''.join({'i': IG, 't': TT, 'y': YT}[c] for c in t.get('icons', 'ity'))}</div><div class="url">tappcreators.com</div></div>
