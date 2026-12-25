@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, usePathname } from 'expo-router';
 import { BrandSidebar, DesktopSidebar, SideMenuProvider } from '@/components/SideMenu';
 import { View } from 'react-native';
 import { useLayout } from '@/lib/useLayout';
@@ -12,6 +12,7 @@ import { color } from '@/theme/tokens';
 export default function AppLayout() {
   const { account, accountError, refreshAccount } = useAuth();
   const { isWide } = useLayout();
+  const path = usePathname();
   const role = account?.role;
   useEffect(() => { if (role === 'creator') claimPendingReferral().catch(() => {}); }, [role]);
   if (!account) {
@@ -23,14 +24,17 @@ export default function AppLayout() {
   const isBrand = account.role === 'brand';
   const needsOnboarding = !isBrand && !account.onboarded && account.status === 'pending';
   const creator = !isBrand && !needsOnboarding;
+  // Admins keep the creator app as home but can also open the brand portal of brands they belong to (preview).
+  const brandView = isBrand || account.role === 'admin';
+  const onBrandPage = /^\/brand(-campaign|-clips)?(\/|$)/.test(path);
   return (
     <SideMenuProvider>
     <View style={{ flex: 1, flexDirection: 'row' }}>
-    {creator && isWide ? <DesktopSidebar /> : null}
-    {isBrand && isWide ? <BrandSidebar /> : null}
+    {creator && isWide && !(brandView && onBrandPage) ? <DesktopSidebar /> : null}
+    {brandView && isWide && (isBrand || onBrandPage) ? <BrandSidebar /> : null}
     <View style={{ flex: 1 }}>
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: color.canvas } }}>
-      <Stack.Protected guard={isBrand}>
+      <Stack.Protected guard={brandView}>
         <Stack.Screen name="brand" />
         <Stack.Screen name="brand-campaign/[id]" />
         <Stack.Screen name="brand-clips/[id]" />

@@ -35,6 +35,10 @@ THEMES = {
    glow='#ffb21a', accent='#FFC21A',
    layers=lambda: f'<div class="photo" style="background-image:url({H.as_uri()}/halte-bg.jpg)"></div><div class="tint"></div>'
      + '<div class="lights soft">' + bokeh(9, ['#ffb84d', '#ff8a36', '#ffe3a0'], 14, 40, 90, 0, 700, (10, 20), (.12, .3)) + '</div>'),
+ 'ncs': dict(ws=0, name='NCS', tile='', logo='ncs-logo.png', logo_w=0, free=600, icons='it',
+   bg='#050303', glow='#d4202a', accent='#e0262f',
+   layers=lambda: f'<div class="photo" style="background-image:url({H.as_uri()}/ncs-bg.jpg);background-position:center 62%;filter:blur(3px) saturate(.6) contrast(1.1) brightness(.55)"></div>'
+     + '<div class="tint" style="background:linear-gradient(180deg,rgba(5,3,3,.5),rgba(60,8,10,.25) 30%,rgba(40,5,6,.2) 60%,rgba(3,2,2,.93) 82%)"></div>'),
  'paradium': dict(ws=196, name='Paradium', word='PARADIUM', tile='linear-gradient(150deg,#ffffff,#e9eef7 60%,#c9d3e4)', logo='paradium-mark.png', logo_w=62,
    bg='radial-gradient(70% 55% at 50% 42%,#0b3a8f 0%,#06194a 45%,#030a1f 80%,#02040b 100%)',
    glow='#2f7bff', accent='#3b8bff',
@@ -70,6 +74,7 @@ body{{width:1080px;height:1350px;background:{t['bg']};color:#fff;font-family:G;o
 .tile::before{{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(160deg,rgba(255,255,255,.55),rgba(255,255,255,0) 38%)}}
 .tile::after{{content:'';position:absolute;left:4%;right:4%;bottom:-26px;height:40px;border-radius:0 0 90px 90px;background:rgba(0,0,0,.35);filter:blur(4px);z-index:-1}}
 .tile img{{width:{t['logo_w']}%;position:relative;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}}
+.free{{position:absolute;left:50%;top:565px;transform:translate(-50%,-50%);filter:drop-shadow(0 40px 60px rgba(0,0,0,.85)) drop-shadow(0 0 80px {t['glow']}66)}}
 .txt{{position:absolute;left:0;right:0;top:930px;text-align:center}}
 .n{{font:400 60px IT;letter-spacing:.5px;opacity:.95}}
 .j{{font:500 70px IT;letter-spacing:-1.5px;margin-top:6px}}
@@ -83,9 +88,9 @@ body{{width:1080px;height:1350px;background:{t['bg']};color:#fff;font-family:G;o
 <div class="floorglow"></div>
 <div class="vig"></div>
 <img class="brand" src="{R.as_uri()}/assets/tapp-mark.svg">
-<div class="wrap"><div class="tile"><img src="{H.as_uri()}/{t['logo']}"></div></div>
+{f'<img class="free" style="width:{t["free"]}px" src="{H.as_uri()}/{t["logo"]}">' if t.get('free') else f'<div class="wrap"><div class="tile"><img src="{H.as_uri()}/{t["logo"]}"></div></div>'}
 <div class="txt"><div class="n">{t['name']}</div><div class="j">Joins <em>TAPP CREATORS</em></div>
-<div class="ic">{IG}{TT}{YT}</div><div class="url">tappcreators.com</div></div>
+<div class="ic">{''.join({'i': IG, 't': TT, 'y': YT}[c] for c in t.get('icons', 'ity'))}</div><div class="url">tappcreators.com</div></div>
 </body></html>'''
 async def main():
     from playwright.async_api import async_playwright

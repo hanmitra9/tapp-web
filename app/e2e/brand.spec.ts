@@ -14,9 +14,9 @@ const clip = (id: string, user: string, status: string, views: number) => ({ sub
   post_url: `https://www.tiktok.com/@${user}/video/1`, status, published_at: NOW, raw_views: views, qualified_views: status === 'approved' ? views : 0,
   spend: status === 'approved' ? views * 1.5 : 0, pending_views: 0, last_metrics_at: NOW });
 
-async function brand(page: import('@playwright/test').Page) {
+async function brand(page: import('@playwright/test').Page, role = 'brand') {
   await signedInCreator(page, {
-    profiles: { id: UID, full_name: 'Dina', role: 'brand' },
+    profiles: { id: UID, full_name: 'Dina', role },
     my_brands: [{ id: 'b1', name: 'Kopi Nusa', logo_url: null, role: 'owner', daily_report: true }],
     brand_campaigns: [CAMPAIGN],
     brand_daily: [{ day: NOW.slice(0, 10), qualified_gain: 120000, spend: 180000 }],
@@ -68,4 +68,12 @@ test('brand home shows no monthly subscription offer (Supabase mocked)', async (
   await page.goto('/brand');
   await expect(page.getByText('Views terverifikasi')).toBeVisible();
   await expect(page.getByText('Langganan bulanan')).toHaveCount(0);
+});
+
+test('an admin can open the brand view of a campaign (Supabase mocked)', async ({ page }) => {
+  await brand(page, 'admin');
+  await page.goto(`/brand-campaign/${CID}`);
+  await expect(page.getByRole('heading', { name: 'Kopi Susu Launch' })).toBeVisible();
+  await page.goto('/brand');
+  await expect(page.getByText('Views terverifikasi')).toBeVisible();
 });
