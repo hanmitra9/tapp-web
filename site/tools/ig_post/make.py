@@ -9,7 +9,7 @@ The standard format for every brand feed banner:
   - never any money amounts
 
 Add a brand to THEMES (logo + background photo in assets/), then:
-  python3 site/tools/ig_post/make.py [out_dir] [brand ...]
+  python3 site/tools/ig_post/make.py [out_dir] [brand ...] [--story]   (--story: 9:16, 1080x1920)
 """
 import asyncio, pathlib, random, sys
 R = pathlib.Path(__file__).resolve().parents[2]; H = pathlib.Path(__file__).resolve().parent / 'assets'
@@ -46,12 +46,12 @@ THEMES = {
      + '<div class="tint" style="background:linear-gradient(180deg,rgba(2,8,30,.6),rgba(10,50,140,.35) 30%,rgba(8,40,120,.35) 60%,rgba(2,5,15,.92) 82%)"></div>'),
 }
 
-def page(t):
+def page(t, h=1350):
     return f'''<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{{font-family:IT;src:url('{R.as_uri()}/assets/fonts/InterTight-Variable.woff2')}}
 @font-face{{font-family:G;src:url('{R.as_uri()}/assets/fonts/Geist-Variable.woff2')}}
 *{{margin:0;padding:0;box-sizing:border-box}}
-body{{width:1080px;height:1350px;background:{t['bg']};color:#fff;font-family:G;overflow:hidden;position:relative}}
+body{{width:1080px;height:{h}px;background:{t['bg']};color:#fff;font-family:G;overflow:hidden;position:relative}}
 .lights i,.snow b{{position:absolute;border-radius:50%;display:block}}
 .snow b{{background:#fff}}
 .photo{{position:absolute;inset:0;background-size:cover;background-position:center 60%;filter:saturate(1.05) contrast(1.05) brightness(.62)}}
@@ -85,25 +85,29 @@ body{{width:1080px;height:1350px;background:{t['bg']};color:#fff;font-family:G;o
 .line{{width:360px;height:2px;margin:20px auto 0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent)}}
 </style></head><body>
 {t['layers']()}
-<div class="floorglow"></div>
 <div class="vig"></div>
+<div style="position:absolute;left:0;top:{(h - 1350) // 2}px;width:1080px;height:1350px">
+<div class="floorglow"></div>
 <img class="brand" src="{H.as_uri()}/tapp-metal.png">
 {f'<img class="free" style="width:{t["free"]}px" src="{H.as_uri()}/{t["logo"]}">' if t.get('free') else f'<div class="wrap"><div class="tile"><img src="{H.as_uri()}/{t["logo"]}"></div></div>'}
 <div class="txt"><div class="n">{t['name']}</div><div class="j">Joins <em>TAPP CREATORS</em></div>
 <div class="ic">{''.join({'i': IG, 't': TT, 'y': YT}[c] for c in t.get('icons', 'ity'))}</div><div class="url">tappcreators.com</div></div>
+</div>
 </body></html>'''
 async def main():
     from playwright.async_api import async_playwright
     out = pathlib.Path(sys.argv[1] if len(sys.argv) > 1 else '.'); out.mkdir(parents=True, exist_ok=True)
-    keys = sys.argv[2:] or list(THEMES)
+    args = sys.argv[2:]; story = '--story' in args
+    keys = [a for a in args if a != '--story'] or list(THEMES)
+    h = 1920 if story else 1350; tag = 'story' if story else 'ig'
     exe = '/opt/pw-browsers/chromium'
     async with async_playwright() as p:
         b = await p.chromium.launch(executable_path=exe if pathlib.Path(exe).exists() else None)
-        pg = await b.new_page(viewport={'width': 1080, 'height': 1350}, device_scale_factor=2)
+        pg = await b.new_page(viewport={'width': 1080, 'height': h}, device_scale_factor=2)
         for k in keys:
-            html = out / f'ig-{k}.html'; html.write_text(page(THEMES[k]))
+            html = out / f'{tag}-{k}.html'; html.write_text(page(THEMES[k], h))
             await pg.goto(html.as_uri()); await pg.wait_for_timeout(800)
-            await pg.screenshot(path=str(out / f'ig-{k}.png')); html.unlink(); print(out / f'ig-{k}.png')
+            await pg.screenshot(path=str(out / f'{tag}-{k}.png')); html.unlink(); print(out / f'{tag}-{k}.png')
         await b.close()
 
 if __name__ == '__main__':
