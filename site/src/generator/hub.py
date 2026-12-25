@@ -2,6 +2,8 @@
 import math
 from parts import ICON, BLOB_WHITE, FLOAT, CARD, head
 from hero2 import clip, EYE
+import pathlib
+_GLOBE = (pathlib.Path(__file__).parent / 'globe.svg.frag').read_text()
 
 def _btn(label, href, primary=True):
     st = ('background: linear-gradient(180deg, #4C9CF1, #1565BA); border: 1px solid rgba(255,255,255,0.14); box-shadow: 0 8px 24px -14px rgba(12,101,196,0.9), inset 0 1px 0 rgba(255,255,255,0.2)'
@@ -186,19 +188,46 @@ def hero_hub_mobile():
             f'<div style="position: absolute; left: {cx - 190}px; top: {cy - 190}px; width: 380px; height: 380px; border-radius: 50%; background: radial-gradient(closest-side, rgba(12,101,196,0.3), rgba(12,101,196,0.08) 55%, transparent)"></div>'
             + _mwires() + cards + hub + '</div></div>')
 
+# Orbit hero: the TAPP mark in the middle, TikTok / Instagram / YouTube circling it on one ring, one payout card beside it.
+# The ring group spins slowly; each chip spins the other way so its icon stays upright (both stop under reduced motion).
+def _globe(w, sfx):
+    # The landing's dotted globe sits inside the ring, behind the mark (ids suffixed: phone and desktop copies share a page).
+    g = _GLOBE
+    for i in ('gSph', 'gHalo', 'arcG'):
+        g = g.replace(f'id="{i}"', f'id="{i}{sfx}"').replace(f'url(#{i})', f'url(#{i}{sfx})')
+    g = g.replace('role="img" aria-label="Globe: jaringan brand dan creator di berbagai kota"', 'aria-hidden="true"')
+    g = g.replace('style="width: 100%; max-width: 680px; height: auto; display: block; margin: 0 auto"', f'style="width: {w:.0f}px; height: {w:.0f}px; display: block"')
+    return f'<div style="position: absolute; left: 50%; top: 50%; width: {w:.0f}px; height: {w:.0f}px; margin: {-w / 2:.0f}px 0 0 {-w / 2:.0f}px; opacity: 0.95">{g}</div>'
+
+ORBIT_ICONS = [('tt', -90), ('ig', 30), ('yt', 150)]
+
+def _orbit(size, hub, chip, sfx=''):
+    r = size / 2 - chip / 2 - 4
+    big = ICON  # 15px icons, scaled up inside the chip
+    chips = ''.join(
+        f'<div style="position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform: rotate({a}deg) translateX({r:.0f}px) rotate({-a}deg)">'
+        f'<div class="ochip" style="position: absolute; left: {-chip // 2}px; top: {-chip // 2}px; width: {chip}px; height: {chip}px; border-radius: {chip * 0.3:.0f}px; {FLOAT}; display: flex; align-items: center; justify-content: center; color: #E4E4E7">'
+        f'<span style="display: inline-flex; transform: scale({chip / 30:.2f})">{big[k]}</span></div></div>'
+        for k, a in ORBIT_ICONS)
+    return (f'<div class="orbit" aria-hidden="true" style="position: relative; width: {size}px; height: {size}px">'
+            f'<div style="position: absolute; inset: -18%; border-radius: 50%; background: radial-gradient(closest-side, rgba(12,101,196,0.3), rgba(12,101,196,0.07) 55%, transparent)"></div>'
+            f'<svg viewBox="0 0 {size} {size}" style="position: absolute; inset: 0; width: {size}px; height: {size}px; overflow: visible" fill="none">'
+            f'<circle cx="{size / 2}" cy="{size / 2}" r="{r:.0f}" stroke="rgba(154,199,247,0.18)"></circle>'
+            f'<circle cx="{size / 2}" cy="{size / 2}" r="{r * 0.62:.0f}" stroke="rgba(154,199,247,0.1)" stroke-dasharray="1 6" stroke-linecap="round"></circle></svg>'
+            + _globe(size * 0.74, sfx) +
+            f'<div class="orot" style="position: absolute; inset: 0">{chips}</div>'
+            f'<div class="hub" style="position: absolute; left: 50%; top: 50%; width: {hub}px; height: {hub}px; margin: {-hub // 2}px 0 0 {-hub // 2}px; border-radius: {hub * 0.25:.0f}px; display: flex; align-items: center; justify-content: center; '
+            'background: linear-gradient(180deg, #519EF1, #104F92); border: 1px solid rgba(194,221,250,0.6); box-shadow: 0 0 0 10px rgba(12,101,196,0.14), 0 0 0 22px rgba(12,101,196,0.06), 0 0 90px rgba(12,101,196,0.85), inset 0 1px 0 rgba(255,255,255,0.35)">'
+            f'<img src="{BLOB_WHITE}" alt="" style="width: {hub * 0.52:.0f}px; height: {hub * 0.52:.0f}px"></div></div>')
+
 def hero_hub():
     return f'''<div class="hero2" style="position: relative; max-width: 1280px; margin: 0 auto; padding: 8px 0 24px">
   <div class="hstage-wrap" style="position: relative; height: 400px; overflow: visible">
     <div class="hstage" style="position: absolute; left: 50%; top: 0; width: 1200px; height: 400px; margin-left: -600px">
-      <div aria-hidden="true" style="position: absolute; left: 400px; top: -20px; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(closest-side, rgba(12,101,196,0.28), rgba(12,101,196,0.08) 55%, transparent)"></div>
-      {_wires()}
-      <div class="hc" style="position: absolute; left: 20px; top: 96px">{_campaign_card()}</div>
-      <div class="hc" style="position: absolute; left: 890px; top: 40px">{_payout_card()}</div>
-      <div class="hc" style="position: absolute; left: 1000px; top: 206px">{_level_card()}</div>
-      {HUB}
+      <div style="position: absolute; left: 410px; top: 0">{_orbit(380, 112, 58)}</div>
     </div>
   </div>
-  {hero_hub_mobile()}
+  <div class="hstage-m"><div style="display: flex; flex-direction: column; align-items: center; gap: 0; padding-top: 8px">{_orbit(320, 84, 48, '-m')}</div></div>
   <div class="pad hcopy" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; padding: 0 24px">
     <h1 class="hero-h" style="font-size: 62px; line-height: 66px; font-weight: 500">Ubah Clip Jadi <br><span style="color: #75B2F4">Penghasilan Nyata</span></h1>
     <p style="font-size: 19px; line-height: 29px; color: #A1A1AA; font-weight: 400; max-width: 560px">Satu clip bisa jadi awal. Kumpulkan views, naik level, dan buka campaign dengan bayaran yang makin besar. Tanpa minimal follower.</p>

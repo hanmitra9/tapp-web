@@ -237,6 +237,7 @@ a{{color:inherit;text-decoration:none}}
 .lp .gb::before,.lp .ccard::before,.lp .pdash::before,.lp .hc > div::before,.lp .hm > div::before,.lp .bsim > div::before{{content:'';position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg,rgba(194,221,250,0.35),rgba(101,169,242,0.08) 35%,rgba(255,255,255,0.02) 60%,rgba(101,169,242,0.2));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}}
 .lp .hstage-m{{display:none}}
 .lp .orbm{{transform-origin:180px 300px;animation:spin 18s linear infinite}}
+.lp .orot{{animation:spin 48s linear infinite}} .lp .ochip{{animation:spin 48s linear infinite reverse}}
 @media (max-width: 600px){{ .lp .hero2{{display:flex;flex-direction:column}} .lp .hero2 > .hcopy{{order:-1;margin:64px 0 36px !important}} .lp .hero2 .bwbg{{top:0 !important}} .lp .hero2 .hcopy p{{font-size:16px !important;line-height:26px !important;max-width:340px !important}} }}
 @media (max-width: 600px){{ .lp .hero2 .hstage-wrap{{display:none !important}} .lp .hero2 .hstage-m{{display:block;overflow:hidden;padding:4px 0 8px}} .lp .hero2 .hm{{display:none !important}} }}
 @media (max-width: 370px){{ .lp .hstage-m-in{{transform:scale(0.88);transform-origin:top center;margin-bottom:-72px !important}} }}
