@@ -352,10 +352,10 @@ a{{color:inherit;text-decoration:none}}
   {hero_hub()}
 
   <section id="campaign" class="sec pad" style="max-width: 1280px; margin: 0 auto; padding: 96px 64px">
-    {head("Campaign Terbuka", "Campaign Siap Diambil,", "Tinggal Kamu Eksekusi", "Tarif, target views, dan aturan setiap brief terbuka sejak awal. Kamu tahu nilai karyamu sebelum mulai berkarya.")}
+    {head("Campaign Terbuka", "Campaign Siap Diambil,", "Kamu Eksekusi", "Tarif dan target views tiap brand sudah jelas sejak awal. Pilih brief, posting dari akunmu, dan views-mu mulai dihitung.")}
     <div class="g3" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px">
       {campaign_card(CAMPAIGNS[0])}
-      {''.join(done_card(c) for c in FINISHED[:2])}
+      {''.join(done_card(c) for c in FINISHED[:5])}
     </div>
     <div style="display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 40px">
       {pill_btn("Jelajahi Semua Campaign", "campaigns.html")}

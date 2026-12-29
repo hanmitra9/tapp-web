@@ -108,13 +108,16 @@ def soon_card(title, body):
 FINISHED = [
   # (brand, logo, banner, title, category, rate, platforms, max per clip, min views)
   ('NCS', 'assets/brands/ncs.png', 'assets/banners/ncs.jpg', 'NCS – NONAME COMBAT SPORTS', 'Sports', 'Rp3.000', ['tt', 'ig'], '100K views', '1.000 views'),
+  ('TAPP', 'assets/tapp-mark.png', 'assets/banners/tapp-trailer-clip.jpg', 'PUNYA SIAPA? – TAPP TRAILER', 'Entertainment', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '3.000 views'),
+  ('TAPP', 'assets/tapp-mark.png', 'assets/banners/tapp-trailer-ugc.jpg', 'REMIX ATENSI – EDIT AUDIO TAPP', 'Entertainment', 'Rp5.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views', 'UGC'),
   ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi-v3.jpg', 'HALTE KOPI CHRISTMAS PROMO', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], '80K views', '3.000 views'),
   ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium-v3.jpg', 'PARADIUM LAUNCH', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views'),
 ]
 
 def done_card(c):
     # Same layout as campaign_card (the open TAPP card): brand + type, title, rate, platform icons, two facts, budget.
-    brand, logo, banner, title, cat, rate, plats, maxv, minv = c
+    brand, logo, banner, title, cat, rate, plats, maxv, minv, *rest = c
+    typ = rest[0] if rest else 'Clipping'
     icons = ''.join(f'<span style="color: #D4D4D8; display: inline-flex">{ICON[p]}</span>' for p in plats)
     tile = lambda k, v: f'<span style="padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07); display: flex; flex-direction: column; gap: 2px"><span style="font-size: 11px; font-weight: 500; color: #8A8A93">{k}</span><b style="font-size: 15px">{v}</b></span>'
     return f'''<article class="ccard" style="border-radius: 18px; overflow: hidden; {CARD}; display: flex; flex-direction: column">
@@ -124,7 +127,7 @@ def done_card(c):
       <div style="padding: 18px 20px 20px; display: flex; flex-direction: column; gap: 12px; flex: 1">
         <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px">
           <span style="display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px"><img src="{logo}" alt="" style="width: 24px; height: 24px; border-radius: 8px; background: #FFFFFF; object-fit: cover">{brand}</span>
-          <span style="padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); font-size: 12px; font-weight: 600; color: #D4D4D8">Clipping</span>
+          <span style="padding: 4px 10px; border-radius: 8px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08); font-size: 12px; font-weight: 600; color: #D4D4D8">{typ}</span>
         </div>
         <h3 style="font-size: 18px; line-height: 24px; font-weight: 600">{title}</h3>
         <span class="tabular"><span style="font-size: 20px; font-weight: 600">{rate}</span><span style="font-size: 13px; color: #8A8A93; font-weight: 500"> /1K Views</span></span>
