@@ -35,7 +35,7 @@ THEMES = {
    glow='#ffb21a', accent='#FFC21A',
    layers=lambda: f'<div class="photo" style="background-image:url({H.as_uri()}/halte-bg.jpg)"></div><div class="tint"></div>'
      + '<div class="lights soft">' + bokeh(9, ['#ffb84d', '#ff8a36', '#ffe3a0'], 14, 40, 90, 0, 700, (10, 20), (.12, .3)) + '</div>'),
- 'ncs': dict(ws=0, name='NCS', tile='', logo='ncs-logo.png', logo_w=0, free=600, icons='it',
+ 'ncs': dict(ws=0, name='NCS', tile='', logo='ncs-logo.png', logo_w=0, free=600, icons='ity',
    bg='#050303', glow='#d4202a', accent='#e0262f',
    layers=lambda: f'<div class="photo" style="background-image:url({H.as_uri()}/ncs-bg.jpg);background-position:center 62%;filter:blur(3px) saturate(.6) contrast(1.1) brightness(.55)"></div>'
      + '<div class="tint" style="background:linear-gradient(180deg,rgba(5,3,3,.5),rgba(60,8,10,.25) 30%,rgba(40,5,6,.2) 60%,rgba(3,2,2,.93) 82%)"></div>'),
