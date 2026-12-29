@@ -222,6 +222,7 @@ def _orbit(size, hub, chip, sfx=''):
 
 def hero_hub():
     return f'''<div class="hero2" style="position: relative; max-width: 1280px; margin: 0 auto; padding: 8px 0 24px">
+  <div class="htex" aria-hidden="true"></div>
   <div class="hstage-wrap" style="position: relative; height: 400px; overflow: visible">
     <div class="hstage" style="position: absolute; left: 50%; top: 0; width: 1200px; height: 400px; margin-left: -600px">
       <div style="position: absolute; left: 410px; top: 0">{_orbit(380, 112, 58)}</div>
@@ -229,7 +230,7 @@ def hero_hub():
   </div>
   <div class="hstage-m"><div style="display: flex; flex-direction: column; align-items: center; gap: 0; padding-top: 8px">{_orbit(320, 84, 48, '-m')}</div></div>
   <div class="pad hcopy" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; padding: 0 24px">
-    <h1 class="hero-h" style="font-size: 62px; line-height: 66px; font-weight: 500">Ubah Clip Jadi <br><span style="color: #75B2F4">Penghasilan Nyata</span></h1>
+    <h1 class="hero-h" style="font-size: 62px; line-height: 66px; font-weight: 500">Platform Clipping <br><span style="color: #75B2F4">Creator Indonesia</span></h1>
     <p style="font-size: 19px; line-height: 29px; color: #A1A1AA; font-weight: 400; max-width: 560px">Satu clip bisa jadi awal. Kumpulkan views, naik level, dan buka campaign dengan bayaran yang makin besar. Tanpa minimal follower.</p>
     <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">{_btn("Mulai Sekarang", "#app:/register")}{_btn("Jelajahi Campaign", "campaigns.html", False)}</div>
     <div class="hm" style="display: none; width: 100%; max-width: 420px; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; text-align: left">{_payout_card()}{_campaign_card()}</div>
