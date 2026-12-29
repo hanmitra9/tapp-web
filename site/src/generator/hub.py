@@ -230,7 +230,7 @@ def hero_hub():
   </div>
   <div class="hstage-m"><div style="display: flex; flex-direction: column; align-items: center; gap: 0; padding-top: 8px">{_orbit(320, 84, 48, '-m')}</div></div>
   <div class="pad hcopy" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; padding: 0 24px">
-    <h1 class="hero-h" style="font-size: 62px; line-height: 66px; font-weight: 500">Platform Clipping <br><span style="color: #75B2F4">Creator Indonesia</span></h1>
+    <h1 class="hero-h" style="font-size: 62px; line-height: 66px; font-weight: 500">Platform Distribusi Konten <br><span style="color: #75B2F4">No. 1 di Indonesia</span></h1>
     <p style="font-size: 19px; line-height: 29px; color: #A1A1AA; font-weight: 400; max-width: 560px">Satu clip bisa jadi awal. Kumpulkan views, naik level, dan buka campaign dengan bayaran yang makin besar. Tanpa minimal follower.</p>
     <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">{_btn("Mulai Sekarang", "#app:/register")}{_btn("Jelajahi Campaign", "campaigns.html", False)}</div>
     <div class="hm" style="display: none; width: 100%; max-width: 420px; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; text-align: left">{_payout_card()}{_campaign_card()}</div>
@@ -376,6 +376,15 @@ def _ledger():
     return f'<div class="pspec" style="position: relative; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: 18px 0; border-top: 1px solid rgba(255,255,255,0.08)"><i style="position: absolute; top: 22px; left: -29px; width: 9px; height: 9px; border-radius: 5px; background: #75B2F4; box-shadow: 0 0 0 4px rgba(117,178,244,0.14), 0 0 12px #75B2F4"></i><span style="font-size: 11px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: #75B2F4">Payout History</span><span style="font-size: 14px; line-height: 21px; color: #9A9AA5; font-weight: 400; max-width: 260px; margin-bottom: 4px">Setiap transfer tercatat dengan clip dan tanggalnya.</span>{r}</div>'
 
 PORTFOLIO = f'''<section id="portofolio" class="sec pad" style="max-width: 1180px; margin: 0 auto; padding: 72px 64px">
-    {head("Creator Profile", "Profilmu Adalah", "CV Clipping-mu", "Setiap clip yang lolos, view yang terverifikasi, dan bayaran yang masuk tersimpan otomatis. Bukti kerja yang tumbuh sendiri tiap kali kamu posting.")}
-    <div class="pmid" style="position: relative; display: flex; justify-content: center"><div aria-hidden="true" style="position: absolute; inset: -40px; background: radial-gradient(closest-side, rgba(12,101,196,0.28), transparent 70%); pointer-events: none"></div>{_dash()}</div>
+    <div class="g2" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center">
+      <div style="display: flex; flex-direction: column; gap: 18px; align-items: flex-start">
+        <span class="eyebrow">Creator Profile</span>
+        <h2 class="h2" style="font-size: 44px; line-height: 50px; font-weight: 600; letter-spacing: -1.4px">Portofolio Yang <br><span style="color: #75B2F4">Bicara Lewat Data</span></h2>
+        <p style="font-size: 17px; line-height: 27px; color: #9A9AA5; font-weight: 400; max-width: 480px">Setiap clip yang lolos, setiap view yang terverifikasi, dan setiap bayaran tersimpan di profilmu. Bukti kerja yang bisa kamu tunjukkan ke siapa pun.</p>
+        <div style="display: flex; flex-direction: column; gap: 12px; margin-top: 8px; width: 100%">
+          {''.join(f'<div style="display: flex; gap: 14px; align-items: flex-start; padding: 16px 18px; border-radius: 18px; background: #0F0F13; border: 1px solid rgba(255,255,255,0.07)"><span class="tabular" style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; background: rgba(12,101,196,0.18); border: 1px solid rgba(117,178,244,0.35); display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: #C2DDFA">0{i+1}</span><span style="display: flex; flex-direction: column; gap: 4px"><b style="font-size: 16px">{t}</b><span style="font-size: 14px; line-height: 21px; color: #9A9AA5; font-weight: 400">{b}</span></span></div>' for i, (t, b) in enumerate(POINTS))}
+        </div>
+      </div>
+      <div style="display: flex; flex-direction: column; align-items: center; gap: 12px">{_dash()}</div>
+    </div>
   </section>'''
