@@ -279,9 +279,6 @@ def _tier_card(i):
         <span class="tabular" style="font-size: 15px; font-weight: 500; color: #C2DDFA">{req}</span>
         <div>{bonus}</div>
         <p style="font-size: 15px; line-height: 23px; color: #9A9AA5; font-weight: 400">{TIER_BODY[i]}</p>
-        <div style="display: flex; gap: 8px; flex-wrap: wrap">
-          <span class="tchip">Naik otomatis</span><span class="tchip">Notifikasi saat naik</span><span class="tchip">Tampil di profil</span>
-        </div>
       </div>'''
 
 def _stairs():
