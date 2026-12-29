@@ -107,8 +107,9 @@ def soon_card(title, body):
 # (public_finished_campaigns); add new ones here when they finish. No spend or result numbers.
 FINISHED = [
   # (brand, logo, banner, title, category, rate, platforms, max per clip, min views)
-  ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium-v3.jpg', 'PARADIUM LAUNCH', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views'),
+  ('NCS', 'assets/brands/ncs.png', 'assets/banners/ncs.jpg', 'NCS – NONAME COMBAT SPORTS', 'Sports', 'Rp3.000', ['tt', 'ig'], '100K views', '1.000 views'),
   ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi-v3.jpg', 'HALTE KOPI CHRISTMAS PROMO', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], '80K views', '3.000 views'),
+  ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium-v3.jpg', 'PARADIUM LAUNCH', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views'),
 ]
 
 def done_card(c):
@@ -132,7 +133,7 @@ def done_card(c):
           <span style="padding: 3px 8px; border-radius: 6px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); font-size: 10px; font-weight: 600; letter-spacing: 0.4px; color: #B4B4BD">{cat.upper()}</span>
         </div>
         <div class="tabular" style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; margin-top: 4px">{tile('Minimal klaim', minv)}{tile('Maks. per clip', maxv)}</div>
-        <div style="display: flex; flex-direction: column; gap: 6px; margin-top: auto">
+        <div data-budget="{title}" style="display: flex; flex-direction: column; gap: 6px; margin-top: auto">
           <span style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; color: #8A8A93"><span>Budget tersisa</span><b data-budget-pct style="color: #FFFFFF">0%</b></span>
           <span style="height: 5px; border-radius: 3px; background: #1C1D26; overflow: hidden"><i data-budget-bar style="display: block; height: 5px; width: 0%; border-radius: 3px; background: linear-gradient(90deg, #0C65C4, #75B2F4)"></i></span>
         </div>
