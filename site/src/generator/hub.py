@@ -231,7 +231,7 @@ def hero_hub():
   <div class="hstage-m"><div style="display: flex; flex-direction: column; align-items: center; gap: 0; padding-top: 8px">{_orbit(320, 84, 48, '-m')}</div></div>
   <div class="pad hcopy" style="position: relative; display: flex; flex-direction: column; align-items: center; gap: 20px; text-align: center; padding: 0 24px">
     <h1 class="hero-h" style="font-size: 62px; line-height: 66px; font-weight: 500">Platform Distribusi Konten <br><span style="color: #75B2F4">No. 1 di Indonesia</span></h1>
-    <p style="font-size: 19px; line-height: 29px; color: #A1A1AA; font-weight: 400; max-width: 560px">Dapat Rp3.000 tiap 1.000 views dari clip yang kamu posting. Daftar gratis, tanpa minimal follower.</p>
+    <p style="font-size: 19px; line-height: 29px; color: #A1A1AA; font-weight: 400; max-width: 560px">Brand bayar kamu untuk setiap views dari clip yang kamu posting. Akun kecil pun bisa mulai hari ini.</p>
     <div style="display: flex; gap: 12px; flex-wrap: wrap; justify-content: center">{_btn("Mulai Sekarang", "#app:/register")}{_btn("Jelajahi Campaign", "campaigns.html", False)}</div>
     <div class="hm" style="display: none; width: 100%; max-width: 420px; flex-direction: column; align-items: center; gap: 12px; margin-top: 8px; text-align: left">{_payout_card()}{_campaign_card()}</div>
   </div>
