@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
-import { countPayable, fetchCounts, fetchFunnel, fetchSubmitFailures, fetchWeekly, type Funnel } from '../lib/api';
-import { num } from '../lib/format';
+import { countPayable, fetchCounts, fetchFunnel, fetchSubmitFailures, fetchWeekly, listCampaigns, type Funnel } from '../lib/api';
+import { idr, num } from '../lib/format';
 import { useLoad } from '../lib/useLoad';
 
 const STEPS: { k: keyof Funnel; l: string }[] = [
@@ -16,6 +16,9 @@ export function Dashboard() {
   const weekly = useLoad(fetchWeekly, []);
   const payable = useLoad(countPayable, []);
   const fails = useLoad(fetchSubmitFailures, []);
+  const camps = useLoad(() => listCampaigns(['active', 'ending']), []);
+  const live = camps.data ?? [];
+  const tot = live.reduce((a, c) => ({ budget: a.budget + c.budget, earned: a.earned + c.earned }), { budget: 0, earned: 0 });
   const d = counts.data;
   const items = d ? [
     { v: d.pending_review, l: 'Submission menunggu review', to: '/submissions?q=review' },
@@ -36,6 +39,25 @@ export function Dashboard() {
       {counts.error ? <div className="notice error">{counts.error}</div> : null}
       <div className="stats">
         {items.map((i) => <Link key={i.l} to={i.to} className="stat"><span className="v">{i.v}</span><span className="l">{i.l}</span></Link>)}
+      </div>
+
+      <div className="section panel">
+        <h2>Sisa modal</h2>
+        <p className="sub" style={{ margin: 0 }}>Budget kreator campaign aktif dikurangi penghasilan kreator yang sudah tercatat.</p>
+        {camps.error ? <div className="notice error">{camps.error}</div> : null}
+        {live.length ? (
+          <table>
+            <thead><tr><th>Campaign</th><th className="n">Modal</th><th className="n">Terpakai</th><th className="n">Sisa</th><th className="n">Sisa %</th></tr></thead>
+            <tbody>
+              {live.map((c) => (
+                <tr key={c.id}><td><Link to="/campaigns">{c.title}</Link></td><td className="n">{idr(c.budget)}</td><td className="n">{idr(c.earned)}</td>
+                  <td className="n">{idr(Math.max(c.budget - c.earned, 0))}</td><td className="n sub">{c.budget ? `${Math.max(0, Math.round(((c.budget - c.earned) / c.budget) * 100))}%` : '-'}</td></tr>
+              ))}
+              <tr><td><b>Total</b></td><td className="n"><b>{idr(tot.budget)}</b></td><td className="n"><b>{idr(tot.earned)}</b></td><td className="n"><b>{idr(Math.max(tot.budget - tot.earned, 0))}</b></td>
+                <td className="n sub">{tot.budget ? `${Math.max(0, Math.round(((tot.budget - tot.earned) / tot.budget) * 100))}%` : '-'}</td></tr>
+            </tbody>
+          </table>
+        ) : camps.data ? <p className="sub">Tidak ada campaign aktif.</p> : null}
       </div>
 
       <div className="section panel">
