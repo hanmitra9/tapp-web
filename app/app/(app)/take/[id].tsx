@@ -33,7 +33,6 @@ const STEPS = ['Akun', 'Verifikasi', 'Video'];
 const GRACE_MS = 24 * 60 * 60 * 1000;   // publish_grace_minutes (1440): a post may predate joining by 24 hours
 const BIO_PLATFORMS: Platform[] = ['tiktok', 'instagram', 'youtube'];
 const ICON: Partial<Record<Platform, string>> = { tiktok: 'tiktok', instagram: 'instagram', youtube: 'youtube', x: 'x-twitter', facebook: 'facebook' };
-const MAX_PICK = 5;
 
 const needsBio = (a: LinkedPlatform) => BIO_PLATFORMS.includes(a.platform) && !a.verified_at;
 const ready = (a: LinkedPlatform) => !needsBio(a) || a.bio_status === 'review';
@@ -236,7 +235,7 @@ function VideoStep({ c, account, submitted, onBack, onLater, onDone }: {
   const [list, setList] = useState<VideoList | null>(null);
   const [loading, setLoading] = useState(true);
   const dKey = draftKey(c.id, account.id);
-  const [picks, setPicks] = useState<Pick[]>(() => readDraft(dKey).filter((p) => !submitted.has(postKey(p.url))).slice(0, MAX_PICK));
+  const [picks, setPicks] = useState<Pick[]>(() => readDraft(dKey).filter((p) => !submitted.has(postKey(p.url))));
   const [restored] = useState(() => picks.length > 0);
   useEffect(() => { writeDraft(dKey, picks); }, [dKey, picks]);
   const [link, setLink] = useState('');
@@ -260,7 +259,6 @@ function VideoStep({ c, account, submitted, onBack, onLater, onDone }: {
   async function toggle(v: Video) {
     setError(null);
     if (isPicked(v)) return setPicks(picks.filter((p) => postKey(p.url) !== postKey(v.url)));
-    if (picks.length >= MAX_PICK) return setError(`Maksimal ${MAX_PICK} video sekali submit.`);
     setPicks([...picks, { ...v, day: null }]);
     // Shorts lists carry no date: read it from the video page.
     if (!v.posted_at) {
@@ -289,7 +287,6 @@ function VideoStep({ c, account, submitted, onBack, onLater, onDone }: {
     if (urlHandle && urlHandle !== account.handle.replace(/^@/, '').toLowerCase()) return setLinkErr(`Video ini dari @${urlHandle}, bukan @${account.handle}. Hubungkan & verifikasi akun itu dulu.`);
     if (submitted.has(postKey(url))) return setLinkErr('Video ini sudah pernah kamu submit.');
     if (picks.some((p) => postKey(p.url) === postKey(url))) return setLinkErr('Video ini sudah dipilih.');
-    if (picks.length >= MAX_PICK) return setLinkErr(`Maksimal ${MAX_PICK} video sekali submit.`);
     setLinkBusy(true);
     const v = (await previewVideo(url)).video;
     setLinkBusy(false);
