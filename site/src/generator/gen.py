@@ -368,7 +368,6 @@ a{{color:inherit;text-decoration:none}}
     <div class="g2" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px">{''.join(step_card(i, t) for i, t in enumerate(STEPS_C))}</div>
   </section>
 
-  {LEVELS}
 
   {PORTFOLIO}
 

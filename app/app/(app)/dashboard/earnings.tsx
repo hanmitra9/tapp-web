@@ -15,7 +15,7 @@ import { track } from '@/lib/analytics';
 import { useQuery } from '@/lib/useQuery';
 import { useAuth } from '@/providers/AuthProvider';
 import { LevelProgress } from '@/components/LevelProgress';
-import { fetchTierProgress } from '@/features/creator/tier';
+import { fetchTierProgress, RANK_ENABLED } from '@/features/creator/tier';
 import { fetchReferral } from '@/features/referral/api';
 import { unreadCount } from '@/features/notifications/api';
 import { fetchDaily } from '@/features/performance/api';
@@ -149,7 +149,7 @@ export default function Payments() {
         {d ? <Text style={styles.heroAmount} numberOfLines={1} adjustsFontSizeToFit>{idr(total)}</Text> : <View style={styles.heroSkeleton} />}
         {d ? (
           <View style={styles.chips}>
-            <Text style={styles.chip}>Level {TIER_LABEL[d.terms.tier] ?? d.terms.tier}{d.terms.bonusPct ? ` · +${d.terms.bonusPct}%` : ''}</Text>
+            {RANK_ENABLED ? <Text style={styles.chip}>Level {TIER_LABEL[d.terms.tier] ?? d.terms.tier}{d.terms.bonusPct ? ` · +${d.terms.bonusPct}%` : ''}</Text> : null}
             {refBonus ? <Text style={styles.chip}>+{idr(refBonus)} referral</Text> : null}
           </View>
         ) : null}
@@ -265,7 +265,7 @@ export default function Payments() {
         )}
       </View>
 
-      {d?.level ? <View style={{ marginTop: space.lg }}><LevelProgress p={d.level} /></View> : null}
+      {RANK_ENABLED && d?.level ? <View style={{ marginTop: space.lg }}><LevelProgress p={d.level} /></View> : null}
 
       <WithdrawSheet visible={withdrawOpen} method={d?.method ?? null} busy={busy} error={withdrawOpen ? error : null}
         b={d ? { balance: take, levelBonus: bonus - refBonus, levelPct: d.terms.bonusPct, refBonus, feePct: d.terms.feePct, platformFee, transferFee: d.terms.fee, net } : null}

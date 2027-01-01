@@ -7,6 +7,7 @@ import { useLayout } from '@/lib/useLayout';
 import { useAuth } from '@/providers/AuthProvider';
 import { fetchMyCampaigns, type MyCampaign } from '@/features/campaigns/api';
 import { unreadCount } from '@/features/notifications/api';
+import { RANK_ENABLED } from '@/features/creator/tier';
 import { BRAND_STATUS, BRAND_WA, fetchBrandCampaigns, type BrandCampaign } from '@/features/brand/api';
 import { color, radius, space, type } from '@/theme/tokens';
 
@@ -179,7 +180,7 @@ function MenuBody({ run }: { run: (then?: () => void) => void }) {
       {item('repeat', 'Aktivitas', '/dashboard/activity')}
       {item('bar-chart-2', 'Performa', '/performance')}
       {item('credit-card', 'Saldo', '/dashboard/earnings')}
-      {item('award', 'Rank & Rewards', '/rank')}
+      {RANK_ENABLED ? item('award', 'Rank & Rewards', '/rank') : null}
       {account?.founding ? item('gift', 'Ajak teman', '/referral') : null}
       {item('calendar', 'Rekap bulanan', '/recap')}
 

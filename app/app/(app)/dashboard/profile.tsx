@@ -26,6 +26,7 @@ import {
 } from '@/features/creator/api';
 import { maskAccount } from '@/features/creator/handles';
 import { CITIES, platformLabel } from '@/features/creator/options';
+import { RANK_ENABLED } from '@/features/creator/tier';
 
 const compactNum = (n: number) => new Intl.NumberFormat('id-ID', { notation: 'compact', maximumFractionDigits: 1 }).format(n);
 const TIER: Record<CreatorProfile['tier'], string> = { new: 'New', rising: 'Rising', verified: 'Verified', proven: 'Proven', elite: 'Elite' };
@@ -93,9 +94,9 @@ export default function Profile() {
           <View style={[{ gap: 6 }, isWide ? { flex: 1, paddingBottom: 4 } : { alignItems: 'center' }]}>
             <Text style={styles.name} numberOfLines={1}>{p.fullName ?? '—'}</Text>
             <View style={[styles.nameRow, !isWide && { justifyContent: 'center' }]}>
-              <Pressable onPress={() => router.push('/rank')} style={[styles.rankPill, { borderColor: `${metal.mid}88` }]} accessibilityRole="link">
+              {RANK_ENABLED ? <Pressable onPress={() => router.push('/rank')} style={[styles.rankPill, { borderColor: `${metal.mid}88` }]} accessibilityRole="link">
                 <RankBadge tier={p.tier} size={18} /><Text style={[styles.rankText, { color: metal.hi }]}>{TIER[p.tier]} Clipper</Text>
-              </Pressable>
+              </Pressable> : null}
               <Text style={styles.meta}>@{p.username ?? '—'} · sejak {joined}</Text>
             </View>
           </View>
