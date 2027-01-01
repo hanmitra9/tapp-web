@@ -108,8 +108,8 @@ def soon_card(title, body):
 FINISHED = [
   # (brand, logo, banner, title, category, rate, platforms, max per clip, min views)
   ('NCS', 'assets/brands/ncs.png', 'assets/banners/ncs.jpg', 'NCS – NONAME COMBAT SPORTS', 'Sports', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '1.000 views'),
-  ('TAPP', 'assets/tapp-mark.png', 'assets/banners/tapp-trailer-clip.jpg', 'PUNYA SIAPA? – TAPP TRAILER', 'Entertainment', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '3.000 views'),
-  ('TAPP', 'assets/tapp-mark.png', 'assets/banners/tapp-trailer-ugc.jpg', 'REMIX ATENSI – EDIT AUDIO TAPP', 'Entertainment', 'Rp5.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views', 'UGC'),
+  ('TAPP', 'assets/brands/tapp.png', 'assets/banners/tapp-trailer-clip.jpg', 'PUNYA SIAPA? – TAPP TRAILER', 'Entertainment', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '3.000 views'),
+  ('TAPP', 'assets/brands/tapp.png', 'assets/banners/tapp-trailer-ugc.jpg', 'REMIX ATENSI – EDIT AUDIO TAPP', 'Entertainment', 'Rp5.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views', 'UGC'),
   ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi-v3.jpg', 'HALTE KOPI CHRISTMAS PROMO', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], '80K views', '3.000 views'),
   ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium-v3.jpg', 'PARADIUM LAUNCH', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views'),
 ]
