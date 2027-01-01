@@ -1,6 +1,6 @@
 -- 0113: public campaign report behind an unguessable link (tappcreators.com/report?t=...), no login.
--- Shows reach only: views, clips, creators, platforms, daily growth, top clips. No money amounts,
--- only the share of budget used. Admin creates or rotates the link with admin_campaign_report_token.
+-- The brand's own view: CPM, budget, spend, remaining, views, clips, creators, platforms, daily growth,
+-- top clips. Admin creates or rotates the link with admin_campaign_report_token.
 
 alter table public.campaigns add column if not exists report_token text unique;
 
@@ -36,6 +36,8 @@ begin
     'title', c.title, 'status', c.status, 'brand', b.name, 'brand_logo', b.logo_url, 'banner', c.banner_url,
     'started_at', coalesce(c.approved_at, c.starts_at, c.created_at), 'ends_at', c.ends_at, 'hashtag', c.hashtag,
     'platforms', coalesce((select jsonb_agg(k.platform order by k.platform) from public.campaign_platforms k where k.campaign_id = c.id), '[]'),
+    'cpm', c.cpm, 'budget', c.budget, 'spent', c.earned, 'remaining', greatest(c.budget - c.earned, 0),
+    'min_views', c.min_views_to_qualify, 'max_per_clip', c.max_earning_per_submission,
     'budget_used_pct', case when c.budget > 0 then least(100, round(100.0 * c.earned / c.budget))::int else 0 end,
     'creators_joined', (select count(*) from public.campaign_creators m where m.campaign_id = c.id and m.status = 'joined'),
     'creators_posted', (select count(distinct creator_id) from subs),
@@ -43,18 +45,18 @@ begin
     'qualified_views', (select coalesce(sum(qualified_views), 0) from subs),
     'raw_views', (select coalesce(sum(raw_views), 0) from subs),
     'by_platform', coalesce((select jsonb_agg(x order by x.qualified_views desc) from (
-        select platform, count(*) as clips, coalesce(sum(qualified_views), 0) as qualified_views, coalesce(sum(raw_views), 0) as raw_views
+        select platform, count(*) as clips, coalesce(sum(qualified_views), 0) as qualified_views, coalesce(sum(raw_views), 0) as raw_views, coalesce(sum(earned), 0) as spent
         from subs group by platform) x), '[]'),
-    'daily', coalesce((select jsonb_agg(jsonb_build_object('day', d.d, 'views', coalesce(a.q, 0)) order by d.d) from (
+    'daily', coalesce((select jsonb_agg(jsonb_build_object('day', d.d, 'views', coalesce(a.q, 0), 'spend', coalesce(a.a, 0)) order by d.d) from (
         select generate_series(greatest((coalesce(c.approved_at, c.created_at) at time zone 'Asia/Jakarta')::date, (now() at time zone 'Asia/Jakarta')::date - 29),
                                (now() at time zone 'Asia/Jakarta')::date, interval '1 day')::date as d) d
-        left join (select (e.created_at at time zone 'Asia/Jakarta')::date as d, sum(e.qualified_views_delta)::bigint as q
+        left join (select (e.created_at at time zone 'Asia/Jakarta')::date as d, sum(e.qualified_views_delta)::bigint as q, sum(e.amount)::bigint as a
                    from public.earnings e where e.campaign_id = c.id group by 1) a on a.d = d.d), '[]'),
     'hashtag_stats', coalesce((select jsonb_agg(h order by h.platform) from (
         select distinct on (platform) platform, video_count, view_count, captured_at
         from public.campaign_hashtag_stats where campaign_id = c.id order by platform, captured_at desc) h), '[]'),
     'top_clips', coalesce((select jsonb_agg(t) from (
-        select p.username as creator, s.platform, s.post_url, s.published_at, s.raw_views, s.qualified_views
+        select p.username as creator, s.platform, s.post_url, s.published_at, s.raw_views, s.qualified_views, s.earned as spend
         from subs s left join public.profiles p on p.id = s.creator_id
         order by s.qualified_views desc, s.raw_views desc limit 20) t), '[]'),
     'updated_at', now()
