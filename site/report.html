@@ -41,7 +41,8 @@ a{color:inherit}
 .chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
 .chart .b{width:100%;max-width:44px;background:var(--blue2);border-radius:6px 6px 0 0;min-height:2px}
 .chart .b.z{background:rgba(255,255,255,.08)}
-.chart .n{font-size:11px;color:var(--t2);margin-bottom:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.chart .n em{font-style:normal;color:var(--t3)}
+.chart .n{text-align:center;line-height:1.4;font-size:11px;color:var(--t2);margin-bottom:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .axis{display:flex;gap:6px;margin-top:8px}
 .axis span{flex:1;text-align:center;font-size:11px;color:var(--t3);min-width:0;overflow:hidden;white-space:nowrap}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
@@ -76,7 +77,7 @@ td .pf svg{width:14px;height:14px;fill:var(--t2)}
 <div class="wrap">
   <div class="top"><a href="index.html" aria-label="TAPP"><img src="assets/tapp-mark.svg" alt="TAPP"></a><span>Campaign report</span></div>
   <div id="out"><div class="sk" style="height:260px"></div><div class="sk"></div><div class="sk" style="height:240px"></div></div>
-  <p class="foot">Data views dari TAPP, diperbarui otomatis. Views terverifikasi = views yang lolos pengecekan TAPP.<br><a href="index.html">tappcreators.com</a></p>
+  <p class="foot">Data dari TAPP, diperbarui otomatis. Views terverifikasi = views yang lolos pengecekan TAPP; hanya views ini yang dihitung biaya.<br><a href="index.html">tappcreators.com</a></p>
 </div>
 <script src="assets/config.js"></script>
 <script>
@@ -86,6 +87,7 @@ td .pf svg{width:14px;height:14px;fill:var(--t2)}
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
   var nf = new Intl.NumberFormat('id-ID');
   function num(n) { return nf.format(Number(n) || 0); }
+  function idr(n) { return 'Rp' + nf.format(Math.round(Number(n) || 0)); }
   function compact(n) { n = Number(n) || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' jt' : n >= 1e4 ? Math.round(n / 1e3) + ' rb' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.', ',') + ' rb' : String(n); }
   var ICON = {
     tiktok: '<svg viewBox="0 0 24 24"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg>',
@@ -114,30 +116,36 @@ td .pf svg{width:14px;height:14px;fill:var(--t2)}
       + '<span>Mulai ' + esc(date(d.started_at)) + '</span>'
       + (d.hashtag ? '<span>#' + esc(d.hashtag) + '</span>' : '') + '</div></div></div></section>';
 
+    var eff = d.qualified_views > 0 ? d.spent / d.qualified_views * 1000 : 0;
     h += '<div class="grid">'
+      + tile('CPM', idr(d.cpm), 'per 1.000 views terverifikasi')
+      + tile('Budget', idr(d.budget), 'Min. ' + num(d.min_views) + ' views · maks. ' + idr(d.max_per_clip) + '/klip')
+      + tile('Terpakai', idr(d.spent), (d.budget_used_pct || 0) + '% dari budget<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, d.budget_used_pct || 0) + '%"></i></div>')
+      + tile('Sisa budget', idr(d.remaining), (100 - (d.budget_used_pct || 0)) + '% tersisa')
+      + '</div><div class="grid" style="margin-top:12px">'
       + tile('Views terverifikasi', compact(d.qualified_views), num(d.qualified_views) + ' views')
       + tile('Klip diposting', num(d.clips), 'di ' + (d.by_platform || []).length + ' platform')
       + tile('Creator posting', num(d.creators_posted), num(d.creators_joined) + ' creator bergabung')
-      + tile('Budget terpakai', (d.budget_used_pct || 0) + '%', '<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, d.budget_used_pct || 0) + '%"></i></div>')
+      + tile('Biaya efektif', idr(eff), 'per 1.000 views')
       + '</div>';
 
     var days = d.daily || [], max = Math.max.apply(null, days.map(function (x) { return x.views; }).concat([1]));
-    h += '<section class="card"><h2>Views terverifikasi per hari</h2><p class="sub">Tambahan views yang lolos verifikasi tiap hari (WIB).</p><div class="chart">'
-      + days.map(function (x) { return '<div class="c"><span class="n">' + (x.views ? compact(x.views) : '') + '</span><div class="b' + (x.views ? '' : ' z') + '" style="height:' + Math.max(1, Math.round(x.views / max * 100)) + '%"></div></div>'; }).join('')
+    h += '<section class="card"><h2>Views terverifikasi per hari</h2><p class="sub">Tambahan views yang lolos verifikasi dan biayanya tiap hari (WIB).</p><div class="chart">'
+      + days.map(function (x) { return '<div class="c"><span class="n">' + (x.views ? compact(x.views) + '<br><em>' + idr(x.spend) + '</em>' : '') + '</span><div class="b' + (x.views ? '' : ' z') + '" style="height:' + Math.max(1, Math.round(x.views / max * 100)) + '%"></div></div>'; }).join('')
       + '</div><div class="axis">' + days.map(function (x, i) { var show = days.length <= 10 || i % Math.ceil(days.length / 8) === 0 || i === days.length - 1; return '<span>' + (show ? esc(date(x.day, { day: 'numeric', month: 'short' })) : '') + '</span>'; }).join('') + '</div></section>';
 
     var plat = d.by_platform || [], tot = plat.reduce(function (a, x) { return a + Number(x.qualified_views); }, 0) || 1;
     var hs = d.hashtag_stats || [];
     h += '<div class="two"><section class="card"><h2>Per platform</h2><p class="sub">Views terverifikasi dan jumlah klip.</p>'
-      + (plat.length ? plat.map(function (x) { return '<div class="row"><span class="ic">' + (ICON[x.platform] || '') + '</span><span class="nm">' + esc(PL[x.platform] || x.platform) + '<small>' + num(x.clips) + ' klip · ' + Math.round(x.qualified_views / tot * 100) + '%</small></span><span class="vv">' + num(x.qualified_views) + '<small>views</small></span></div>'; }).join('') : '<p class="sub" style="margin-top:14px">Belum ada klip.</p>')
+      + (plat.length ? plat.map(function (x) { return '<div class="row"><span class="ic">' + (ICON[x.platform] || '') + '</span><span class="nm">' + esc(PL[x.platform] || x.platform) + '<small>' + num(x.clips) + ' klip · ' + Math.round(x.qualified_views / tot * 100) + '% views</small></span><span class="vv">' + num(x.qualified_views) + ' views<small>' + idr(x.spent) + '</small></span></div>'; }).join('') : '<p class="sub" style="margin-top:14px">Belum ada klip.</p>')
       + '</section><section class="card"><h2>Hashtag' + (d.hashtag ? ' #' + esc(d.hashtag) : '') + '</h2><p class="sub">Semua video publik yang memakai hashtag campaign.</p>'
       + (hs.length ? hs.map(function (x) { return '<div class="row"><span class="ic">' + (ICON[x.platform] || '') + '</span><span class="nm">' + esc(PL[x.platform] || x.platform) + '<small>' + num(x.video_count) + ' video · dicek ' + esc(date(x.captured_at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</small></span><span class="vv">' + num(x.view_count) + '<small>views</small></span></div>'; }).join('') : '<p class="sub" style="margin-top:14px">Belum ada data hashtag.</p>')
       + '</section></div>';
 
     var top = d.top_clips || [];
     h += '<section class="card"><h2>Klip teratas</h2><p class="sub">20 klip dengan views terverifikasi terbanyak.</p>'
-      + (top.length ? '<table><thead><tr><th>#</th><th>Creator</th><th class="hide-m">Platform</th><th class="hide-m">Diposting</th><th class="n">Views</th><th></th></tr></thead><tbody>'
-        + top.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>@' + esc(x.creator || '-') + '</td><td class="hide-m"><span class="pf">' + (ICON[x.platform] || '') + esc(PL[x.platform] || x.platform) + '</span></td><td class="hide-m">' + esc(date(x.published_at, { day: 'numeric', month: 'short' })) + '</td><td class="n">' + num(x.qualified_views) + '</td><td class="n">' + (/^https:\/\//.test(x.post_url || '') ? '<a href="' + esc(x.post_url) + '" target="_blank" rel="noopener noreferrer">Buka</a>' : '') + '</td></tr>'; }).join('')
+      + (top.length ? '<table><thead><tr><th>#</th><th>Creator</th><th class="hide-m">Platform</th><th class="hide-m">Diposting</th><th class="n">Views</th><th class="n">Biaya</th><th></th></tr></thead><tbody>'
+        + top.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>@' + esc(x.creator || '-') + '</td><td class="hide-m"><span class="pf">' + (ICON[x.platform] || '') + esc(PL[x.platform] || x.platform) + '</span></td><td class="hide-m">' + esc(date(x.published_at, { day: 'numeric', month: 'short' })) + '</td><td class="n">' + num(x.qualified_views) + '</td><td class="n">' + idr(x.spend) + '</td><td class="n">' + (/^https:\/\//.test(x.post_url || '') ? '<a href="' + esc(x.post_url) + '" target="_blank" rel="noopener noreferrer">Buka</a>' : '') + '</td></tr>'; }).join('')
         + '</tbody></table>' : '<p class="sub" style="margin-top:14px">Belum ada klip.</p>')
       + '</section>';
     h += '<p class="foot" style="margin-top:16px">Terakhir diperbarui ' + esc(date(d.updated_at, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })) + '</p>';
