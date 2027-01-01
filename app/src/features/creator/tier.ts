@@ -1,5 +1,8 @@
 import { supabase } from '@/lib/supabase';
 
+// Rank is paused: off hides the Rank page, level chips, progress and badges (withdrawal bonus set to 0% in app_settings).
+export const RANK_ENABLED = false;
+
 // Progress to the next level (0022 my_tier_progress) with each level's withdrawal bonus (0037 tier_bonus_pct).
 export const TIERS = ['new', 'rising', 'verified', 'proven', 'elite'] as const;
 export type Tier = (typeof TIERS)[number];
