@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Report campaign · TAPP</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#07070A">
+<link rel="icon" href="assets/tapp-mark.svg" type="image/svg+xml">
+<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:'Geist';src:url('assets/fonts/Geist-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#07070A;--s1:#0E1118;--s2:#131826;--line:rgba(200,215,240,.10);--t1:#F2F5FA;--t2:#9AA6BC;--t3:#67728A;--blue:#75B2F4;--blue2:#0C65C4}
+body{background:var(--bg);color:var(--t1);font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 64px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.top img{height:30px}
+.top span{font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--t3)}
+.hero{margin-top:28px;border-radius:24px;overflow:hidden;background:var(--s1);border:1px solid var(--line)}
+.hero .bn{height:180px;background:#0b1020 center/cover no-repeat;position:relative}
+.hero .bn:after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,rgba(14,17,24,.95))}
+.hero .hd{padding:0 24px 24px;margin-top:-46px;position:relative;display:flex;gap:16px;align-items:flex-end;flex-wrap:wrap}
+.hero .lg{width:72px;height:72px;border-radius:18px;background:#0b1020;border:3px solid var(--s1);object-fit:cover;flex:none}
+.hero h1{font-size:28px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.hero .meta{margin-top:6px;color:var(--t2);font-size:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:500;background:rgba(117,178,244,.12);color:var(--blue)}
+.pill.off{background:rgba(255,255,255,.06);color:var(--t2)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}
+.tile{background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:18px}
+.tile .l{font-size:12.5px;color:var(--t2)}
+.tile .v{margin-top:8px;font-size:30px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tile .s{margin-top:4px;font-size:12px;color:var(--t3)}
+.card{margin-top:16px;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:22px}
+.card h2{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.card .sub{font-size:13px;color:var(--t2);margin-top:4px}
+.chart{margin-top:18px;display:flex;align-items:flex-end;gap:6px;height:180px;border-bottom:1px solid var(--line);padding-bottom:0}
+.chart .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.chart .b{width:100%;max-width:44px;background:var(--blue2);border-radius:6px 6px 0 0;min-height:2px}
+.chart .b.z{background:rgba(255,255,255,.08)}
+.chart .n{font-size:11px;color:var(--t2);margin-bottom:6px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.axis{display:flex;gap:6px;margin-top:8px}
+.axis span{flex:1;text-align:center;font-size:11px;color:var(--t3);min-width:0;overflow:hidden;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.two .card{margin-top:16px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:none}
+.row .ic{width:30px;height:30px;border-radius:9px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex:none}
+.row .ic svg{width:16px;height:16px;fill:var(--t1)}
+.row .nm{flex:1;min-width:0;font-size:14px}
+.row .nm small{display:block;color:var(--t3);font-size:12px;margin-top:2px}
+.row .vv{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+.row .vv small{display:block;color:var(--t3);font-size:11.5px;font-weight:400;margin-top:2px}
+.bar{height:6px;border-radius:999px;background:rgba(255,255,255,.06);margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue2);border-radius:999px}
+table{width:100%;border-collapse:collapse;margin-top:12px}
+th{font-size:11.5px;font-weight:500;color:var(--t3);text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);text-transform:uppercase;letter-spacing:.06em}
+td{font-size:14px;padding:12px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+td a{color:var(--blue);text-decoration:none}
+td .pf{display:inline-flex;align-items:center;gap:8px}
+td .pf svg{width:14px;height:14px;fill:var(--t2)}
+.foot{margin-top:28px;text-align:center;font-size:12.5px;color:var(--t3);line-height:1.6}
+.foot a{color:var(--t2)}
+.msg{margin-top:80px;text-align:center;color:var(--t2)}
+.msg h1{font-size:22px;color:var(--t1);margin-bottom:8px;font-weight:600}
+.sk{background:var(--s1);border-radius:18px;height:120px;margin-top:16px;animation:p 1.4s ease-in-out infinite}
+@keyframes p{50%{opacity:.5}}
+@media (max-width:760px){.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.hero h1{font-size:22px}.tile .v{font-size:24px}.hide-m{display:none}.chart .n{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="index.html" aria-label="TAPP"><img src="assets/tapp-mark.svg" alt="TAPP"></a><span>Campaign report</span></div>
+  <div id="out"><div class="sk" style="height:260px"></div><div class="sk"></div><div class="sk" style="height:240px"></div></div>
+  <p class="foot">Data views dari TAPP, diperbarui otomatis. Views terverifikasi = views yang lolos pengecekan TAPP.<br><a href="index.html">tappcreators.com</a></p>
+</div>
+<script src="assets/config.js"></script>
+<script>
+(function () {
+  var c = window.TAPP_CONFIG || {}, out = document.getElementById('out');
+  var tok = new URLSearchParams(location.search).get('t') || '';
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]; }); }
+  var nf = new Intl.NumberFormat('id-ID');
+  function num(n) { return nf.format(Number(n) || 0); }
+  function compact(n) { n = Number(n) || 0; return n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + ' jt' : n >= 1e4 ? Math.round(n / 1e3) + ' rb' : n >= 1e3 ? (n / 1e3).toFixed(1).replace('.', ',') + ' rb' : String(n); }
+  var ICON = {
+    tiktok: '<svg viewBox="0 0 24 24"><path d="M16.6 5.8A4.3 4.3 0 0 1 15.5 3h-3.1v12.4a2.6 2.6 0 1 1-1.8-2.5V9.7a5.7 5.7 0 1 0 4.9 5.7V9.1a7.3 7.3 0 0 0 4.3 1.4V7.4a4.3 4.3 0 0 1-3.2-1.6z"/></svg>',
+    instagram: '<svg viewBox="0 0 24 24"><path d="M12 7.3A4.7 4.7 0 1 0 16.7 12 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 3-3 3 3 0 0 1-3 3zm6-7.9a1.1 1.1 0 1 1-1.1-1.1A1.1 1.1 0 0 1 18 7.1zM21.9 8.2a5.4 5.4 0 0 0-1.5-3.9 5.5 5.5 0 0 0-3.9-1.5c-1.5-.1-6-.1-7.5 0a5.5 5.5 0 0 0-3.9 1.5 5.4 5.4 0 0 0-1.5 3.9c-.1 1.5-.1 6 0 7.5a5.4 5.4 0 0 0 1.5 3.9 5.5 5.5 0 0 0 3.9 1.5c1.5.1 6 .1 7.5 0a5.4 5.4 0 0 0 3.9-1.5 5.4 5.4 0 0 0 1.5-3.9c.1-1.5.1-6 0-7.5zm-2 9.1a3 3 0 0 1-1.7 1.7c-1.2.5-4 .4-5.2.4s-4.1.1-5.2-.4a3 3 0 0 1-1.7-1.7c-.5-1.2-.4-4-.4-5.3s-.1-4.1.4-5.2a3 3 0 0 1 1.7-1.7c1.2-.5 4-.4 5.2-.4s4.1-.1 5.2.4a3 3 0 0 1 1.7 1.7c.5 1.2.4 4 .4 5.2s.1 4.1-.4 5.3z"/></svg>',
+    youtube: '<svg viewBox="0 0 24 24"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.8a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.7 15V9l5.8 3z"/></svg>'
+  };
+  var PL = { tiktok: 'TikTok', instagram: 'Instagram', youtube: 'YouTube' };
+  function date(d, o) { return d ? new Date(d).toLocaleDateString('id-ID', o || { day: 'numeric', month: 'short', year: 'numeric' }) : ''; }
+  function fail(t, s) { out.innerHTML = '<div class="msg"><h1>' + esc(t) + '</h1><p>' + esc(s) + '</p></div>'; }
+  if (!/^[a-f0-9]{24,64}$/i.test(tok) || !c.SUPABASE_URL) return fail('Link report tidak valid', 'Minta link terbaru ke tim TAPP.');
+  fetch(c.SUPABASE_URL + '/rest/v1/rpc/campaign_report', { method: 'POST', headers: { apikey: c.SUPABASE_ANON_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_token: tok }) })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(render)
+    .catch(function () { fail('Report tidak ditemukan', 'Link ini sudah tidak berlaku. Minta link terbaru ke tim TAPP.'); });
+
+  function render(d) {
+    document.title = d.title + ' · Report TAPP';
+    var live = d.status === 'active' || d.status === 'ending';
+    var logo = /^https:\/\//.test(d.brand_logo || '') ? d.brand_logo : 'assets/brands/tapp.png';
+    var banner = /^https:\/\//.test(d.banner || '') ? d.banner : '';
+    var h = '';
+    h += '<section class="hero"><div class="bn"' + (banner ? ' style="background-image:url(\'' + esc(banner) + '\')"' : '') + '></div><div class="hd">'
+      + '<img class="lg" src="' + esc(logo) + '" alt="">'
+      + '<div><h1>' + esc(d.title) + '</h1><div class="meta"><span>' + esc(d.brand) + '</span>'
+      + '<span class="pill' + (live ? '' : ' off') + '">' + (live ? 'Sedang berjalan' : 'Selesai') + '</span>'
+      + '<span>Mulai ' + esc(date(d.started_at)) + '</span>'
+      + (d.hashtag ? '<span>#' + esc(d.hashtag) + '</span>' : '') + '</div></div></div></section>';
+
+    h += '<div class="grid">'
+      + tile('Views terverifikasi', compact(d.qualified_views), num(d.qualified_views) + ' views')
+      + tile('Klip diposting', num(d.clips), 'di ' + (d.by_platform || []).length + ' platform')
+      + tile('Creator posting', num(d.creators_posted), num(d.creators_joined) + ' creator bergabung')
+      + tile('Budget terpakai', (d.budget_used_pct || 0) + '%', '<div class="bar" style="margin-top:8px"><i style="width:' + Math.min(100, d.budget_used_pct || 0) + '%"></i></div>')
+      + '</div>';
+
+    var days = d.daily || [], max = Math.max.apply(null, days.map(function (x) { return x.views; }).concat([1]));
+    h += '<section class="card"><h2>Views terverifikasi per hari</h2><p class="sub">Tambahan views yang lolos verifikasi tiap hari (WIB).</p><div class="chart">'
+      + days.map(function (x) { return '<div class="c"><span class="n">' + (x.views ? compact(x.views) : '') + '</span><div class="b' + (x.views ? '' : ' z') + '" style="height:' + Math.max(1, Math.round(x.views / max * 100)) + '%"></div></div>'; }).join('')
+      + '</div><div class="axis">' + days.map(function (x, i) { var show = days.length <= 10 || i % Math.ceil(days.length / 8) === 0 || i === days.length - 1; return '<span>' + (show ? esc(date(x.day, { day: 'numeric', month: 'short' })) : '') + '</span>'; }).join('') + '</div></section>';
+
+    var plat = d.by_platform || [], tot = plat.reduce(function (a, x) { return a + Number(x.qualified_views); }, 0) || 1;
+    var hs = d.hashtag_stats || [];
+    h += '<div class="two"><section class="card"><h2>Per platform</h2><p class="sub">Views terverifikasi dan jumlah klip.</p>'
+      + (plat.length ? plat.map(function (x) { return '<div class="row"><span class="ic">' + (ICON[x.platform] || '') + '</span><span class="nm">' + esc(PL[x.platform] || x.platform) + '<small>' + num(x.clips) + ' klip · ' + Math.round(x.qualified_views / tot * 100) + '%</small></span><span class="vv">' + num(x.qualified_views) + '<small>views</small></span></div>'; }).join('') : '<p class="sub" style="margin-top:14px">Belum ada klip.</p>')
+      + '</section><section class="card"><h2>Hashtag' + (d.hashtag ? ' #' + esc(d.hashtag) : '') + '</h2><p class="sub">Semua video publik yang memakai hashtag campaign.</p>'
+      + (hs.length ? hs.map(function (x) { return '<div class="row"><span class="ic">' + (ICON[x.platform] || '') + '</span><span class="nm">' + esc(PL[x.platform] || x.platform) + '<small>' + num(x.video_count) + ' video · dicek ' + esc(date(x.captured_at, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })) + '</small></span><span class="vv">' + num(x.view_count) + '<small>views</small></span></div>'; }).join('') : '<p class="sub" style="margin-top:14px">Belum ada data hashtag.</p>')
+      + '</section></div>';
+
+    var top = d.top_clips || [];
+    h += '<section class="card"><h2>Klip teratas</h2><p class="sub">20 klip dengan views terverifikasi terbanyak.</p>'
+      + (top.length ? '<table><thead><tr><th>#</th><th>Creator</th><th class="hide-m">Platform</th><th class="hide-m">Diposting</th><th class="n">Views</th><th></th></tr></thead><tbody>'
+        + top.map(function (x, i) { return '<tr><td>' + (i + 1) + '</td><td>@' + esc(x.creator || '-') + '</td><td class="hide-m"><span class="pf">' + (ICON[x.platform] || '') + esc(PL[x.platform] || x.platform) + '</span></td><td class="hide-m">' + esc(date(x.published_at, { day: 'numeric', month: 'short' })) + '</td><td class="n">' + num(x.qualified_views) + '</td><td class="n">' + (/^https:\/\//.test(x.post_url || '') ? '<a href="' + esc(x.post_url) + '" target="_blank" rel="noopener noreferrer">Buka</a>' : '') + '</td></tr>'; }).join('')
+        + '</tbody></table>' : '<p class="sub" style="margin-top:14px">Belum ada klip.</p>')
+      + '</section>';
+    h += '<p class="foot" style="margin-top:16px">Terakhir diperbarui ' + esc(date(d.updated_at, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })) + '</p>';
+    out.innerHTML = h;
+  }
+  function tile(l, v, s) { return '<div class="tile"><div class="l">' + esc(l) + '</div><div class="v">' + v + '</div><div class="s">' + s + '</div></div>'; }
+})();
+</script>
+</body>
+</html>
