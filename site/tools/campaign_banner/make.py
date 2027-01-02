@@ -22,7 +22,7 @@ BANNERS = {
   'punya-siapa': dict(accent='#1F7BF2', bg=ART('punya-siapa'), dim=0, plain=True, valign='top', ink='#0B0B0F', title='PUNYA SIAPA?'),
   'remix-atensi': dict(accent='#1F7BF2', bg=ART('remix-atensi'), dim=0, plain=True),
   'paradium': dict(accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'), bg=ART('paradium'), dim=.42,
-                   title='PARADIUM', sub='Launch campaign'),
+                   title='PARADIUM'),
   'halte-kopi': dict(accent='#F4B400', mark=IGA / 'halte-ink.png', card=('#F7C51E', '#E59A00'), bg=ART('halte-kopi'), dim=.2,
                      valign='top', title='HALTE KOPI', sub='Christmas Promo'),
 }
