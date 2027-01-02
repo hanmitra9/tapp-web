@@ -23,7 +23,7 @@ BANNERS = {
   'remix-atensi': dict(accent='#1F7BF2', bg=ART('remix-atensi'), dim=0, plain=True),
   'paradium': dict(accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'), bg=ART('paradium'), dim=.42,
                    title='PARADIUM'),
-  'halte-kopi': dict(accent='#F4B400', bg=ART('halte-kopi-yt'), dim=0, plain=True,
+  'halte-kopi': dict(accent='#F4B400', bg=ART('halte-kopi-ig'), dim=0, plain=True,
                      logo_top=A / 'brands' / 'halte-kopi-logo.png', sticker='Christmas Promo!'),
 }
 
