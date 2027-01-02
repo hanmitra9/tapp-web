@@ -18,7 +18,7 @@ BANNERS = {
   'ncs': dict(tab='SPORTS · CLIPPING', accent='#D21F3C', frames=F('ncs', 8), logo=IGA / 'ncs-logo.png', logo_h=360),
   'tapp-talks': dict(tab='PODCAST · CLIPPING', accent='#1F7BF2', frames=F('tapp', 5), title='TAPP TALKS', sub='Potong momen terbaik jadi clip', **TAPP),
   'punya-siapa': dict(tab='TRAILER · CLIPPING', accent='#1F7BF2', frames=F('tapp', 5), title='PUNYA SIAPA?', sub='TAPP Trailer', **TAPP),
-  'remix-atensi': dict(tab='AUDIO · UGC', accent='#1F7BF2', frames=F('tapp', 5)[::-1], title='EDIT AUDIO', sub='Remix audio TAPP jadi clip-mu', wave=True, **TAPP),
+  'remix-atensi': dict(tab='AUDIO · UGC', accent='#1F7BF2', frames=F('trailer', 7), title='EDIT AUDIO', sub='Remix audio TAPP jadi clip-mu', wave=True, **TAPP),
   'paradium': dict(tab='BRAND · CLIPPING', accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'), bg=IGA / 'paradium-bg.jpg',
                    title='PARADIUM', sub='Launch campaign'),
   'halte-kopi': dict(tab='LIFESTYLE · CLIPPING', accent='#F4B400', mark=IGA / 'halte-ink.png', card=('#F7C51E', '#E59A00'), bg=IGA / 'halte-bg.jpg', bg_pos='center 60%',
