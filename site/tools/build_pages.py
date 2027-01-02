@@ -59,7 +59,7 @@ FOOT = footer('assets/tapp-mark.svg', 'index.html') + '''
 <script src="assets/links.js?v=8"></script>'''
 
 # ───────────────────────────── Campaigns (live) ─────────────────────────────
-CAMPAIGNS = head('Campaign TAPP: yang sedang dibuka', 'Daftar campaign yang sedang dibuka di TAPP: tarif per 1.000 views, minimal views, dan platform.', 'campaigns', '<style>.explore.done{margin-top:56px}.cc-done .cc-media .bn{filter:saturate(.85)}</style>\n') + header('campaigns') + '''
+CAMPAIGNS = head('TAPP | Clip Jadi Penghasilan', 'Daftar campaign yang sedang dibuka di TAPP: tarif per 1.000 views, minimal views, dan platform.', 'campaigns', '<style>.explore.done{margin-top:56px}.cc-done .cc-media .bn{filter:saturate(.85)}</style>\n') + header('campaigns') + '''
 <main class="cp">
   <section class="feat" id="feat" aria-roledescription="carousel" aria-label="Campaign unggulan">
     <div class="feat-track" id="featTrack"><div class="feat-slide sk"></div></div>
@@ -350,13 +350,13 @@ REPORT_JS = r'''<script>
 </body>
 </html>
 '''
-REPORT = (head('Laporan Campaign · TAPP', 'Hasil campaign clipping di TAPP: views, klip, dan kreator.', 'laporan', REPORT_CSS) + header('') +
+REPORT = (head('TAPP | Clip Jadi Penghasilan', 'Hasil campaign clipping di TAPP: views, klip, dan kreator.', 'laporan', REPORT_CSS) + header('') +
   '\n<main class="rp" id="rp" aria-live="polite">\n  <div class="rp-kpis"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>\n</main>\n'
   + FOOT + '\n' + REPORT_JS)
 (ROOT / 'laporan.html').write_text(REPORT.replace('__SITE_URL__', SITE_URL))
 
 # ───────────────────────────── Meeting booking (brands) ─────────────────────────────
-MEETING = head('Jadwalkan Meeting dengan TAPP', 'Pilih jadwal 30–60 menit dengan tim TAPP untuk membahas tujuan, audiens, platform, dan budget campaign brand-mu.', 'meeting') + header('meeting') + '''
+MEETING = head('TAPP | Clip Jadi Penghasilan', 'Pilih jadwal 30–60 menit dengan tim TAPP untuk membahas tujuan, audiens, platform, dan budget campaign brand-mu.', 'meeting') + header('meeting') + '''
 <main>
   <div class="mtg">
     <div style="display: flex; flex-direction: column; gap: 18px; align-items: flex-start">
@@ -698,7 +698,7 @@ def contact_card(icon, label, href, text, cfg=''):
     return (f'<div class="ct-card" data-hide-empty>{icon}<span class="ct-label">{label}</span>'
             f'<a href="{href}" class="ct-link"><span{cfg}>{text}</span>{ARROW}</a></div>')
 GLOBE_SVG = (ROOT / 'src' / 'generator' / 'globe.svg.frag').read_text().replace('/_blob/2d5aebeddb5d0a63b818258d6ea37530', 'assets/tapp-mark-white.svg?v=2')
-CONTACT = head('Hubungi TAPP', 'Hubungi tim TAPP lewat WhatsApp atau email, untuk creator maupun brand.', 'contact') + header('contact') + f"""
+CONTACT = head('TAPP | Clip Jadi Penghasilan', 'Hubungi tim TAPP lewat WhatsApp atau email, untuk creator maupun brand.', 'contact') + header('contact') + f"""
 <main class="ct">
  <div class="ct-left">
   <section class="ct-hero">
@@ -721,7 +721,7 @@ CONTACT = head('Hubungi TAPP', 'Hubungi tim TAPP lewat WhatsApp atau email, untu
 def legal(fname, title, lead, sections, desc):
     toc = ''.join(f'<a href="#{sid}">{t}</a>' for sid, t, _ in sections)
     body = ''.join(f'<h2 id="{sid}">{t}</h2>{html}' for sid, t, html in sections)
-    page = head(f'{title} | TAPP', desc, fname.replace('.html', '')) + header('') + f'''
+    page = head('TAPP | Clip Jadi Penghasilan', desc, fname.replace('.html', '')) + header('') + f'''
 <main>
   <div style="display: flex; flex-direction: column; gap: 16px; align-items: flex-start">
     <span class="pill">Berlaku sejak 30 September 2026</span>
@@ -813,7 +813,7 @@ def tgl(iso):
 POSTS = sorted(POSTS, key=lambda p: p['date'], reverse=True)
 url = lambda p: f"blog-{p['slug']}.html"
 meta = lambda p: f'<span class="bl-meta"><b>{p["cat"]}</b> · {tgl(p["date"])}</span>'
-ART_V = 2   # bump when the covers are re-rendered, so browsers drop the cached images
+ART_V = 3   # bump when the covers are re-rendered, so browsers drop the cached images
 # Covers: 1600px for the wide slides and the article header, 800px for cards (assets/blog/<id>-800.webp).
 art = lambda p, i: (f'<div class="bl-art"><img src="assets/blog/{p["cover"]}.webp?v={ART_V}" srcset="assets/blog/{p["cover"]}-800.webp?v={ART_V} 800w, assets/blog/{p["cover"]}.webp?v={ART_V} 1600w" '
                     f'sizes="{"(max-width: 900px) 100vw, 1100px" if str(i)[0] in "fc" else "(max-width: 700px) 100vw, 400px"}" alt="" '
@@ -852,7 +852,7 @@ BLOG_JS = '''<script>
 })();
 </script>'''
 
-BLOG = head('Blog TAPP: update, panduan, dan info terbaru', 'Update produk, panduan clipping, dan kabar terbaru dari TAPP untuk creator dan brand.', 'blog') + header('blog') + f'''
+BLOG = head('TAPP | Clip Jadi Penghasilan', 'Update produk, panduan clipping, dan kabar terbaru dari TAPP untuk creator dan brand.', 'blog') + header('blog') + f'''
 <main class="bl">
   <section class="bl-hero"><h1>Update, Panduan, dan <span>Info Terbaru</span></h1>
   <p>Kabar produk, panduan clipping, dan tips dari tim TAPP untuk creator dan brand.</p></section>
