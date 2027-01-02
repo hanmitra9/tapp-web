@@ -437,7 +437,7 @@ S.append(frame(0, f'''
 </div>
 <div class="z" style="position:absolute;left:900px;right:120px;top:190px">
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
-    {stat(NCS['qv'], 'Qualified views')}{stat(NCS['ht_views'], 'Views #NCSxTAPP di TikTok · ' + NCS['ht_videos'] + ' video')}
+    {stat(NCS['qv'], 'Qualified views')}{stat(NCS['ht_views'], 'Views #NCSxTAPP di TikTok')}
     <div class="card hi" style="grid-column:1/3;padding:28px 30px;display:flex;align-items:center;justify-content:space-between">
       <div><div style="font:600 58px/1 IT;letter-spacing:-.04em">{NCS['ecpm']} <span style="font:500 30px G;color:rgba(255,255,255,.45);letter-spacing:0">dari {NCS['cpm']}</span></div>
         <div style="font:500 18px G;color:rgba(255,255,255,.55);margin-top:12px">Effective CPM · biaya per 1.000 views: hashtag di TikTok + clip Instagram & YouTube</div></div>
