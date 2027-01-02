@@ -23,8 +23,8 @@ BANNERS = {
   'remix-atensi': dict(accent='#1F7BF2', bg=ART('remix-atensi'), dim=0, plain=True),
   'paradium': dict(accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'), bg=ART('paradium'), dim=.42,
                    title='PARADIUM'),
-  'halte-kopi': dict(accent='#F4B400', mark=IGA / 'halte-ink.png', card=('#F7C51E', '#E59A00'), bg=ART('halte-kopi'), dim=.2,
-                     fg=True, title='HALTE KOPI', title_y=190, title_px=215),
+  'halte-kopi': dict(accent='#F4B400', bg=ART('halte-kopi-yt'), dim=0, plain=True,
+                     logo_top=A / 'brands' / 'halte-kopi-logo.png', sticker='Christmas Promo!'),
 }
 
 # fan of 7 cards across the banner: (x center, y top, width, rotation, z, dim)
@@ -82,6 +82,12 @@ def html(slug, b):
                 f'letter-spacing:-.05em;color:#fff;text-shadow:0 10px 60px rgba(0,0,0,.6)">{b["title"]}</div>')
     else:
         free = ''
+    if b.get('logo_top'):   # thumbnail style: brand logo big at the top centre, sticker bottom right
+        free += (f'<img src="{U(b["logo_top"])}" style="position:absolute;left:50%;top:6px;transform:translateX(-50%);height:190px;z-index:9;'
+                 f'filter:drop-shadow(4px 0 0 #fff) drop-shadow(-4px 0 0 #fff) drop-shadow(0 4px 0 #fff) drop-shadow(0 -4px 0 #fff) drop-shadow(0 12px 24px rgba(0,0,0,.4))">')
+    if b.get('sticker'):
+        free += (f'<div style="position:absolute;right:46px;bottom:34px;z-index:9;transform:rotate(-5deg);padding:14px 30px 16px;border-radius:18px;'
+                 f'background:#FFD21F;border:6px solid #fff;box-shadow:0 14px 30px rgba(0,0,0,.35);font:800 54px/1 IT;letter-spacing:-.03em;color:#1A1205">{b["sticker"]}</div>')
     fg = f'<img src="{U(cutout(slug, b))}" style="position:absolute;inset:0;width:1600px;height:800px;z-index:9">' if b.get('fg') else ''
     wave = ''
     if b.get('wave'):
