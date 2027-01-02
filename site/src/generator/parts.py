@@ -55,7 +55,7 @@ def art(kind, c1, c2):
         body = '<path d="M180 150 C 240 60, 290 60, 330 120 S 390 150, 420 90 L420 190 L180 190 Z" fill="#FFFFFF" fill-opacity="0.18"></path><path d="M200 170 C 250 110, 300 110, 340 150 S 400 170, 420 130" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="3" fill="none"></path>'
     return f'<svg width="100%" height="100%" viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0">{g}{body}</svg>'
 
-COVERS = {'tapp': 'assets/banners/tapp-talks-v5.jpg?v=5'}   # campaign cover images (same as the campaign's banner)
+COVERS = {'tapp': 'assets/banners/tapp-talks-v5.jpg?v=4'}   # campaign cover images (same as the campaign's banner)
 
 CAMPAIGNS = [
   # the real first campaign: Rp3.000 / 1K views, claim from 1.000 views, paid up to 100K views per clip
