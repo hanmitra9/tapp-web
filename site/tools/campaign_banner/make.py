@@ -1,0 +1,101 @@
+"""Campaign banners (1600x800) with real clip frames fanned behind the brand, like a film key art.
+
+  python3 site/tools/campaign_banner/make.py [slug ...]      # writes site/assets/banners/<slug>-v5.jpg
+  python3 site/tools/campaign_banner/make.py --list
+
+Add a campaign to BANNERS below. `frames` are clip covers creators posted for the campaign (saved in ./assets);
+a brand with no clips yet gets brand-colored phone cards with its mark instead. Keep faces of TAPP Talks out.
+"""
+import asyncio, pathlib, sys
+HERE = pathlib.Path(__file__).resolve().parent
+SITE = HERE.parents[1]; A = SITE / 'assets'; IGA = SITE / 'tools' / 'ig_post' / 'assets'
+U = lambda p: pathlib.Path(p).as_uri()
+F = lambda k, n: [HERE / 'assets' / f'{k}-{i}.jpg' for i in range(1, n + 1)]
+
+TAPP = dict(mark=A / 'tapp-mark-white.svg', card=('#0B48A8', '#3F8EF5'))   # blue TAPP tile above the title
+
+BANNERS = {
+  'ncs': dict(tab='SPORTS · CLIPPING', accent='#D21F3C', frames=F('ncs', 8), logo=IGA / 'ncs-logo.png', logo_h=360),
+  'tapp-talks': dict(tab='PODCAST · CLIPPING', accent='#1F7BF2', frames=F('tapp', 5), title='TAPP TALKS', sub='Potong momen terbaik jadi clip', **TAPP),
+  'punya-siapa': dict(tab='TRAILER · CLIPPING', accent='#1F7BF2', frames=F('tapp', 5), title='PUNYA SIAPA?', sub='TAPP Trailer', **TAPP),
+  'remix-atensi': dict(tab='AUDIO · UGC', accent='#1F7BF2', frames=F('tapp', 5)[::-1], title='REMIX ATENSI', sub='Edit audio TAPP', wave=True, **TAPP),
+  'paradium': dict(tab='BRAND · CLIPPING', accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'),
+                   title='PARADIUM', sub='Launch campaign'),
+  'halte-kopi': dict(tab='LIFESTYLE · CLIPPING', accent='#F4B400', mark=IGA / 'halte-ink.png', card=('#F7C51E', '#E59A00'),
+                     title='HALTE KOPI', sub='Christmas Promo', dark_text=True),
+}
+
+# fan of 7 cards across the banner: (x center, y top, width, rotation, z, dim)
+FAN = [(150, 250, 250, -14, 1, .45), (400, 170, 280, -8, 2, .3), (620, 120, 300, -3, 3, .2), (800, 100, 320, 0, 4, .1),
+       (980, 120, 300, 3, 3, .2), (1200, 170, 280, 8, 2, .3), (1450, 250, 250, 14, 1, .45)]
+
+def card(i, spec, b):
+    x, y, w, rot, z, dim = spec
+    h = int(w * 16 / 9)
+    if b.get('title'): dim = min(.75, dim + .25)      # keep the title readable over busy frames
+    blur = 'filter:blur(1.5px);' if z == 1 else ''
+    if b.get('frames'):
+        fr = b['frames'][i % len(b['frames'])]
+        inner = f'background:#000 url({U(fr)}) center/cover'
+    else:
+        c1, c2 = b['card']
+        inner = (f'background:url({U(b["mark"])}) center 22%/40% no-repeat,radial-gradient(120% 80% at 30% 20%,{c2},{c1})')
+    return (f'<div style="position:absolute;left:{x - w // 2}px;top:{y}px;width:{w}px;height:{h}px;transform:rotate({rot}deg);z-index:{z};'
+            f'{blur}border-radius:{w * .12:.0f}px;padding:{w * .03:.0f}px;background:#15161c;box-shadow:0 40px 80px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.08)">'
+            f'<div style="position:relative;width:100%;height:100%;border-radius:{w * .1:.0f}px;overflow:hidden;{inner}">'
+            f'<div style="position:absolute;inset:0;background:rgba(5,6,10,{dim})"></div></div></div>')
+
+def html(slug, b):
+    ac = b['accent']
+    centre = ''
+    if b.get('logo'):
+        centre += f'<img src="{U(b["logo"])}" style="height:{b.get("logo_h", 200)}px;filter:drop-shadow(0 20px 40px rgba(0,0,0,.8))">'
+    if b.get('mark'):
+        c1, c2 = b['card']
+        centre += (f'<div style="width:150px;height:150px;border-radius:40px;margin-bottom:22px;background:url({U(b["mark"])}) center/62% no-repeat,linear-gradient(150deg,{c2},{c1});'
+                   f'box-shadow:0 30px 60px -10px rgba(0,0,0,.9),0 0 90px -10px {b["accent"]},inset 0 2px 0 rgba(255,255,255,.35)"></div>')
+    if b.get('title'):
+        centre += (f'<div style="font:700 {150 if len(b["title"]) <= 11 else 128}px/0.95 IT;letter-spacing:-.045em;color:#fff;margin-top:{14 if b.get("logo") else 0}px;'
+                   f'text-shadow:0 10px 50px rgba(0,0,0,.85),0 2px 0 rgba(0,0,0,.4)">{b["title"]}</div>')
+    if b.get('sub'):
+        centre += f'<div style="margin-top:18px;font:500 30px G;color:rgba(255,255,255,.85);text-shadow:0 4px 20px rgba(0,0,0,.9)">{b["sub"]}</div>'
+    wave = ''
+    if b.get('wave'):
+        import random; r = random.Random(4)
+        bars = ''.join(f'<i style="display:block;width:6px;border-radius:3px;height:{r.randint(12, 90)}px;background:{ac if k % 5 else "#fff"}"></i>' for k in range(70))
+        wave = f'<div style="position:absolute;left:0;right:0;bottom:70px;display:flex;gap:7px;align-items:center;justify-content:center;z-index:9;opacity:.9">{bars}</div>'
+    cards = ''.join(card(i, s, b) for i, s in enumerate(FAN))
+    return f'''<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{{font-family:IT;src:url('{U(A / "fonts/InterTight-Variable.woff2")}')}}
+@font-face{{font-family:G;src:url('{U(A / "fonts/Geist-Variable.woff2")}')}}
+*{{margin:0;padding:0;box-sizing:border-box}} body{{width:1600px;height:800px;overflow:hidden;position:relative;background:#07080c}}
+</style></head><body>
+<div style="position:absolute;inset:0;background:radial-gradient(70% 90% at 50% 40%,{ac}55,transparent 70%),radial-gradient(40% 60% at 50% 100%,{ac}40,transparent 70%)"></div>
+{cards}
+<div style="position:absolute;inset:0;z-index:7;background:radial-gradient(44% 56% at 50% 52%,rgba(4,5,8,.62),rgba(4,5,8,.12) 70%,transparent),linear-gradient(180deg,rgba(4,5,8,.2),transparent 30%,transparent 62%,rgba(4,5,8,.92))"></div>
+<div style="position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:9;padding:14px 34px 16px;border-radius:0 0 22px 22px;background:rgba(8,9,13,.88);
+  border:1px solid rgba(255,255,255,.12);border-top:none;font:600 22px G;letter-spacing:.14em;color:#fff"><span style="color:{ac}">{b['tab'].split(' · ')[0]}</span> {b['tab'].split(' · ')[1]}</div>
+<div style="position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:20px">{centre}</div>
+{wave}
+</body></html>'''
+
+async def render(slugs):
+    from playwright.async_api import async_playwright
+    out = A / 'banners'; tmp = HERE / '.render'; tmp.mkdir(exist_ok=True)
+    async with async_playwright() as p:
+        exe = '/opt/pw-browsers/chromium'
+        br = await p.chromium.launch(executable_path=exe if pathlib.Path(exe).exists() else None)
+        pg = await br.new_page(viewport={'width': 1600, 'height': 800})
+        for s in slugs:
+            f = tmp / f'{s}.html'; f.write_text(html(s, BANNERS[s]))
+            await pg.goto(f.as_uri()); await pg.wait_for_timeout(500)
+            png = tmp / f'{s}.png'; await pg.screenshot(path=str(png))
+            from PIL import Image
+            Image.open(png).convert('RGB').save(out / f'{s}-v5.jpg', quality=88)
+            print('wrote', out / f'{s}-v5.jpg')
+        await br.close()
+
+if __name__ == '__main__':
+    args = sys.argv[1:]
+    if args == ['--list']: print('\n'.join(BANNERS)); sys.exit()
+    asyncio.run(render(args or list(BANNERS)))
