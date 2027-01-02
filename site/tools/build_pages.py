@@ -15,9 +15,7 @@ def head(title, desc, path='', extra=''):
 <title>{title}</title>
 <meta name="description" content="{desc}">
 <meta name="theme-color" content="#07070A">
-<link rel="icon" href="assets/icons/favicon-48.png?v=3" sizes="48x48" type="image/png">
-<link rel="icon" href="assets/icons/icon-192.png?v=3" sizes="192x192" type="image/png">
-<link rel="icon" href="assets/icons/favicon-32.png?v=3" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon.ico">
 <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=3">
 <link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website">
