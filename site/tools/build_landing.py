@@ -69,10 +69,10 @@ def page(root_html=''):
 <meta name="theme-color" content="#07070A">
 <meta property="og:title" content="TAPP | Clip Jadi Penghasilan">
 <meta property="og:description" content="Ambil campaign brand, posting di akunmu, dibayar per 1.000 views.">
-<link rel="icon" href="assets/icons/favicon-48.png" sizes="48x48" type="image/png">
-<link rel="icon" href="assets/icons/icon-192.png" sizes="192x192" type="image/png">
-<link rel="icon" href="assets/icons/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+<link rel="icon" href="assets/icons/favicon-48.png?v=2" sizes="48x48" type="image/png">
+<link rel="icon" href="assets/icons/icon-192.png?v=2" sizes="192x192" type="image/png">
+<link rel="icon" href="assets/icons/favicon-32.png?v=2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png?v=2">
 <link rel="manifest" href="site.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TAPP">
