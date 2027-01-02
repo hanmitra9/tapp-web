@@ -55,7 +55,7 @@ def art(kind, c1, c2):
         body = '<path d="M180 150 C 240 60, 290 60, 330 120 S 390 150, 420 90 L420 190 L180 190 Z" fill="#FFFFFF" fill-opacity="0.18"></path><path d="M200 170 C 250 110, 300 110, 340 150 S 400 170, 420 130" stroke="#FFFFFF" stroke-opacity="0.45" stroke-width="3" fill="none"></path>'
     return f'<svg width="100%" height="100%" viewBox="0 0 400 190" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="position: absolute; inset: 0">{g}{body}</svg>'
 
-COVERS = {'tapp': 'assets/banners/tapp-talks-v5.jpg'}   # campaign cover images (same as the campaign's banner)
+COVERS = {'tapp': 'assets/banners/tapp-talks-v5.jpg?v=3'}   # campaign cover images (same as the campaign's banner)
 
 CAMPAIGNS = [
   # the real first campaign: Rp3.000 / 1K views, claim from 1.000 views, paid up to 100K views per clip
@@ -107,11 +107,11 @@ def soon_card(title, body):
 # (public_finished_campaigns); add new ones here when they finish. No spend or result numbers.
 FINISHED = [
   # (brand, logo, banner, title, category, rate, platforms, max per clip, min views)
-  ('NCS', 'assets/brands/ncs.png', 'assets/banners/ncs-v5.jpg', 'NCS – NONAME COMBAT SPORTS', 'Sports', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '1.000 views'),
-  ('TAPP', 'assets/brands/tapp.png', 'assets/banners/punya-siapa-v5.jpg', 'PUNYA SIAPA? – TAPP TRAILER', 'Entertainment', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '3.000 views'),
-  ('TAPP', 'assets/brands/tapp.png', 'assets/banners/remix-atensi-v5.jpg', 'REMIX ATENSI – EDIT AUDIO TAPP', 'Entertainment', 'Rp5.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views', 'UGC'),
-  ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi-v5.jpg', 'HALTE KOPI CHRISTMAS PROMO', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], '80K views', '3.000 views'),
-  ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium-v5.jpg', 'PARADIUM LAUNCH', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views'),
+  ('NCS', 'assets/brands/ncs.png', 'assets/banners/ncs-v5.jpg?v=3', 'NCS – NONAME COMBAT SPORTS', 'Sports', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '1.000 views'),
+  ('TAPP', 'assets/brands/tapp.png', 'assets/banners/punya-siapa-v5.jpg?v=3', 'PUNYA SIAPA? – TAPP TRAILER', 'Entertainment', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '3.000 views'),
+  ('TAPP', 'assets/brands/tapp.png', 'assets/banners/remix-atensi-v5.jpg?v=3', 'REMIX ATENSI – EDIT AUDIO TAPP', 'Entertainment', 'Rp5.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views', 'UGC'),
+  ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi-v5.jpg?v=3', 'HALTE KOPI CHRISTMAS PROMO', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], '80K views', '3.000 views'),
+  ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium-v5.jpg?v=3', 'PARADIUM LAUNCH', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views'),
 ]
 
 def done_card(c):
