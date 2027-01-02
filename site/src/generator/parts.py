@@ -110,7 +110,7 @@ FINISHED = [
   ('NCS', 'assets/brands/ncs.png', 'assets/banners/ncs-v5.jpg?v=4', 'NCS – NONAME COMBAT SPORTS', 'Sports', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '1.000 views'),
   ('TAPP', 'assets/brands/tapp.png', 'assets/banners/punya-siapa-v5.jpg?v=4', 'PUNYA SIAPA? – TAPP TRAILER', 'Entertainment', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '3.000 views'),
   ('TAPP', 'assets/brands/tapp.png', 'assets/banners/remix-atensi-v5.jpg?v=4', 'REMIX ATENSI – EDIT AUDIO TAPP', 'Entertainment', 'Rp5.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views', 'UGC'),
-  ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi-v5.jpg?v=4', 'HALTE KOPI CHRISTMAS PROMO', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], '80K views', '3.000 views'),
+  ('Halte Kopi', 'assets/brands/halte-kopi.png', 'assets/banners/halte-kopi-v5.jpg?v=5', 'HALTE KOPI CHRISTMAS PROMO', 'Lifestyle', 'Rp2.000', ['tt', 'ig', 'yt'], '80K views', '3.000 views'),
   ('Paradium', 'assets/brands/paradium.png', 'assets/banners/paradium-v5.jpg?v=4', 'PARADIUM LAUNCH', 'Brand', 'Rp3.000', ['tt', 'ig', 'yt'], '100K views', '5.000 views'),
 ]
 
