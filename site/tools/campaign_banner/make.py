@@ -19,8 +19,7 @@ ART = lambda k: HERE / 'assets' / f'{k}-art.jpg'   # key art from ai.py
 BANNERS = {
   'ncs': dict(accent='#D21F3C', bg=ART('ncs-ig'), dim=0, plain=True),   # NCS 2 key visual from @official_noname
   'tapp-talks': dict(accent='#1F7BF2', bg=ART('tapp-talks-collage'), dim=0, plain=True, valign='top', title='TAPP TALKS'),
-  'punya-siapa': dict(accent='#1F7BF2', bg=ART('punya-siapa'), dim=0, plain=True, title='PUNYA SIAPA?', title_y=100, title_px=112,
-                      title_w=600, title_ls='.14em', ink='#15161C', title_shadow='0 0 1px rgba(0,0,0,.35),0 0 24px rgba(255,255,255,.35)'),
+  'punya-siapa': dict(accent='#1F7BF2', bg=ART('punya-siapa'), dim=0, plain=True),   # no title: the empty cinema screen says it
   'remix-atensi': dict(accent='#1F7BF2', bg=ART('remix-atensi'), dim=0, plain=True),
   'paradium': dict(accent='#2A6CFF', bg=ART('paradium-web'), dim=0, plain=True),   # paradium.id key visual + logo
   'halte-kopi': dict(accent='#F4B400', bg=ART('halte-kopi-ig'), dim=0, plain=True,
