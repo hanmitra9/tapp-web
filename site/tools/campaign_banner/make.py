@@ -24,7 +24,7 @@ BANNERS = {
   'paradium': dict(accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'), bg=ART('paradium'), dim=.42,
                    title='PARADIUM'),
   'halte-kopi': dict(accent='#F4B400', mark=IGA / 'halte-ink.png', card=('#F7C51E', '#E59A00'), bg=ART('halte-kopi'), dim=.2,
-                     valign='top', title='HALTE KOPI', sub='Christmas Promo'),
+                     fg=True, title='HALTE KOPI', title_y=190, title_px=215),
 }
 
 # fan of 7 cards across the banner: (x center, y top, width, rotation, z, dim)
@@ -47,6 +47,16 @@ def card(i, spec, b):
             f'<div style="position:relative;width:100%;height:100%;border-radius:{w * .1:.0f}px;overflow:hidden;{inner}">'
             f'<div style="position:absolute;inset:0;background:rgba(5,6,10,{dim})"></div></div></div>')
 
+def cutout(slug, b):
+    """People in the key art, cut out (rembg) and laid over the title so it sits behind them. Cached as assets/<slug>-fg.png."""
+    out = HERE / 'assets' / f'{slug}-fg.png'
+    if not out.exists():
+        from rembg import remove, new_session
+        from PIL import Image, ImageOps
+        im = ImageOps.fit(Image.open(b['bg']).convert('RGB'), (1600, 800))
+        remove(im, session=new_session('u2net_human_seg')).save(out)
+    return out
+
 def html(slug, b):
     ac = b['accent']
     centre = ''
@@ -61,6 +71,18 @@ def html(slug, b):
                    f'{"" if b.get("ink") else "text-shadow:0 10px 50px rgba(0,0,0,.85),0 2px 0 rgba(0,0,0,.4)"}">{b["title"]}</div>')
     if b.get('sub'):
         centre += f'<div style="margin-top:18px;font:500 30px G;color:rgba(255,255,255,.85);text-shadow:0 4px 20px rgba(0,0,0,.9)">{b["sub"]}</div>'
+    if b.get('title_y'):
+        mark = ''
+        if b.get('mark'):
+            c1, c2 = b['card']
+            mark = (f'<div style="position:absolute;left:50%;top:28px;transform:translateX(-50%);z-index:8;width:96px;height:96px;border-radius:26px;'
+                    f'background:url({U(b["mark"])}) center/62% no-repeat,linear-gradient(150deg,{c2},{c1});box-shadow:0 30px 60px -10px rgba(0,0,0,.9),0 0 90px -10px {b["accent"]}"></div>')
+        centre = ''
+        free = (mark + f'<div style="position:absolute;left:0;right:0;top:{b["title_y"]}px;z-index:8;text-align:center;font:800 {b.get("title_px", 200)}px/0.9 IT;'
+                f'letter-spacing:-.05em;color:#fff;text-shadow:0 10px 60px rgba(0,0,0,.6)">{b["title"]}</div>')
+    else:
+        free = ''
+    fg = f'<img src="{U(cutout(slug, b))}" style="position:absolute;inset:0;width:1600px;height:800px;z-index:9">' if b.get('fg') else ''
     wave = ''
     if b.get('wave'):
         import random; r = random.Random(4)
@@ -87,6 +109,7 @@ def html(slug, b):
 <div style="position:absolute;inset:0;z-index:7;{"display:none;" if b.get("plain") else ""}background:{"linear-gradient(90deg,rgba(4,5,8,.75),transparent 55%)," if b.get("side") or b.get("left") else "radial-gradient(44% 56% at 50% 52%,rgba(4,5,8,.62),rgba(4,5,8,.12) 70%,transparent),"}linear-gradient(180deg,rgba(4,5,8,.2),transparent 30%,transparent 62%,rgba(4,5,8,.92))"></div>
 {tab}
 <div style="position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:{'flex-start' if b.get('valign') == 'top' else 'center'};padding:{'120px 0 0' if b.get('valign') == 'top' else '0 0 20px'};{'align-items:flex-start;text-align:left;padding-left:120px' if b.get('side') or b.get('left') else 'align-items:center;text-align:center'}">{centre}</div>
+{free}{fg}
 {wave}
 </body></html>'''
 
