@@ -12,8 +12,7 @@ from PIL import Image, ImageOps
 HERE = pathlib.Path(__file__).resolve().parent
 IGA = HERE.parents[0] / 'ig_post' / 'assets'
 CA = HERE / 'assets'
-COMMON = ('Wide 3:2 landscape key art for a short-video clipping campaign banner. Keep the middle third calmer and darker so a logo and '
-          'a title can sit on top. Absolutely no text, letters, numbers, logos or watermarks anywhere. High detail, vivid, alive.')
+COMMON = ('Wide 3:2 landscape key art for a short-video clipping campaign banner. Absolutely no text, letters, numbers, logos or watermarks anywhere. High detail, vivid, alive.')
 
 ART = {
   'ncs': ([IGA / 'ncs-bg.jpg'],
@@ -39,10 +38,18 @@ ART = {
           'Bali festival: thatched bamboo roof, red counter, coffee cups stacked, string lights overhead, young Indonesian friends laughing '
           'and holding iced coffees on the grass in front, food stalls glowing in the background, a cheerful crowded evening.'),
 
+  'halte-kopi-yt': ([CA / 'halte-ig-1.jpg', CA / 'halte-ig-4.jpg', CA / 'halte-ig-6.jpg', CA / 'halte-ig-2.jpg'],
+          'Style: bright, punchy YouTube-thumbnail collage. Three young Indonesian people inspired by the references, cut out with a thick '
+          'white sticker outline: one on the left smiling at the camera holding an iced coffee cup up close, one in the center grinning and '
+          'hugging several iced coffee cups, one on the right excited with a thumbs up. Big expressive faces, they fill the lower two thirds. '
+          'Behind them a warm blurred coffee stand at a Bali festival with string lights. Small doodle sparkles and coffee bean stickers '
+          'around. Leave the top-center area empty for a big logo and the bottom-right corner empty for a sticker.'),
 }
 
 def gen(slug):
     refs, prompt = ART[slug]
+    if not slug.endswith('-yt'):   # key art: leave a calm centre for the logo and title
+        prompt += ' Keep the middle third calmer and darker so a logo and a title can sit on top.'
     files = []
     for p in refs:
         im = Image.open(p).convert('RGB'); im.thumbnail((1536, 1536)); b = io.BytesIO(); im.save(b, 'PNG')
