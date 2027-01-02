@@ -387,9 +387,9 @@ S.append(frame(9, headc('Cocok Untuk', 'Campaign Yang Butuh', 'Banyak Mata, Cepa
 </div>'''))
 
 # 10 · Brands (site campaign-card style, no amounts) --------------------------------------------
-def ccard(x, img, logo, brand, title, tag, hi=False):
+def ccard(x, img, logo, brand, title, tag, hi=False, bg='center/cover'):
     return f'''<div class="card{' hi' if hi else ''}" style="position:absolute;left:{x}px;top:440px;width:520px;height:500px;overflow:hidden;z-index:3">
-      <div style="height:280px;background:url({img}) center/cover"></div>
+      <div style="height:280px;background:#000 url({img}) {bg} no-repeat"></div>
       <div style="padding:28px 32px">
         <div style="display:flex;justify-content:space-between;align-items:center">
           <span style="display:flex;align-items:center;gap:12px;font:600 19px G"><span style="width:34px;height:34px;border-radius:9px;background:#fff url({logo}) center/70% no-repeat"></span>{brand}</span>
@@ -399,12 +399,12 @@ def ccard(x, img, logo, brand, title, tag, hi=False):
           {''.join(f'<span style="width:22px;height:22px;display:block">{s}</span>' for s in (TT, IG, YT))}<span class="chip" style="font-size:13px;padding:5px 12px;margin-left:6px">{tag}</span></div>
       </div></div>'''
 S.append(frame(10, headc('Campaign Berjalan', 'Brand Yang Sudah', 'Jalan Bareng TAPP', 92, 130) +
-  ccard(150, B['ncs'], U(A/'brands'/'ncs.png'), 'NCS', 'NCS – NONAME COMBAT SPORTS', 'SPORTS', True) +
+  ccard(150, B['ncs'], U(A/'brands'/'ncs.png'), 'NCS', 'NCS – NONAME COMBAT SPORTS', 'SPORTS', True, '-196px -16px/720px 360px') +
   ccard(700, B['par'], U(P/'paradium-mark.png'), 'Paradium', 'PARADIUM LAUNCH', 'BRAND') +
   ccard(1250, B['hal'], U(P/'halte-ink.png'), 'Halte Kopi', 'HALTE KOPI CHRISTMAS PROMO', 'LIFESTYLE')))
 
 # 10b · Case study: NCS (real numbers from the TAPP dashboard, no money) ------------------------
-NCS = dict(date='2 Januari 2027', days=4, qv='139.932', ht_videos='36', ht_views='157.856', cpm='Rp3.000', ecpm='Rp2.569', save='14%',
+NCS = dict(date='2 Januari 2027', days=4, qv='139.932', ht_videos='36', ht_views='159.844', cpm='Rp3.000', ecpm='Rp2.484', save='17%',
            daily=[('31 Des', 27676), ('1 Jan', 80160), ('2 Jan*', 19115)],
            plat=[('TikTok', TT, 46, 136490), ('YouTube', YT, 15, 3039), ('Instagram', IG, 15, 403)])
 def stat(v, l, hi=False):
@@ -428,7 +428,7 @@ S.append(frame(0, f'''
   <div class="k">Studi Kasus</div>
   <h1 style="font-size:92px;margin-top:18px">NCS × TAPP<br><span>{NCS['days']} Hari Pertama</span></h1>
   <p class="lead" style="margin-top:28px;width:660px">Campaign clipping untuk Noname Combat Sports. Creator memotong momen pertarungan jadi clip pendek dan mempostingnya dari akun sendiri dengan hashtag #NCSxTAPP.</p>
-  <div class="card" style="margin-top:40px;height:250px;overflow:hidden;background:#000 url({B['ncs']}) center/cover">
+  <div class="card" style="margin-top:40px;height:250px;overflow:hidden;background:url({U(P/'ncs-logo.png')}) 50% 28%/auto 150px no-repeat,#000 url({U(P/'ncs-bg.jpg')}) center/cover">
     <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.85))"></div>
     <div style="position:absolute;left:26px;bottom:22px;display:flex;align-items:center;gap:14px;font:600 22px G">
       <span style="width:52px;height:52px;border-radius:14px;background:#000 url({U(A/'brands'/'ncs.png')}) center/cover;border:1px solid rgba(255,255,255,.2)"></span>NCS – Noname Combat Sports</div>
@@ -440,7 +440,7 @@ S.append(frame(0, f'''
     {stat(NCS['qv'], 'Qualified views')}{stat(NCS['ht_views'], 'Views #NCSxTAPP di TikTok · ' + NCS['ht_videos'] + ' video')}
     <div class="card hi" style="grid-column:1/3;padding:28px 30px;display:flex;align-items:center;justify-content:space-between">
       <div><div style="font:600 58px/1 IT;letter-spacing:-.04em">{NCS['ecpm']} <span style="font:500 30px G;color:rgba(255,255,255,.45);letter-spacing:0">dari {NCS['cpm']}</span></div>
-        <div style="font:500 18px G;color:rgba(255,255,255,.55);margin-top:12px">Effective CPM · biaya per 1.000 views dari semua video di hashtag campaign</div></div>
+        <div style="font:500 18px G;color:rgba(255,255,255,.55);margin-top:12px">Effective CPM · biaya per 1.000 views: hashtag di TikTok + clip Instagram & YouTube</div></div>
       <span class="chip" style="font:600 22px G;color:#A4CCF8;border-color:rgba(84,160,241,.5);padding:12px 22px;white-space:nowrap;flex:none;margin-left:24px">{NCS['save']} lebih hemat</span></div>
   </div>
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px">
@@ -528,7 +528,7 @@ DECK = [  # (title for alt text, speaker note), same order as S
  ('Tidak perlu menagih update', 'Brand tidak perlu minta update; semuanya otomatis. Isi email di layar adalah ilustrasi.'),
  ('Campaign yang butuh banyak mata, cepat', 'Pilih satu-dua contoh yang paling dekat dengan brand yang diajak bicara.'),
  ('Brand yang sudah jalan bareng TAPP', 'Sebut campaign yang sedang atau sudah berjalan. Jangan sebut angka budget brand lain.'),
- ('Studi kasus: NCS × TAPP', 'Angka asli dari dashboard TAPP, bukan ilustrasi. Tekankan: 4 hari, 140 ribu qualified views, dan effective CPM Rp2.569 dari tarif Rp3.000 karena views organik di hashtag ikut terhitung. Jangan sebut budget NCS.'),
+ ('Studi kasus: NCS × TAPP', 'Angka asli dari dashboard TAPP, bukan ilustrasi. Tekankan: 4 hari, 140 ribu qualified views, dan effective CPM Rp2.484 dari tarif Rp3.000 karena views organik di hashtag ikut terhitung. Jangan sebut budget NCS.'),
  ('Coba dulu lewat campaign pilot', 'Turunkan hambatan: tawarkan pilot kecil. Sepakati di meeting metrik keberhasilannya, misalnya biaya per qualified view.'),
  ('Dari meeting sampai live dalam hitungan hari', 'Waktu di slide ini perkiraan. Sesuaikan dengan kesiapan materi brand.'),
  ('Mulai campaign pertamamu', 'Tutup dengan ajakan menjadwalkan meeting atau pilot. Link meeting dan WhatsApp bisa diklik.'),
