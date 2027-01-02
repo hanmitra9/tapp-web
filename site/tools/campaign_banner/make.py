@@ -16,7 +16,8 @@ TAPP = dict(mark=A / 'tapp-mark-white.svg', card=('#0B48A8', '#3F8EF5'))   # blu
 
 BANNERS = {
   'ncs': dict(tab='SPORTS · CLIPPING', accent='#D21F3C', frames=F('ncs', 8), logo=IGA / 'ncs-logo.png', logo_h=360),
-  'tapp-talks': dict(tab='PODCAST · CLIPPING', accent='#1F7BF2', frames=F('tapp', 5), title='TAPP TALKS', sub='Potong momen terbaik jadi clip', **TAPP),
+  'tapp-talks': dict(tab='PODCAST · CLIPPING', accent='#1F7BF2', bg=HERE / 'assets' / 'talks-bg.jpg', side=True,
+                     title='TAPP TALKS', sub='Potong momen terbaik jadi clip'),
   'punya-siapa': dict(tab='TRAILER · CLIPPING', accent='#1F7BF2', frames=F('tapp', 5), title='PUNYA SIAPA?', sub='TAPP Trailer', **TAPP),
   'remix-atensi': dict(tab='AUDIO · UGC', accent='#1F7BF2', bg=HERE / 'assets' / 'remix-bg.jpg', bg_pos='center 55%', title='EDIT AUDIO', sub='Remix audio TAPP jadi clip-mu', wave=True, **TAPP),
   'paradium': dict(tab='BRAND · CLIPPING', accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'), bg=IGA / 'paradium-bg.jpg',
@@ -64,7 +65,11 @@ def html(slug, b):
         import random; r = random.Random(4)
         bars = ''.join(f'<i style="display:block;width:6px;border-radius:3px;height:{r.randint(12, 90)}px;background:{ac if k % 5 else "#fff"}"></i>' for k in range(70))
         wave = f'<div style="position:absolute;left:0;right:0;bottom:70px;display:flex;gap:7px;align-items:center;justify-content:center;z-index:9;opacity:.9">{bars}</div>'
-    if b.get('bg'):
+    if b.get('side'):     # portrait video frame: blurred fill + the frame itself on the right, text on the left
+        cards = (f'<div style="position:absolute;inset:-40px;background:url({U(b["bg"])}) center/cover;filter:blur(40px) brightness(.45)"></div>'
+                 f'<div style="position:absolute;right:120px;top:0;width:450px;height:800px;background:url({U(b["bg"])}) center 20%/cover;'
+                 f'-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)"></div>')
+    elif b.get('bg'):
         cards = (f'<div style="position:absolute;inset:0;background:url({U(b["bg"])}) {b.get("bg_pos", "center")}/cover"></div>'
                  f'<div style="position:absolute;inset:0;background:rgba(4,5,8,.35)"></div>')
     else:
@@ -76,10 +81,10 @@ def html(slug, b):
 </style></head><body>
 <div style="position:absolute;inset:0;background:radial-gradient(70% 90% at 50% 40%,{ac}55,transparent 70%),radial-gradient(40% 60% at 50% 100%,{ac}40,transparent 70%)"></div>
 {cards}
-<div style="position:absolute;inset:0;z-index:7;background:radial-gradient(44% 56% at 50% 52%,rgba(4,5,8,.62),rgba(4,5,8,.12) 70%,transparent),linear-gradient(180deg,rgba(4,5,8,.2),transparent 30%,transparent 62%,rgba(4,5,8,.92))"></div>
+<div style="position:absolute;inset:0;z-index:7;background:{"linear-gradient(90deg,rgba(4,5,8,.7),transparent 55%)," if b.get("side") else "radial-gradient(44% 56% at 50% 52%,rgba(4,5,8,.62),rgba(4,5,8,.12) 70%,transparent),"}linear-gradient(180deg,rgba(4,5,8,.2),transparent 30%,transparent 62%,rgba(4,5,8,.92))"></div>
 <div style="position:absolute;left:50%;top:0;transform:translateX(-50%);z-index:9;padding:14px 34px 16px;border-radius:0 0 22px 22px;background:rgba(8,9,13,.88);
   border:1px solid rgba(255,255,255,.12);border-top:none;font:600 22px G;letter-spacing:.14em;color:#fff"><span style="color:{ac}">{b['tab'].split(' · ')[0]}</span> {b['tab'].split(' · ')[1]}</div>
-<div style="position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding-bottom:20px">{centre}</div>
+<div style="position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:center;padding-bottom:20px;{'align-items:flex-start;text-align:left;padding-left:120px' if b.get('side') else 'align-items:center;text-align:center'}">{centre}</div>
 {wave}
 </body></html>'''
 
