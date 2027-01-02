@@ -106,7 +106,7 @@ ARGS = _p.parse_args() if __name__ == '__main__' else _p.parse_args([])
 FOR = dict(name=ARGS.name, logo=str(pathlib.Path(ARGS.logo).resolve()) if ARGS.logo else None)  # tailor the deck to one prospect
 def frame(n, body, bg=None, top=True):
     n = len(S) + 1
-    sub = f'Disiapkan untuk {FOR["name"]}' if FOR['name'] else 'Brand Deck 2026'
+    sub = f'Disiapkan untuk {FOR["name"]}' if FOR['name'] else 'Brand Deck 2027'
     head = (f'<div class="top"><div class="brand">{MARK}TAPP<span class="sep"></span><small>{sub}</small></div>'
             f'<div class="pg"><b>{n:02d}</b> / @@TOTAL@@</div></div>') if top else ''
     return f'<!doctype html><html><head><meta charset="utf-8"><style>{CSS}</style></head><body>{bg or BG(n, *STD_G)}{head}{body}</body></html>'

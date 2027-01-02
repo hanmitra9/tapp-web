@@ -159,7 +159,7 @@ ORDER = [
 ]
 SLIDES = []
 for n, (src, title) in enumerate(ORDER, 1):
-    html = base.get(src, src).replace('Brand Deck 2026', 'Company Profile 2026')
+    html = base.get(src, src).replace('Brand Deck 2027', 'Company Profile 2027')
     html = re.sub(r'<div class="pg"><b>\d+</b>', f'<div class="pg"><b>{n:02d}</b>', html)
     SLIDES.append((html.replace('@@TOTAL@@', str(len(ORDER))), title))
 
