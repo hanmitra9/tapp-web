@@ -6,7 +6,6 @@ import { LoadState } from '@/components/LoadState';
 import { Screen } from '@/components/Screen';
 import { TopBar } from '@/components/TopBar';
 import { fetchRecap } from '@/features/creator/recap';
-import { RANK_ENABLED } from '@/features/creator/tier';
 import { compact } from '@/lib/format';
 import { renderRecapCard, shareRenderedCard, type RenderedCard } from '@/lib/shareCard';
 import { useQuery } from '@/lib/useQuery';
@@ -31,7 +30,7 @@ export default function RecapScreen() {
   useEffect(() => {
     if (!r || Platform.OS !== 'web') return;
     let live = true, made: RenderedCard | null = null;
-    renderRecapCard({ month: r.month, views: r.views, clips: r.clips, topPct: r.top_pct, tier: RANK_ENABLED ? LEVEL[r.tier] ?? r.tier : '',
+    renderRecapCard({ month: r.month, views: r.views, clips: r.clips, topPct: r.top_pct, tier: LEVEL[r.tier] ?? r.tier,
       name: account?.fullName ?? r.name ?? 'TAPP', avatarUrl: account?.avatarUrl ?? null })
       .then((c) => { made = c; if (live) setImg(c); }).catch(() => {});
     return () => { live = false; if (made) URL.revokeObjectURL(made.url); };
@@ -60,7 +59,7 @@ export default function RecapScreen() {
             <Stat label="Campaign" value={String(r.campaigns)} />
             <Stat label="Klip terbaik" value={r.best_views ? `${compact(r.best_views)} views` : '—'} />
             <Stat label="Posisi" value={r.top_pct ? `Top ${r.top_pct}%` : '—'} />
-            {RANK_ENABLED ? <Stat label="Level" value={LEVEL[r.tier] ?? r.tier} /> : null}
+            <Stat label="Level" value={LEVEL[r.tier] ?? r.tier} />
           </View>
           {r.views === 0 ? <Text style={styles.note}>Belum ada qualified views di bulan ini. Ambil campaign dan posting klip supaya rekap berikutnya terisi.</Text> : null}
           {Platform.OS === 'web' ? (

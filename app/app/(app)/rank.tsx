@@ -10,18 +10,13 @@ import { compact, idr } from '@/lib/format';
 import { useQuery } from '@/lib/useQuery';
 import { useLayout } from '@/lib/useLayout';
 import { color, radius, space, type, card } from '@/theme/tokens';
-import { Redirect } from 'expo-router';
-import { fetchTierProgress, RANK_ENABLED, TIERS, type Tier } from '@/features/creator/tier';
+import { fetchTierProgress, TIERS, type Tier } from '@/features/creator/tier';
 import { fetchPayouts } from '@/features/payouts/api';
 
 const NAME: Record<Tier, string> = { new: 'New', rising: 'Rising', verified: 'Verified', proven: 'Proven', elite: 'Elite' };
 
 // Rank & Rewards: current level badge, all five levels, the bonus it earns, progress to the next one, and every level's terms.
-export default function RankRoute() {
-  return RANK_ENABLED ? <RankScreen /> : <Redirect href="/dashboard" />;
-}
-
-function RankScreen() {
+export default function RankScreen() {
   const { isWide } = useLayout();
   const q = useQuery(async () => {
     const [p, payouts] = await Promise.all([fetchTierProgress(), fetchPayouts().catch(() => [])]);
