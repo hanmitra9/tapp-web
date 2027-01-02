@@ -18,10 +18,10 @@ BANNERS = {
   'ncs': dict(tab='SPORTS · CLIPPING', accent='#D21F3C', frames=F('ncs', 8), logo=IGA / 'ncs-logo.png', logo_h=360),
   'tapp-talks': dict(tab='PODCAST · CLIPPING', accent='#1F7BF2', frames=F('tapp', 5), title='TAPP TALKS', sub='Potong momen terbaik jadi clip', **TAPP),
   'punya-siapa': dict(tab='TRAILER · CLIPPING', accent='#1F7BF2', frames=F('tapp', 5), title='PUNYA SIAPA?', sub='TAPP Trailer', **TAPP),
-  'remix-atensi': dict(tab='AUDIO · UGC', accent='#1F7BF2', frames=F('tapp', 5)[::-1], title='REMIX ATENSI', sub='Edit audio TAPP', wave=True, **TAPP),
-  'paradium': dict(tab='BRAND · CLIPPING', accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'),
+  'remix-atensi': dict(tab='AUDIO · UGC', accent='#1F7BF2', frames=F('tapp', 5)[::-1], title='EDIT AUDIO', sub='Remix audio TAPP jadi clip-mu', wave=True, **TAPP),
+  'paradium': dict(tab='BRAND · CLIPPING', accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'), bg=IGA / 'paradium-bg.jpg',
                    title='PARADIUM', sub='Launch campaign'),
-  'halte-kopi': dict(tab='LIFESTYLE · CLIPPING', accent='#F4B400', mark=IGA / 'halte-ink.png', card=('#F7C51E', '#E59A00'),
+  'halte-kopi': dict(tab='LIFESTYLE · CLIPPING', accent='#F4B400', mark=IGA / 'halte-ink.png', card=('#F7C51E', '#E59A00'), bg=IGA / 'halte-bg.jpg', bg_pos='center 60%',
                      title='HALTE KOPI', sub='Christmas Promo', dark_text=True),
 }
 
@@ -64,7 +64,11 @@ def html(slug, b):
         import random; r = random.Random(4)
         bars = ''.join(f'<i style="display:block;width:6px;border-radius:3px;height:{r.randint(12, 90)}px;background:{ac if k % 5 else "#fff"}"></i>' for k in range(70))
         wave = f'<div style="position:absolute;left:0;right:0;bottom:70px;display:flex;gap:7px;align-items:center;justify-content:center;z-index:9;opacity:.9">{bars}</div>'
-    cards = ''.join(card(i, s, b) for i, s in enumerate(FAN))
+    if b.get('bg'):
+        cards = (f'<div style="position:absolute;inset:0;background:url({U(b["bg"])}) {b.get("bg_pos", "center")}/cover"></div>'
+                 f'<div style="position:absolute;inset:0;background:rgba(4,5,8,.35)"></div>')
+    else:
+        cards = ''.join(card(i, s, b) for i, s in enumerate(FAN))
     return f'''<!doctype html><html><head><meta charset="utf-8"><style>
 @font-face{{font-family:IT;src:url('{U(A / "fonts/InterTight-Variable.woff2")}')}}
 @font-face{{font-family:G;src:url('{U(A / "fonts/Geist-Variable.woff2")}')}}
