@@ -16,10 +16,10 @@ COMMON = ('Wide 3:2 landscape key art for a short-video clipping campaign banner
           'a title can sit on top. Absolutely no text, letters, numbers, logos or watermarks anywhere. High detail, vivid, alive.')
 
 ART = {
-  'ncs': ([IGA / 'ncs-bg.jpg', CA / 'ncs-1.jpg', CA / 'ncs-3.jpg'],
-          'Style: dramatic fight-night event poster. A packed sports arena seen from ringside, haze in the spotlights, red and steel tones, '
-          'two young Indonesian athletes facing off in the ring before the bell, confident poses, the crowd cheering with phone lights. '
-          'Use the reference photos for the venue and the athletes.'),
+  'ncs': ([IGA / 'ncs-bg.jpg'],
+          'Style: dramatic fight-night event poster. A packed sports arena seen from ringside, an empty boxing ring lit by strong spotlights '
+          'cutting through haze, red and steel tones, the crowd in the stands cheering with phone lights. No people in the foreground and '
+          'nobody standing in the ring. Use the reference photo for the venue.'),
   'tapp-talks': ([CA / 'talks-bg.jpg'],
           'Style: warm cinematic podcast still. The young Indonesian man from the reference sits on the right third in a cozy night podcast '
           'studio, talking and smiling into a broadcast microphone on a boom arm, soft blue rim light and warm practical lamps, bokeh behind. '

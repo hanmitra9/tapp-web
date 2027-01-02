@@ -18,12 +18,12 @@ ART = lambda k: HERE / 'assets' / f'{k}-art.jpg'   # key art from ai.py
 
 BANNERS = {
   'ncs': dict(accent='#D21F3C', bg=ART('ncs'), dim=.15, logo=IGA / 'ncs-logo.png', logo_h=330),
-  'tapp-talks': dict(accent='#1F7BF2', bg=ART('tapp-talks'), dim=.1, left=True, title='TAPP TALKS'),
+  'tapp-talks': dict(accent='#1F7BF2', bg=HERE / 'assets' / 'talks-bg.jpg', side=True, title='TAPP TALKS'),
   'punya-siapa': dict(accent='#1F7BF2', bg=ART('punya-siapa'), dim=0, plain=True, valign='top', ink='#0B0B0F', title='PUNYA SIAPA?'),
-  'remix-atensi': dict(tab='AUDIO · UGC', accent='#1F7BF2', bg=ART('remix-atensi'), dim=.2, title='EDIT AUDIO', sub='Remix audio TAPP jadi clip-mu', **TAPP),
-  'paradium': dict(tab='BRAND · CLIPPING', accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'), bg=ART('paradium'), dim=.42,
+  'remix-atensi': dict(accent='#1F7BF2', bg=ART('remix-atensi'), dim=0, plain=True),
+  'paradium': dict(accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'), bg=ART('paradium'), dim=.42,
                    title='PARADIUM', sub='Launch campaign'),
-  'halte-kopi': dict(tab='LIFESTYLE · CLIPPING', accent='#F4B400', mark=IGA / 'halte-ink.png', card=('#F7C51E', '#E59A00'), bg=ART('halte-kopi'), dim=.2,
+  'halte-kopi': dict(accent='#F4B400', mark=IGA / 'halte-ink.png', card=('#F7C51E', '#E59A00'), bg=ART('halte-kopi'), dim=.2,
                      valign='top', title='HALTE KOPI', sub='Christmas Promo'),
 }
 
