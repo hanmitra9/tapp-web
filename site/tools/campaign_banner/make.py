@@ -18,8 +18,9 @@ ART = lambda k: HERE / 'assets' / f'{k}-art.jpg'   # key art from ai.py
 
 BANNERS = {
   'ncs': dict(accent='#D21F3C', bg=ART('ncs-ig'), dim=0, plain=True),   # NCS 2 key visual from @official_noname
-  'tapp-talks': dict(accent='#1F7BF2', bg=HERE / 'assets' / 'talks-bg.jpg', side=True, title='TAPP TALKS'),
-  'punya-siapa': dict(accent='#1F7BF2', bg=ART('punya-siapa'), dim=0, plain=True, valign='top', ink='#0B0B0F', title='PUNYA SIAPA?'),
+  'tapp-talks': dict(accent='#1F7BF2', bg=ART('tapp-talks-collage'), dim=0, plain=True, valign='top', title='TAPP TALKS'),
+  'punya-siapa': dict(accent='#1F7BF2', bg=ART('punya-siapa'), dim=0, plain=True, title='PUNYA SIAPA?', title_y=100, title_px=112,
+                      title_w=600, title_ls='.14em', ink='#15161C', title_shadow='0 0 1px rgba(0,0,0,.35),0 0 24px rgba(255,255,255,.35)'),
   'remix-atensi': dict(accent='#1F7BF2', bg=ART('remix-atensi'), dim=0, plain=True),
   'paradium': dict(accent='#2A6CFF', bg=ART('paradium-web'), dim=0, plain=True),   # paradium.id key visual + logo
   'halte-kopi': dict(accent='#F4B400', bg=ART('halte-kopi-ig'), dim=0, plain=True,
@@ -77,8 +78,8 @@ def html(slug, b):
             mark = (f'<div style="position:absolute;left:50%;top:28px;transform:translateX(-50%);z-index:8;width:96px;height:96px;border-radius:26px;'
                     f'background:url({U(b["mark"])}) center/62% no-repeat,linear-gradient(150deg,{c2},{c1});box-shadow:0 30px 60px -10px rgba(0,0,0,.9),0 0 90px -10px {b["accent"]}"></div>')
         centre = ''
-        free = (mark + f'<div style="position:absolute;left:0;right:0;top:{b["title_y"]}px;z-index:8;text-align:center;font:800 {b.get("title_px", 200)}px/0.9 IT;'
-                f'letter-spacing:-.05em;color:#fff;text-shadow:0 10px 60px rgba(0,0,0,.6)">{b["title"]}</div>')
+        free = (mark + f'<div style="position:absolute;left:0;right:0;top:{b["title_y"]}px;z-index:8;text-align:center;font:{b.get("title_w", 800)} {b.get("title_px", 200)}px/0.9 IT;'
+                f'letter-spacing:{b.get("title_ls", "-.05em")};color:{b.get("ink", "#fff")};text-shadow:{b.get("title_shadow", "0 10px 60px rgba(0,0,0,.6)")}">{b["title"]}</div>')
     else:
         free = ''
     if b.get('logo_top'):   # thumbnail style: brand logo big at the top centre, sticker bottom right
