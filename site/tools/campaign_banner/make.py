@@ -14,16 +14,17 @@ F = lambda k, n: [HERE / 'assets' / f'{k}-{i}.jpg' for i in range(1, n + 1)]
 
 TAPP = dict(mark=A / 'tapp-mark-white.svg', card=('#0B48A8', '#3F8EF5'))   # blue TAPP tile above the title
 
+ART = lambda k: HERE / 'assets' / f'{k}-art.jpg'   # key art from ai.py
+
 BANNERS = {
-  'ncs': dict(accent='#D21F3C', bg=IGA / 'ncs-bg.jpg', bg_pos='center 57%', logo=IGA / 'ncs-logo.png', logo_h=380),
-  'tapp-talks': dict(accent='#1F7BF2', bg=HERE / 'assets' / 'talks-bg.jpg', side=True,
-                     title='TAPP TALKS'),
-  'punya-siapa': dict(tab='TRAILER · CLIPPING', accent='#1F7BF2', frames=F('tapp', 5), title='PUNYA SIAPA?', sub='TAPP Trailer', **TAPP),
-  'remix-atensi': dict(tab='AUDIO · UGC', accent='#1F7BF2', bg=HERE / 'assets' / 'remix-bg.jpg', bg_pos='center 55%', title='EDIT AUDIO', sub='Remix audio TAPP jadi clip-mu', wave=True, **TAPP),
-  'paradium': dict(tab='BRAND · CLIPPING', accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'), bg=IGA / 'paradium-bg.jpg',
+  'ncs': dict(accent='#D21F3C', bg=ART('ncs'), dim=.15, logo=IGA / 'ncs-logo.png', logo_h=330),
+  'tapp-talks': dict(accent='#1F7BF2', bg=ART('tapp-talks'), dim=.1, left=True, title='TAPP TALKS'),
+  'punya-siapa': dict(accent='#1F7BF2', bg=ART('punya-siapa'), dim=0, plain=True, valign='top', ink='#0B0B0F', title='PUNYA SIAPA?'),
+  'remix-atensi': dict(tab='AUDIO · UGC', accent='#1F7BF2', bg=ART('remix-atensi'), dim=.2, title='EDIT AUDIO', sub='Remix audio TAPP jadi clip-mu', **TAPP),
+  'paradium': dict(tab='BRAND · CLIPPING', accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'), bg=ART('paradium'), dim=.42,
                    title='PARADIUM', sub='Launch campaign'),
-  'halte-kopi': dict(tab='LIFESTYLE · CLIPPING', accent='#F4B400', mark=IGA / 'halte-ink.png', card=('#F7C51E', '#E59A00'), bg=IGA / 'halte-bg.jpg', bg_pos='center 60%',
-                     title='HALTE KOPI', sub='Christmas Promo', dark_text=True),
+  'halte-kopi': dict(tab='LIFESTYLE · CLIPPING', accent='#F4B400', mark=IGA / 'halte-ink.png', card=('#F7C51E', '#E59A00'), bg=ART('halte-kopi'), dim=.2,
+                     valign='top', title='HALTE KOPI', sub='Christmas Promo'),
 }
 
 # fan of 7 cards across the banner: (x center, y top, width, rotation, z, dim)
@@ -56,8 +57,8 @@ def html(slug, b):
         centre += (f'<div style="width:150px;height:150px;border-radius:40px;margin-bottom:22px;background:url({U(b["mark"])}) center/62% no-repeat,linear-gradient(150deg,{c2},{c1});'
                    f'box-shadow:0 30px 60px -10px rgba(0,0,0,.9),0 0 90px -10px {b["accent"]},inset 0 2px 0 rgba(255,255,255,.35)"></div>')
     if b.get('title'):
-        centre += (f'<div style="font:700 {150 if len(b["title"]) <= 11 else 128}px/0.95 IT;letter-spacing:-.045em;color:#fff;margin-top:{14 if b.get("logo") else 0}px;'
-                   f'text-shadow:0 10px 50px rgba(0,0,0,.85),0 2px 0 rgba(0,0,0,.4)">{b["title"]}</div>')
+        centre += (f'<div style="font:700 {150 if len(b["title"]) <= 11 else 128}px/0.95 IT;letter-spacing:-.045em;color:{b.get("ink", "#fff")};margin-top:{14 if b.get("logo") else 0}px;'
+                   f'{"" if b.get("ink") else "text-shadow:0 10px 50px rgba(0,0,0,.85),0 2px 0 rgba(0,0,0,.4)"}">{b["title"]}</div>')
     if b.get('sub'):
         centre += f'<div style="margin-top:18px;font:500 30px G;color:rgba(255,255,255,.85);text-shadow:0 4px 20px rgba(0,0,0,.9)">{b["sub"]}</div>'
     wave = ''
@@ -73,7 +74,7 @@ def html(slug, b):
                  f'-webkit-mask:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)"></div>')
     elif b.get('bg'):
         cards = (f'<div style="position:absolute;inset:0;background:url({U(b["bg"])}) {b.get("bg_pos", "center")}/cover"></div>'
-                 f'<div style="position:absolute;inset:0;background:rgba(4,5,8,.35)"></div>')
+                 f'<div style="position:absolute;inset:0;background:rgba(4,5,8,{b.get("dim", .35)})"></div>')
     else:
         cards = ''.join(card(i, s, b) for i, s in enumerate(FAN))
     return f'''<!doctype html><html><head><meta charset="utf-8"><style>
@@ -83,9 +84,9 @@ def html(slug, b):
 </style></head><body>
 <div style="position:absolute;inset:0;background:radial-gradient(70% 90% at 50% 40%,{ac}55,transparent 70%),radial-gradient(40% 60% at 50% 100%,{ac}40,transparent 70%)"></div>
 {cards}
-<div style="position:absolute;inset:0;z-index:7;background:{"linear-gradient(90deg,rgba(4,5,8,.7),transparent 55%)," if b.get("side") else "radial-gradient(44% 56% at 50% 52%,rgba(4,5,8,.62),rgba(4,5,8,.12) 70%,transparent),"}linear-gradient(180deg,rgba(4,5,8,.2),transparent 30%,transparent 62%,rgba(4,5,8,.92))"></div>
+<div style="position:absolute;inset:0;z-index:7;{"display:none;" if b.get("plain") else ""}background:{"linear-gradient(90deg,rgba(4,5,8,.75),transparent 55%)," if b.get("side") or b.get("left") else "radial-gradient(44% 56% at 50% 52%,rgba(4,5,8,.62),rgba(4,5,8,.12) 70%,transparent),"}linear-gradient(180deg,rgba(4,5,8,.2),transparent 30%,transparent 62%,rgba(4,5,8,.92))"></div>
 {tab}
-<div style="position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:center;padding-bottom:20px;{'align-items:flex-start;text-align:left;padding-left:120px' if b.get('side') else 'align-items:center;text-align:center'}">{centre}</div>
+<div style="position:absolute;inset:0;z-index:8;display:flex;flex-direction:column;justify-content:{'flex-start' if b.get('valign') == 'top' else 'center'};padding:{'120px 0 0' if b.get('valign') == 'top' else '0 0 20px'};{'align-items:flex-start;text-align:left;padding-left:120px' if b.get('side') or b.get('left') else 'align-items:center;text-align:center'}">{centre}</div>
 {wave}
 </body></html>'''
 
