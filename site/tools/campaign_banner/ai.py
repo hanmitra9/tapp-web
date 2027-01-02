@@ -34,9 +34,11 @@ ART = {
   'paradium': ([IGA / 'paradium-bg.jpg'],
           'Style: clean bright architectural photography with a calm premium feel. The modern clinic corridor from the reference, polished floor, '
           'soft daylight, subtle blue accents and a gentle lens glow, people blurred in motion walking through.'),
-  'halte-kopi': ([IGA / 'halte-bg.jpg'],
-          'Style: festive warm street photography at dusk. The group of young Indonesian friends from the reference hanging out at a roadside '
-          'coffee stall, Christmas fairy lights strung overhead, iced coffee cups on the table, golden bokeh and a cheerful candid mood.'),
+  'halte-kopi': ([CA / 'halte-ig-1.jpg', CA / 'halte-ig-2.jpg', IGA / 'halte-bg.jpg'],
+          'Style: lively festival night photography with warm golden light. The Halte Kopi coffee stand from the references at an outdoor '
+          'Bali festival: thatched bamboo roof, red counter, coffee cups stacked, string lights overhead, young Indonesian friends laughing '
+          'and holding iced coffees on the grass in front, food stalls glowing in the background, a cheerful crowded evening.'),
+
 }
 
 def gen(slug):
