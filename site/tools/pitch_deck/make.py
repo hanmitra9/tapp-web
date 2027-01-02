@@ -132,7 +132,7 @@ def phone(img, plat, handle, views, rot, x, y, s=1, z=1, pos='center'):
           <svg viewBox="0 0 24 24" width="{26*s}" height="{26*s}" fill="none" stroke="#fff" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>{views}</div>
       </div></div>'''
 
-B = {k: U(A / 'banners' / f) for k, f in [('mega', 'tapp-mega-v4.jpg'), ('par', 'paradium-v3.jpg'), ('hal', 'halte-kopi-v3.jpg'), ('mega2', 'tapp-mega-v3.jpg'), ('par2', 'paradium-v2.jpg'), ('hal2', 'halte-kopi-v2.jpg')]}
+B = {k: U(A / 'banners' / f) for k, f in [('mega', 'tapp-mega-v4.jpg'), ('par', 'paradium-v3.jpg'), ('hal', 'halte-kopi-v3.jpg'), ('mega2', 'tapp-mega-v3.jpg'), ('par2', 'paradium-v2.jpg'), ('hal2', 'halte-kopi-v2.jpg'), ('ncs', 'ncs.jpg')]}
 PH = {'hal': U(P / 'halte-bg.jpg'), 'par': U(P / 'paradium-bg.jpg')}
 
 
@@ -399,13 +399,59 @@ def ccard(x, img, logo, brand, title, tag, hi=False):
           {''.join(f'<span style="width:22px;height:22px;display:block">{s}</span>' for s in (TT, IG, YT))}<span class="chip" style="font-size:13px;padding:5px 12px;margin-left:6px">{tag}</span></div>
       </div></div>'''
 S.append(frame(10, headc('Campaign Berjalan', 'Brand Yang Sudah', 'Jalan Bareng TAPP', 92, 130) +
-  ccard(150, B['par'], U(P/'paradium-mark.png'), 'Paradium', 'PARADIUM LAUNCH', 'BRAND', True) +
-  ccard(700, B['hal'], U(P/'halte-ink.png'), 'Halte Kopi', 'HALTE KOPI CHRISTMAS PROMO', 'LIFESTYLE') + f'''
-<div style="position:absolute;left:1250px;top:440px;width:520px;height:500px;border-radius:26px;z-index:3;border:2px dashed rgba(84,160,241,.45);
-  background:radial-gradient(70% 50% at 50% 38%,rgba(30,110,240,.25),transparent 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 60px">
-  {btile(130, 38, f'<span style="width:56px;height:56px;display:block;color:#fff">{I["plus"]}</span>')}
-  <div style="font:600 40px/1.1 IT;letter-spacing:-.025em;margin-top:44px">Brand-mu<br><span class="gr">Berikutnya</span></div>
-  <p class="cb" style="font-size:19px;margin-top:16px">Slot campaign dibuka bertahap supaya setiap brand mendapat creator terbaik.</p></div>'''))
+  ccard(150, B['ncs'], U(A/'brands'/'ncs.png'), 'NCS', 'NCS – NONAME COMBAT SPORTS', 'SPORTS', True) +
+  ccard(700, B['par'], U(P/'paradium-mark.png'), 'Paradium', 'PARADIUM LAUNCH', 'BRAND') +
+  ccard(1250, B['hal'], U(P/'halte-ink.png'), 'Halte Kopi', 'HALTE KOPI CHRISTMAS PROMO', 'LIFESTYLE')))
+
+# 10b · Case study: NCS (real numbers from the TAPP dashboard, no money) ------------------------
+NCS = dict(date='2 Januari 2027', days=4, qv='139.932', clips='76', creators='11', posted='4', ht_videos='36', ht_views='157.856',
+           daily=[('31 Des', 27676), ('1 Jan', 80160), ('2 Jan*', 19115)],
+           plat=[('TikTok', TT, 46, 136490), ('YouTube', YT, 15, 3039), ('Instagram', IG, 15, 403)])
+def stat(v, l, hi=False):
+    return (f'<div class="card{" hi" if hi else ""}" style="padding:28px 30px"><div style="font:600 58px/1 IT;letter-spacing:-.04em">{v}</div>'
+            f'<div style="font:500 18px G;color:rgba(255,255,255,.55);margin-top:12px">{l}</div></div>')
+def bar(d, v, mx):
+    return (f'<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%">'
+            f'<div style="font:600 16px G;color:#A4CCF8;margin-bottom:8px">{v/1000:.0f} rb</div>'
+            f'<div style="width:100%;height:{max(4, v/mx*140):.0f}px;border-radius:10px 10px 4px 4px;background:linear-gradient(180deg,#6AAEFF,#0C65C4)"></div>'
+            f'<div style="font:500 15px G;color:rgba(255,255,255,.45);margin-top:10px">{d}</div></div>')
+def prow(k, n, ic, c, v):
+    line = 'border-top:1px solid rgba(255,255,255,.07);' if k else ''
+    return (f'<div style="display:flex;align-items:center;gap:14px;padding:16px 0;{line}">'
+            f'<span style="width:22px;height:22px;display:block;color:#fff">{ic}</span>'
+            f'<span style="flex:1;font:600 19px G">{n}<span style="font:400 15px G;color:rgba(255,255,255,.45)"> · {c} clip</span></span>'
+            f'<span style="font:600 19px G;color:#A4CCF8">{format(v, ",").replace(",", ".")}</span></div>')
+_mx = max(v for _, v in NCS['daily'])
+_pico = ''.join(f'<span style="width:38px;height:38px;border-radius:11px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.15);display:flex;align-items:center;justify-content:center;color:#fff"><span style="width:20px;height:20px;display:block">{i}</span></span>' for i in (TT, IG, YT))
+S.append(frame(0, f'''
+<div class="z" style="position:absolute;left:120px;top:190px;width:700px">
+  <div class="k">Studi Kasus</div>
+  <h1 style="font-size:92px;margin-top:18px">NCS × TAPP<br><span>{NCS['days']} Hari Pertama</span></h1>
+  <p class="lead" style="margin-top:28px;width:660px">Campaign clipping untuk Noname Combat Sports. Creator memotong momen pertarungan jadi clip pendek dan mempostingnya dari akun sendiri dengan hashtag #NCSxTAPP.</p>
+  <div class="card" style="margin-top:40px;height:250px;overflow:hidden;background:#000 url({B['ncs']}) center/cover">
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.85))"></div>
+    <div style="position:absolute;left:26px;bottom:22px;display:flex;align-items:center;gap:14px;font:600 22px G">
+      <span style="width:52px;height:52px;border-radius:14px;background:#000 url({U(A/'brands'/'ncs.png')}) center/cover;border:1px solid rgba(255,255,255,.2)"></span>NCS – Noname Combat Sports</div>
+    <div style="position:absolute;right:22px;top:22px;display:flex;gap:10px">{_pico}</div>
+  </div>
+</div>
+<div class="z" style="position:absolute;left:900px;right:120px;top:190px">
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+    {stat(NCS['qv'], 'Qualified views', True)}{stat(NCS['clips'], 'Clip lolos review')}
+    {stat(NCS['ht_views'], 'Views #NCSxTAPP di TikTok · ' + NCS['ht_videos'] + ' video')}{stat(NCS['creators'], 'Creator bergabung · ' + NCS['posted'] + ' sudah posting')}
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:20px">
+    <div class="card" style="padding:26px 30px">
+      <div style="font:500 17px G;color:rgba(255,255,255,.55)">Qualified views per hari</div>
+      <div style="display:flex;align-items:flex-end;gap:22px;height:190px;margin-top:18px">{''.join(bar(d, v, _mx) for d, v in NCS['daily'])}</div></div>
+    <div class="card" style="padding:26px 30px">
+      <div style="font:500 17px G;color:rgba(255,255,255,.55)">Per platform</div>
+      {''.join(prow(k, *x) for k, x in enumerate(NCS['plat']))}
+    </div>
+  </div>
+</div>
+<div style="position:absolute;right:120px;bottom:34px;font:400 15px G;color:rgba(255,255,255,.35);z-index:4">Data dashboard TAPP per {NCS['date']} · campaign masih berjalan · *hari berjalan</div>''',
+  BG(21, (78, 40, 1400, 'rgba(20,100,240,.38)'), (0, 110, 1200, 'rgba(10,50,130,.3)'))))
 
 # · Pilot offer --------------------------------------------------------------------------------
 pil = [('Budget Kecil Dulu', 'Mulai dengan budget yang nyaman. Tetap hanya membayar views yang lolos.'),
@@ -479,6 +525,7 @@ DECK = [  # (title for alt text, speaker note), same order as S
  ('Tidak perlu menagih update', 'Brand tidak perlu minta update; semuanya otomatis. Isi email di layar adalah ilustrasi.'),
  ('Campaign yang butuh banyak mata, cepat', 'Pilih satu-dua contoh yang paling dekat dengan brand yang diajak bicara.'),
  ('Brand yang sudah jalan bareng TAPP', 'Sebut campaign yang sedang atau sudah berjalan. Jangan sebut angka budget brand lain.'),
+ ('Studi kasus: NCS × TAPP', 'Angka asli dari dashboard TAPP, bukan ilustrasi. Tekankan: 4 hari, 140 ribu qualified views, dan hashtag campaign ikut naik di TikTok. Jangan sebut budget NCS.'),
  ('Coba dulu lewat campaign pilot', 'Turunkan hambatan: tawarkan pilot kecil. Sepakati di meeting metrik keberhasilannya, misalnya biaya per qualified view.'),
  ('Dari meeting sampai live dalam hitungan hari', 'Waktu di slide ini perkiraan. Sesuaikan dengan kesiapan materi brand.'),
  ('Mulai campaign pertamamu', 'Tutup dengan ajakan menjadwalkan meeting atau pilot. Link meeting dan WhatsApp bisa diklik.'),
