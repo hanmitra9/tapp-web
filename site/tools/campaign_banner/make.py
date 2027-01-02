@@ -17,7 +17,7 @@ TAPP = dict(mark=A / 'tapp-mark-white.svg', card=('#0B48A8', '#3F8EF5'))   # blu
 ART = lambda k: HERE / 'assets' / f'{k}-art.jpg'   # key art from ai.py
 
 BANNERS = {
-  'ncs': dict(accent='#D21F3C', bg=ART('ncs'), dim=.15, logo=IGA / 'ncs-logo.png', logo_h=330),
+  'ncs': dict(accent='#D21F3C', bg=ART('ncs-ig'), dim=0, plain=True),   # NCS 2 key visual from @official_noname
   'tapp-talks': dict(accent='#1F7BF2', bg=HERE / 'assets' / 'talks-bg.jpg', side=True, title='TAPP TALKS'),
   'punya-siapa': dict(accent='#1F7BF2', bg=ART('punya-siapa'), dim=0, plain=True, valign='top', ink='#0B0B0F', title='PUNYA SIAPA?'),
   'remix-atensi': dict(accent='#1F7BF2', bg=ART('remix-atensi'), dim=0, plain=True),
