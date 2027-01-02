@@ -21,8 +21,7 @@ BANNERS = {
   'tapp-talks': dict(accent='#1F7BF2', bg=HERE / 'assets' / 'talks-bg.jpg', side=True, title='TAPP TALKS'),
   'punya-siapa': dict(accent='#1F7BF2', bg=ART('punya-siapa'), dim=0, plain=True, valign='top', ink='#0B0B0F', title='PUNYA SIAPA?'),
   'remix-atensi': dict(accent='#1F7BF2', bg=ART('remix-atensi'), dim=0, plain=True),
-  'paradium': dict(accent='#2A6CFF', mark=IGA / 'paradium-mark.png', card=('#0B2A7A', '#2A6CFF'), bg=ART('paradium'), dim=.42,
-                   title='PARADIUM'),
+  'paradium': dict(accent='#2A6CFF', bg=ART('paradium-web'), dim=0, plain=True),   # paradium.id key visual + logo
   'halte-kopi': dict(accent='#F4B400', bg=ART('halte-kopi-ig'), dim=0, plain=True,
                      logo_top=A / 'brands' / 'halte-kopi-logo.png', sticker='Christmas Promo!'),
 }
