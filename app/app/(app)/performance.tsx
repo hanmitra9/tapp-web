@@ -71,7 +71,7 @@ export default function Performance() {
             <Feather name={saving ? 'loader' : 'download'} size={16} color="#FFFFFF" />
           </Pressable>
         </View>
-        {d ? <Text style={styles.heroValue} numberOfLines={1} adjustsFontSizeToFit>{num(d.t.rawViews)}</Text> : <View style={styles.heroSkeleton} />}
+        {d ? <Text style={styles.heroValue} numberOfLines={1} adjustsFontSizeToFit>{num(d.t.rawViews)} <Text style={styles.heroUnit}>Views</Text></Text> : <View style={styles.heroSkeleton} />}
         {d ? (
           <View style={styles.chips}>
             <Text style={styles.chip}>{num(d.t.qualifiedViews)} qualified</Text>
@@ -82,9 +82,9 @@ export default function Performance() {
       </LinearGradient>
 
       <View style={styles.tiles}>
-        <Tile icon="flag" label="Campaign" value={d?.t.campaigns} tint={color.blueLight} soft={color.accentSoft} />
-        <Tile icon="film" label="Klip" value={d?.t.posts} tint="#B18CFF" soft="rgba(177,140,255,0.14)" />
-        <Tile icon="check-circle" label="Diterima" value={d?.t.approvedPosts} tint={color.success} soft={color.successSoft} />
+        <Tile icon="flag" label="Campaign" value={d?.t.campaigns} unit="Campaign" tint={color.blueLight} soft={color.accentSoft} />
+        <Tile icon="video" label="Total video" value={d?.t.posts} unit="Video" tint="#B18CFF" soft="rgba(177,140,255,0.14)" />
+        <Tile icon="check-circle" label="Diterima" value={d?.t.approvedPosts} unit="Video" tint={color.success} soft={color.successSoft} />
       </View>
 
       <View style={styles.card}>
@@ -133,12 +133,14 @@ export default function Performance() {
   );
 }
 
-function Tile({ icon, label, value, tint, soft }: { icon: 'flag' | 'film' | 'check-circle'; label: string; value: number | undefined; tint: string; soft: string }) {
+function Tile({ icon, label, value, unit, tint, soft }: { icon: 'flag' | 'video' | 'check-circle'; label: string; value: number | undefined; unit: string; tint: string; soft: string }) {
   return (
     <View style={styles.tile}>
-      <View style={[styles.tileIcon, { backgroundColor: soft }]}><Feather name={icon} size={14} color={tint} /></View>
-      <Text style={styles.tileValue} numberOfLines={1}>{value == null ? '—' : num(value)}</Text>
-      <Text style={styles.tileLabel} numberOfLines={1}>{label}</Text>
+      <View style={styles.tileHead}>
+        <View style={[styles.tileIcon, { backgroundColor: soft }]}><Feather name={icon} size={13} color={tint} /></View>
+        <Text style={styles.tileLabel} numberOfLines={1}>{label}</Text>
+      </View>
+      <Text style={styles.tileValue} numberOfLines={1}>{value == null ? '—' : num(value)} <Text style={styles.tileUnit}>{unit}</Text></Text>
     </View>
   );
 }
@@ -192,15 +194,18 @@ const styles = StyleSheet.create({
   glassBtn: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.14)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.18)' },
   heroValue: { ...type.display, fontSize: 40, lineHeight: 46, color: '#FFFFFF', fontVariant: ['tabular-nums'] },
+  heroUnit: { ...type.heading, color: 'rgba(255,255,255,0.82)' },
   heroSkeleton: { height: 46, width: '60%', borderRadius: radius.sm, backgroundColor: 'rgba(255,255,255,0.12)' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginTop: space.xs },
   chip: { ...type.caption, fontSize: 12, color: '#FFFFFF', backgroundColor: 'rgba(255,255,255,0.12)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)',
     paddingHorizontal: 10, paddingVertical: 3, borderRadius: radius.pill, overflow: 'hidden', fontVariant: ['tabular-nums'] },
   tiles: { flexDirection: 'row', gap: space.sm, marginTop: space.sm },
-  tile: { flex: 1, ...card, borderRadius: radius.lg, padding: space.md, gap: 6 },
-  tileIcon: { width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', marginBottom: 2 },
+  tile: { flex: 1, ...card, borderRadius: radius.lg, padding: space.md, gap: space.lg, justifyContent: 'space-between' },
+  tileHead: { alignItems: 'flex-start', gap: 8 },
+  tileIcon: { width: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center' },
   tileValue: { ...type.heading, fontSize: 22, color: color.text, fontVariant: ['tabular-nums'] },
-  tileLabel: { ...type.caption, fontSize: 12, color: color.textMuted },
+  tileLabel: { ...type.caption, fontSize: 12, color: color.textSecondary },
+  tileUnit: { ...type.caption, fontSize: 12, color: color.textMuted },
   card: { ...card, borderRadius: radius.lg, padding: space.lg, marginTop: space.lg, gap: space.md },
   cardTitle: { ...type.heading, color: color.text },
   chartBar: { flexDirection: 'row', justifyContent: 'space-between', gap: space.sm },
