@@ -15,7 +15,7 @@ F = lambda k, n: [HERE / 'assets' / f'{k}-{i}.jpg' for i in range(1, n + 1)]
 TAPP = dict(mark=A / 'tapp-mark-white.svg', card=('#0B48A8', '#3F8EF5'))   # blue TAPP tile above the title
 
 BANNERS = {
-  'ncs': dict(tab='SPORTS · CLIPPING', accent='#D21F3C', frames=F('ncs', 8), logo=IGA / 'ncs-logo.png', logo_h=360),
+  'ncs': dict(accent='#D21F3C', bg=IGA / 'ncs-bg.jpg', bg_pos='center 57%', logo=IGA / 'ncs-logo.png', logo_h=380),
   'tapp-talks': dict(accent='#1F7BF2', bg=HERE / 'assets' / 'talks-bg.jpg', side=True,
                      title='TAPP TALKS'),
   'punya-siapa': dict(tab='TRAILER · CLIPPING', accent='#1F7BF2', frames=F('tapp', 5), title='PUNYA SIAPA?', sub='TAPP Trailer', **TAPP),
