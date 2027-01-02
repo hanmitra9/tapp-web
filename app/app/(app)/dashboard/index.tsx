@@ -10,7 +10,7 @@ import { compact, idr, pickGreeting } from '@/lib/format';
 import { useQuery } from '@/lib/useQuery';
 import { useAuth } from '@/providers/AuthProvider';
 import { PushToggle } from '@/components/PushToggle';
-import { fetchTierProgress, RANK_ENABLED, type TierProgress } from '@/features/creator/tier';
+import { fetchTierProgress, type TierProgress } from '@/features/creator/tier';
 import { color, gradient, radius, space, type, card } from '@/theme/tokens';
 import { EMPTY_FILTERS, fetchFeed, fetchMyCampaigns, type FeedItem, type MyCampaign, type Sort } from '@/features/campaigns/api';
 import { CampaignCard } from '@/features/campaigns/CampaignCard';
@@ -121,7 +121,7 @@ function Hero({ balance, level, reviewing }: { balance: number | null; level: Ti
         <Text style={styles.heroAmount} numberOfLines={1} adjustsFontSizeToFit>{idr(balance)}</Text>
       )}
       <View style={styles.chips}>
-        {RANK_ENABLED && level ? <Text style={styles.chip}>Level {LEVEL[level.tier]}{level.bonusPct ? ` · +${level.bonusPct}%` : ''}</Text> : null}
+        {level ? <Text style={styles.chip}>Level {LEVEL[level.tier]}{level.bonusPct ? ` · +${level.bonusPct}%` : ''}</Text> : null}
         {reviewing ? <Text style={styles.chip}>{reviewing} klip direview</Text> : null}
       </View>
       <View style={styles.heroBtns}>
@@ -132,7 +132,7 @@ function Hero({ balance, level, reviewing }: { balance: number | null; level: Ti
           <Feather name="film" size={16} color="#FFFFFF" /><Text style={styles.heroBtnGlassText}>Klip saya</Text>
         </Pressable>
       </View>
-      {RANK_ENABLED && level ? (
+      {level ? (
         <Pressable onPress={() => router.push('/rank')} accessibilityRole="button" accessibilityLabel="Rank & Rewards" style={styles.heroLevel}>
           <View style={styles.heroTrack}><View style={[styles.heroFill, { width: `${ratio * 100}%` }]} /></View>
           <Text style={styles.heroLevelText} numberOfLines={1}>
